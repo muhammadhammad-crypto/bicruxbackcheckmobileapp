@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <RelativeLayout
+        android:id="@+id/textAlignmentSetting"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        >
+        <TextView
+            android:id="@+id/lblLeftToRightAlignment"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="8dp"
+            android:textSize="20sp"
+            android:padding="8dp"
+            android:fontFamily="@font/roboto_light"
+            android:textColor="@color/purple_200"
+            android:text="Start From Right"/>
+
+        <Switch
+            android:id="@+id/switchRightAlignment"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentRight="true"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="8dp"
+            android:layout_alignBottom="@+id/lblLeftToRightAlignment"
+            android:padding="18dp"
+            android:theme="@style/SCBSwitch" />
+    </RelativeLayout>
+
+
+    <RelativeLayout
+        android:id="@+id/fontSetting"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:weightSum="2"
+        android:layout_below="@+id/textAlignmentSetting">
+
+        <TextView
+            android:id="@+id/lblFontSetting"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1.5"
+            android:fontFamily="@font/roboto_light"
+            android:padding="8dp"
+            android:text="Urdu Font Enabled"
+            android:textColor="@color/purple_200"
+            android:textSize="20sp" />
+
+        <Switch
+            android:id="@+id/switchFont"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentRight="true"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="18dp"
+            android:layout_marginEnd="8dp"
+            android:layout_alignBottom="@+id/lblFontSetting"
+            android:padding="18dp"
+            android:theme="@style/SCBSwitch" />
+    </RelativeLayout>
+
+    <LinearLayout
+        android:id="@+id/fontSizeLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:weightSum="2"
+        android:orientation="horizontal"
+        android:layout_below="@+id/fontSetting">
+        <TextView
+            android:id="@+id/lblFontSize"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="8dp"
+            android:textSize="20sp"
+            android:padding="8dp"
+            android:layout_weight="1"
+            android:fontFamily="@font/roboto_light"
+            android:textColor="@color/purple_200"
+            android:text="Survey Font Size"/>
+
+        <RelativeLayout
+            android:id="@+id/executionMonthLayout"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:padding="8dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/custom_edittext"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+
+            <Spinner
+                android:id="@+id/spinnerFontSize"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:layout_gravity="center"
+                android:background="@android:color/transparent"
+                android:gravity="center"
+                android:spinnerMode="dropdown" />
+
+            <ImageView
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:layout_alignParentRight="true"
+                android:layout_centerVertical="true"
+                android:src="@drawable/dropdown" />
+
+        </RelativeLayout>
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/locationSettingLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_below="@+id/fontSizeLayout">
+        <TextView
+            android:id="@+id/lblLocationSetting"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="8dp"
+            android:textSize="20sp"
+            android:padding="8dp"
+            android:layout_weight="1"
+            android:fontFamily="@font/roboto_light"
+            android:textColor="@color/purple_200"
+            android:text="Use Google Location"/>
+        <Switch
+            android:id="@+id/switchLocation"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentRight="true"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="18dp"
+            android:layout_marginEnd="8dp"
+            android:layout_alignBottom="@+id/lblFontSetting"
+            android:padding="18dp"
+            android:theme="@style/SCBSwitch" />
+    </LinearLayout>
+</RelativeLayout>

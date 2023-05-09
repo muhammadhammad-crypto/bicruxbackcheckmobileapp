@@ -1,0 +1,30 @@
+function handleCompleteRegionSampleComposition(
+  quotaAchievedItem,
+  sampleCompositionJson,
+  regionId, // user current region
+  regionName // user current region id
+) {
+  if (regionId && regionName && sampleCompositionJson) {
+	  console.log('regionName===>',regionName);
+	    console.log('quotaAchievedItem===>',quotaAchievedItem);
+		  console.log('sampleCompositionJson ===>',sampleCompositionJson);
+		    console.log('regionId===>',regionId);
+			console.log('sampleCompositionJson.ProjectQuotaData===>',JSON.stringify(sampleCompositionJson.ProjectQuotaData));
+    if (sampleCompositionJson.ProjectQuotaData.data && sampleCompositionJson.ProjectQuotaData.data.length) {
+      let regionFound = sampleCompositionJson.ProjectQuotaData.data.find(
+        (item) => item._levelId == regionId && item._levelName === regionName
+      );
+	  console.log('region found',regionFound)
+      if (regionFound) {
+        // updating quota achieved item
+        quotaAchievedItem = {
+          ...regionFound,
+          _mobileAchived: 1,
+        };
+        // updating sample composition json
+        regionFound._mobileAchived = regionFound._mobileAchived + 1;
+      }
+    }
+  }
+  return quotaAchievedItem;
+}

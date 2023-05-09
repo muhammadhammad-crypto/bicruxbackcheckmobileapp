@@ -1,0 +1,4608 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Survey</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="modern.1.1.21.css" type="text/css" rel="stylesheet"/>
+    <link rel="stylesheet" href="font-awesome/css/font-awesome.min.css"/>
+    <link href="survey-css.css" type="text/css" rel="stylesheet"/>
+    <link href="custom.css" type="text/css" rel="stylesheet"/>
+    <link href=" select2.min.css" type="text/css" rel="stylesheet"/>
+
+</head>
+<body>
+<div>
+    <video width="320" height="240" controls style="display:none">
+
+    </video>
+</div>
+<div id="surveyElement" style="display:inline-block;width:100%"></div>
+<div id="surveyResult"></div>
+<script type="text/javascript" src="jquery_3.4.1.min.js"></script>
+<script type="text/javascript" src="survey.jquery.1.8.77.min.js"></script>
+<script type="text/javascript" src="surveyjs-widgets.1.8.49.js"></script>
+<script type="text/javascript" src="select2.min.js"></script>
+<script type="text/javascript">
+      var abc = null;
+      var myVar = null;
+      var json = {
+ "pages": [
+  {
+   "name": "page1",
+   "elements": [
+    {
+     "type": "microphone",
+     "name": "city",
+     "titleLocation": "hidden"
+    },
+    {
+     "type": "html",
+     "name": "Intro",
+     "titleLocation": "hidden",
+     "html": "<!DOCTYPEhtml>\n<head>\n</head>\n<body>\n<p>\n<h2>June 6, 22 v2</h2>\nالسلام علیکم! میرا نام __________ ہے۔ میںMarkematics (Pvt) Ltd. کی طرف سے آیا /آئی ہوں جو کہ پاکستان میں ریسرچ کا ایک نمایاں ادارہ ہے۔ ہم مختلف قومی اور بین الاقوامی کمپنیوں کے لئے مختلف اشیاء اور سروسز کے بارے میں معلومات اکٹھی کرتے ہیں۔ جس کے نتیجے میں یہ کمپنیاں اپنی اشیاء اور خدمات کے معیار کو بہتر بناتی ہیں۔آ ج کے ہمارے اس انٹرویو کا مقصد گھر یلواستعمال کی اشیاء کے بارے میں آپ کی پسند یا نا پسند کو اچھی طرح جا ننا ہے۔ میں اس سلسلے میں آپ سے چند سوالات پوچھنے کے لئے آئی /آیاہوں۔ امید ہے آپ تعاون کر کے شکریہ کا موقع دیں گی/گے۔ کیا میں سوالات کا آغاز کرسکتی /کرسکتا ہوں؟</body>\n</html>\n"
+    },
+    {
+     "type": "radiogroup",
+     "name": "Test_Actual",
+     "title": "Test/Actual",
+     "isRequired": true,
+     "choices": [
+      "Test",
+      "Actual"
+     ]
+    },
+    {
+     "type": "radiogroup",
+     "name": "Month",
+     "isRequired": true,
+     "choices": [
+      "June"
+     ]
+    },
+    {
+     "type": "radiogroup",
+     "name": "Week",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "Week1",
+       "text": "Week-1"
+      },
+      {
+       "value": "Week2",
+       "text": "Week-2"
+      },
+      {
+       "value": "Week3",
+       "text": "Week-3"
+      },
+      {
+       "value": "Week4",
+       "text": "Week-4"
+      }
+     ]
+    },
+    {
+     "type": "radiogroup",
+     "name": "urban_rural",
+     "title": "Urban / Rural",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "Urban"
+      },
+      {
+       "value": "2",
+       "text": "Rural"
+      }
+     ]
+    },
+    {
+     "type": "dropdown",
+     "name": "Urban_City",
+     "visibleIf": "{urban_rural} = 1",
+     "title": "City",
+     "isRequired": true,
+     "choices": [
+      "Karachi",
+      "Lahore"
+     ]
+    },
+    {
+     "type": "dropdown",
+     "name": "Selected_Areas",
+     "visibleIf": "{Urban_City} notempty",
+     "title": "Areas",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "3",
+       "text": "Buffer Zone 15A/1 ",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "4",
+       "text": "Buffer Zone 15A/2",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "5",
+       "text": "Nazimabad No 3",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "6",
+       "text": "Mehmodabad 1 no",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "7",
+       "text": "Qidabad",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "8",
+       "text": "Shahnawaz bhutto",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "9",
+       "text": "Kudadad",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "10",
+       "text": "Ibrahem Hydry",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "11",
+       "text": "Sabzar",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "12",
+       "text": "Kashmir Block",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "13",
+       "text": "Gari Shahu",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "14",
+       "text": "Saddar",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "15",
+       "text": "Dharampura",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "16",
+       "text": "Mughal Pura",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "17",
+       "text": "Bahar Colony",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "18",
+       "text": "Makkah Colony",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "19",
+       "text": "Salamat Pura",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "21",
+       "text": "Sattlite Town A",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Gujranwala'"
+      },
+      {
+       "value": "22",
+       "text": "Peopels Colony",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Gujranwala'"
+      },
+      {
+       "value": "23",
+       "text": "Kangni Wala",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Gujranwala'"
+      },
+      {
+       "value": "24",
+       "text": "Asghar Colony",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Gujranwala'"
+      },
+      {
+       "value": "25",
+       "text": "Hameed Pura",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'MPKhas'"
+      },
+      {
+       "value": "26",
+       "text": "Thamisabad",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'MPKhas'"
+      },
+      {
+       "value": "27",
+       "text": "Haji Pura",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Sialkot'"
+      },
+      {
+       "value": "28",
+       "text": "Habib Pura",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Sialkot'"
+      },
+      {
+       "value": "29",
+       "text": "Raza Abad",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Faisalabad'"
+      },
+      {
+       "value": "30",
+       "text": "D - tayp",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Faisalabad'"
+      },
+      {
+       "value": "31",
+       "text": "79 Khurad",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Faisalabad'"
+      },
+      {
+       "value": "32",
+       "text": "Barkat Pura",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Faisalabad'"
+      },
+      {
+       "value": "33",
+       "text": "Kaleem Sheed Colony",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Faisalabad'"
+      },
+      {
+       "value": "34",
+       "text": "Alama Iqbal Colony",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Faisalabad'"
+      },
+      {
+       "value": "35",
+       "text": "Tariqabad",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Sargodha'"
+      },
+      {
+       "value": "36",
+       "text": "Muqam E Hayat",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Sargodha'"
+      },
+      {
+       "value": "37",
+       "text": "Mohallah Kamyani",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Jhang'"
+      },
+      {
+       "value": "38",
+       "text": "Yosaf Abad",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Jhang'"
+      },
+      {
+       "value": "39",
+       "text": "LAtifAbad Unit 11",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Hyderabad'"
+      },
+      {
+       "value": "40",
+       "text": "Latif Abad Unit 5",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Hyderabad'"
+      },
+      {
+       "value": "41",
+       "text": "LAtifAbad Unit 12",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Hyderabad'"
+      },
+      {
+       "value": "42",
+       "text": "Husain Abad",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Hyderabad'"
+      },
+      {
+       "value": "43",
+       "text": "Himdad susaity",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Sukkur'"
+      },
+      {
+       "value": "44",
+       "text": "Beraj colony",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Sukkur'"
+      },
+      {
+       "value": "45",
+       "text": "Sindhi susaity",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Sukkur'"
+      },
+      {
+       "value": "46",
+       "text": "Shams abad",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Sukkur'"
+      },
+      {
+       "value": "47",
+       "text": "Toghi Road",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Quetta'"
+      },
+      {
+       "value": "48",
+       "text": "Samangli",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Quetta'"
+      },
+      {
+       "value": "49",
+       "text": "Manoo Jan Road",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Quetta'"
+      },
+      {
+       "value": "50",
+       "text": "New Nichri",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Quetta'"
+      },
+      {
+       "value": "51",
+       "text": "Lahori Mohlah",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Larkana '"
+      },
+      {
+       "value": "52",
+       "text": "Latif abad",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Larkana '"
+      },
+      {
+       "value": "53",
+       "text": "Babo Mohla",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Pishin'"
+      },
+      {
+       "value": "54",
+       "text": "Teacher Colony",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Pishin'"
+      },
+      {
+       "value": "55",
+       "text": "Jakra Mohlah",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'DM Jamali'"
+      },
+      {
+       "value": "56",
+       "text": "Batta mohlah",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'DM Jamali'"
+      },
+      {
+       "value": "57",
+       "text": "Khayaban e Sirsyed",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Islamabad/Rawalpindi'"
+      },
+      {
+       "value": "58",
+       "text": "Dhoke kala khan",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Islamabad/Rawalpindi'"
+      },
+      {
+       "value": "59",
+       "text": "G-9/2",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Islamabad/Rawalpindi'"
+      },
+      {
+       "value": "60",
+       "text": "Shakrial",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Islamabad/Rawalpindi'"
+      },
+      {
+       "value": "61",
+       "text": "Fauji colony",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Islamabad/Rawalpindi'"
+      },
+      {
+       "value": "62",
+       "text": "Dhoke Hassu",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Islamabad/Rawalpindi'"
+      },
+      {
+       "value": "63",
+       "text": "New Garhi",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Peshawar'"
+      },
+      {
+       "value": "64",
+       "text": "Civil Quarter",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Peshawar'"
+      },
+      {
+       "value": "65",
+       "text": "Momin Town",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Peshawar'"
+      },
+      {
+       "value": "66",
+       "text": "Asia Gate",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Peshawar'"
+      },
+      {
+       "value": "67",
+       "text": "Mohallah Bhattian",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Chakwal'"
+      },
+      {
+       "value": "68",
+       "text": "Mohallah Eid Gah",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Chakwal'"
+      },
+      {
+       "value": "69",
+       "text": "Kaskorona",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Mardan '"
+      },
+      {
+       "value": "70",
+       "text": "Mujeed Abad",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Mardan '"
+      },
+      {
+       "value": "71",
+       "text": "Nowshera 2",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Nowshehra'"
+      },
+      {
+       "value": "72",
+       "text": "Shah Gul Hut",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Nowshehra'"
+      },
+      {
+       "value": "73",
+       "text": "Mumtaz Abad",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Multan'"
+      },
+      {
+       "value": "74",
+       "text": "Shah Rukn-e-Alam A block",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Multan'"
+      },
+      {
+       "value": "75",
+       "text": "New Multan X block",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Multan'"
+      },
+      {
+       "value": "76",
+       "text": "New Multan T block",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Multan'"
+      },
+      {
+       "value": "77",
+       "text": "Garden Town",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'DG Khan '"
+      },
+      {
+       "value": "78",
+       "text": "Model Town",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'DG Khan '"
+      },
+      {
+       "value": "79",
+       "text": "Habib colony",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'RY khan'"
+      },
+      {
+       "value": "80",
+       "text": "Abdul Hassan colony",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'RY khan'"
+      },
+      {
+       "value": "81",
+       "text": "Defence View Phase 1",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "82",
+       "text": "Defence View Phase II",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "83",
+       "text": "Modal colony",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "84",
+       "text": "Sindhi muslim",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "85",
+       "text": "Shahhfasal no 1",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "86",
+       "text": "North karachi",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "87",
+       "text": "Orangi town",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "88",
+       "text": "Gulshan Ravi",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "89",
+       "text": "Iqbal Town Huma Block",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "90",
+       "text": "Samanabad",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "91",
+       "text": "Al Faisal Town",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "92",
+       "text": "Pindi Rajputan",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "93",
+       "text": "Sohwari",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "94",
+       "text": "Dholanwal",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "95",
+       "text": "Dars Baray Mian",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "96",
+       "text": "Railway Quarters",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "97",
+       "text": "Ghaziabad",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "98",
+       "text": "Sattlite Town B",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Gujranwala'"
+      },
+      {
+       "value": "99",
+       "text": "Mominabad",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Gujranwala'"
+      },
+      {
+       "value": "100",
+       "text": "Bheku Pura",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Gujranwala'"
+      },
+      {
+       "value": "101",
+       "text": "Muhajar Colony",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'MPKhas'"
+      },
+      {
+       "value": "102",
+       "text": "Bhan Singabad",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'MPKhas'"
+      },
+      {
+       "value": "103",
+       "text": "Rang Pura",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Sialkot'"
+      },
+      {
+       "value": "104",
+       "text": "Mubarak Pura",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Sialkot'"
+      },
+      {
+       "value": "105",
+       "text": "Ayoub Colony",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Faisalabad'"
+      },
+      {
+       "value": "106",
+       "text": "Hassan Pura",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Faisalabad'"
+      },
+      {
+       "value": "107",
+       "text": "Islam Nagar",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Faisalabad'"
+      },
+      {
+       "value": "108",
+       "text": "Mansoora Abad",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Faisalabad'"
+      },
+      {
+       "value": "109",
+       "text": "5 Peer",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Faisalabad'"
+      },
+      {
+       "value": "110",
+       "text": "Yousaf Abad",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Faisalabad'"
+      },
+      {
+       "value": "111",
+       "text": "Latifabad Unit 8",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Hyderabad'"
+      },
+      {
+       "value": "112",
+       "text": "Latifabad Unit 4",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Hyderabad'"
+      },
+      {
+       "value": "113",
+       "text": "Wahdat colony",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Hyderabad'"
+      },
+      {
+       "value": "114",
+       "text": "Preatabad",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Hyderabad'"
+      },
+      {
+       "value": "116",
+       "text": "Rejant sanima",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Sukkur'"
+      },
+      {
+       "value": "117",
+       "text": "Civil colony",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Sukkur'"
+      },
+      {
+       "value": "118",
+       "text": "Local bord ",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Sukkur'"
+      },
+      {
+       "value": "119",
+       "text": "Pashtoon Abad",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Quetta'"
+      },
+      {
+       "value": "120",
+       "text": "Jail Road",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Quetta'"
+      },
+      {
+       "value": "121",
+       "text": "Surki Road",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Quetta'"
+      },
+      {
+       "value": "122",
+       "text": "Barory Road",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Quetta'"
+      },
+      {
+       "value": "123",
+       "text": "Fibles colony",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Larkana '"
+      },
+      {
+       "value": "124",
+       "text": "Alla Abad",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Larkana '"
+      },
+      {
+       "value": "125",
+       "text": "Din Colony",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Sargodha'"
+      },
+      {
+       "value": "126",
+       "text": "Istaqlalabad",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Sargodha'"
+      },
+      {
+       "value": "127",
+       "text": "Basti Kal Wali",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Jhang'"
+      },
+      {
+       "value": "128",
+       "text": "Jalalabad",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Jhang'"
+      },
+      {
+       "value": "129",
+       "text": "Nadra Road",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Pishin'"
+      },
+      {
+       "value": "130",
+       "text": "Karischan Colony",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Pishin'"
+      },
+      {
+       "value": "131",
+       "text": "Golla Chock",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'DM Jamali'"
+      },
+      {
+       "value": "132",
+       "text": "Shahi mohlah",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'DM Jamali'"
+      },
+      {
+       "value": "133",
+       "text": "I/8-1",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Islamabad/Rawalpindi'"
+      },
+      {
+       "value": "134",
+       "text": "Bilal Town",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Islamabad/Rawalpindi'"
+      },
+      {
+       "value": "135",
+       "text": "G/6-2",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Islamabad/Rawalpindi'"
+      },
+      {
+       "value": "136",
+       "text": "I/9-4",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Islamabad/Rawalpindi'"
+      },
+      {
+       "value": "137",
+       "text": "Faisal Colony",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Islamabad/Rawalpindi'"
+      },
+      {
+       "value": "138",
+       "text": "New Iqbal Town",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Islamabad/Rawalpindi'"
+      },
+      {
+       "value": "139",
+       "text": "Babu Garhi",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Peshawar'"
+      },
+      {
+       "value": "140",
+       "text": "Lalkurti",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Peshawar'"
+      },
+      {
+       "value": "141",
+       "text": "Bakhshu Pull",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Peshawar'"
+      },
+      {
+       "value": "142",
+       "text": "Yaka toot",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Peshawar'"
+      },
+      {
+       "value": "143",
+       "text": "Mohallah Farooqi",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Chakwal'"
+      },
+      {
+       "value": "144",
+       "text": "Mohallah Imambargah",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Chakwal'"
+      },
+      {
+       "value": "145",
+       "text": "Chato Chowk",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Mardan '"
+      },
+      {
+       "value": "146",
+       "text": "Bagh e Eram",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Mardan '"
+      },
+      {
+       "value": "147",
+       "text": "Khatak Colony",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Nowshehra'"
+      },
+      {
+       "value": "148",
+       "text": "Mohallah Sahib zadgan",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Nowshehra'"
+      },
+      {
+       "value": "149",
+       "text": "Shah Rukn-e-Alam B block",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Multan'"
+      },
+      {
+       "value": "150",
+       "text": "Nawan Shehr",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Multan'"
+      },
+      {
+       "value": "151",
+       "text": "Qadeer Abad",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Multan'"
+      },
+      {
+       "value": "152",
+       "text": "Sameej Abad",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Multan'"
+      },
+      {
+       "value": "153",
+       "text": "Farid Abad",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'DG Khan '"
+      },
+      {
+       "value": "154",
+       "text": "Bhutta colony",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'DG Khan '"
+      },
+      {
+       "value": "155",
+       "text": "Mahalla Sadat",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'RY khan'"
+      },
+      {
+       "value": "156",
+       "text": "Kumharan wala",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'RY khan'"
+      },
+      {
+       "value": "158",
+       "text": "Johar squre",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "159",
+       "text": "Alkaram squr",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "160",
+       "text": "Altaf town",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "161",
+       "text": "Surjani",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "163",
+       "text": "Waafaqi Colony",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "164",
+       "text": "Faisal Town",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "165",
+       "text": "Rehman Pura",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "166",
+       "text": "Bahar Shah Road",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "167",
+       "text": "Sadi Park",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "168",
+       "text": "Baghban Pura",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "169",
+       "text": "Qasim Pura",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "170",
+       "text": "Kot Lakh Pat",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "171",
+       "text": "Baja Line",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "172",
+       "text": "Rasheed Colony",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Gujranwala'"
+      },
+      {
+       "value": "173",
+       "text": "Noor Pura",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Gujranwala'"
+      },
+      {
+       "value": "174",
+       "text": "Mian Sansi Road",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Gujranwala'"
+      },
+      {
+       "value": "175",
+       "text": "Sharif Pura",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Gujranwala'"
+      },
+      {
+       "value": "176",
+       "text": "Huntar Pura",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Sialkot'"
+      },
+      {
+       "value": "177",
+       "text": "Fiaz Colony",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Sialkot'"
+      },
+      {
+       "value": "178",
+       "text": "Jameelabad",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Faisalabad'"
+      },
+      {
+       "value": "179",
+       "text": "Liaqat Colony",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Hyderabad'"
+      },
+      {
+       "value": "180",
+       "text": "Bangali Colony",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Hyderabad'"
+      },
+      {
+       "value": "181",
+       "text": "Latifabad Unit 9",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Hyderabad'"
+      },
+      {
+       "value": "182",
+       "text": "Bhittai Town",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Hyderabad'"
+      },
+      {
+       "value": "183",
+       "text": "Islam abad",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Sukkur'"
+      },
+      {
+       "value": "184",
+       "text": "Nasrat colony",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Sukkur'"
+      },
+      {
+       "value": "185",
+       "text": "Bashir Abad",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Sukkur'"
+      },
+      {
+       "value": "186",
+       "text": "Agha badruddin colony",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Sukkur'"
+      },
+      {
+       "value": "187",
+       "text": "Faqeer Mahammad road",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Quetta'"
+      },
+      {
+       "value": "188",
+       "text": "Shafy Colony",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Quetta'"
+      },
+      {
+       "value": "189",
+       "text": "Joint Road",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Quetta'"
+      },
+      {
+       "value": "190",
+       "text": "TNT Colony",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Quetta'"
+      },
+      {
+       "value": "191",
+       "text": "Almadina colony",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Larkana '"
+      },
+      {
+       "value": "192",
+       "text": "Benazir colony",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Larkana '"
+      },
+      {
+       "value": "193",
+       "text": "Achiqzai",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Pishin'"
+      },
+      {
+       "value": "194",
+       "text": "Gowal Mandy Colony",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Pishin'"
+      },
+      {
+       "value": "195",
+       "text": "Sate Lite Town",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'MPKhas'"
+      },
+      {
+       "value": "196",
+       "text": "Hrra Abad",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'MPKhas'"
+      },
+      {
+       "value": "197",
+       "text": "Zafar Colony",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Sargodha'"
+      },
+      {
+       "value": "198",
+       "text": "Freed Town",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Sargodha'"
+      },
+      {
+       "value": "199",
+       "text": "Shani Mohallah",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Jhang'"
+      },
+      {
+       "value": "200",
+       "text": "Marzi Pura Garbi",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Jhang'"
+      },
+      {
+       "value": "201",
+       "text": "Solangi mohlah",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'DM Jamali'"
+      },
+      {
+       "value": "202",
+       "text": "Lango mohlah",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'DM Jamali'"
+      },
+      {
+       "value": "203",
+       "text": "G 6/1-4",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Islamabad/Rawalpindi'"
+      },
+      {
+       "value": "204",
+       "text": "Iqbal Town",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Islamabad/Rawalpindi'"
+      },
+      {
+       "value": "205",
+       "text": "I/10-1",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Islamabad/Rawalpindi'"
+      },
+      {
+       "value": "206",
+       "text": "Amar pura",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Islamabad/Rawalpindi'"
+      },
+      {
+       "value": "207",
+       "text": "Dhoke Kashmirian",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Islamabad/Rawalpindi'"
+      },
+      {
+       "value": "208",
+       "text": "Dhoke Khabba",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Islamabad/Rawalpindi'"
+      },
+      {
+       "value": "209",
+       "text": "Basheer Abad",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Peshawar'"
+      },
+      {
+       "value": "210",
+       "text": "Dabgari",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Peshawar'"
+      },
+      {
+       "value": "211",
+       "text": "Kababyan",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Peshawar'"
+      },
+      {
+       "value": "212",
+       "text": "Railway Quarter",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Peshawar'"
+      },
+      {
+       "value": "213",
+       "text": "Mohallah Rahmania",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Chakwal'"
+      },
+      {
+       "value": "214",
+       "text": "Moti Mohallah",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Chakwal'"
+      },
+      {
+       "value": "215",
+       "text": "Baghdadad",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Mardan '"
+      },
+      {
+       "value": "216",
+       "text": "Pari Chum",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Mardan '"
+      },
+      {
+       "value": "217",
+       "text": "Kati khail",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Nowshehra'"
+      },
+      {
+       "value": "218",
+       "text": "Nowshera Kallan",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Nowshehra'"
+      },
+      {
+       "value": "219",
+       "text": "Usman Abad",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Multan'"
+      },
+      {
+       "value": "220",
+       "text": "Writers colony",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Multan'"
+      },
+      {
+       "value": "221",
+       "text": "Ansar colony",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Multan'"
+      },
+      {
+       "value": "222",
+       "text": "Hassan Abad",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Multan'"
+      },
+      {
+       "value": "223",
+       "text": "Chorhatta",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'DG Khan '"
+      },
+      {
+       "value": "224",
+       "text": "Samina Chowk ",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'DG Khan '"
+      },
+      {
+       "value": "225",
+       "text": "Haji Muhammad colony",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'RY khan'"
+      },
+      {
+       "value": "226",
+       "text": "Qazafi colony",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'RY khan'"
+      },
+      {
+       "value": "229",
+       "text": "Alazam squr",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "230",
+       "text": "Alazm Squr",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "231",
+       "text": "North karachi 5c 4",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "232",
+       "text": "Khokrapar no 1",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "233",
+       "text": "Khokrapar no 3",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "234",
+       "text": "Orangabad",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "235",
+       "text": "Township A Block",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "236",
+       "text": "Canal Park",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "237",
+       "text": "Ichra",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "238",
+       "text": "Qainchi",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "239",
+       "text": "Chungi",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "240",
+       "text": "Tariq Abad",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Faisalabad'"
+      },
+      {
+       "value": "241",
+       "text": "Samna Abad",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Faisalabad'"
+      },
+      {
+       "value": "242",
+       "text": "Kokianwala",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Faisalabad'"
+      },
+      {
+       "value": "243",
+       "text": "Nishat Abad",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Faisalabad'"
+      },
+      {
+       "value": "244",
+       "text": "Ashrafabad",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Faisalabad'"
+      },
+      {
+       "value": "245",
+       "text": "Alahiabad",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Faisalabad'"
+      },
+      {
+       "value": "246",
+       "text": "Gor Colony",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Hyderabad'"
+      },
+      {
+       "value": "247",
+       "text": "Fardos Colony",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Hyderabad'"
+      },
+      {
+       "value": "248",
+       "text": "Qasimabad shebi goth",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Hyderabad'"
+      },
+      {
+       "value": "249",
+       "text": "Norani basti",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Hyderabad'"
+      },
+      {
+       "value": "250",
+       "text": "Goli mar",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Sukkur'"
+      },
+      {
+       "value": "251",
+       "text": "Lowan gote",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Sukkur'"
+      },
+      {
+       "value": "252",
+       "text": "Ahmednagar",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Sukkur'"
+      },
+      {
+       "value": "253",
+       "text": "Sadiqabad",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Islamabad/Rawalpindi'"
+      },
+      {
+       "value": "254",
+       "text": "Muslim Town",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Islamabad/Rawalpindi'"
+      },
+      {
+       "value": "255",
+       "text": "G-9/3",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Islamabad/Rawalpindi'"
+      },
+      {
+       "value": "256",
+       "text": "G-7/1-3",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Islamabad/Rawalpindi'"
+      },
+      {
+       "value": "257",
+       "text": "Al noor colony",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Islamabad/Rawalpindi'"
+      },
+      {
+       "value": "258",
+       "text": "Sohan",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Islamabad/Rawalpindi'"
+      },
+      {
+       "value": "259",
+       "text": "Umeed Abad #2",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Peshawar'"
+      },
+      {
+       "value": "260",
+       "text": "Ibraheem Abad",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Peshawar'"
+      },
+      {
+       "value": "261",
+       "text": "Bara Gate",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Peshawar'"
+      },
+      {
+       "value": "262",
+       "text": "Ashraf Town",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Chakwal'"
+      },
+      {
+       "value": "263",
+       "text": "Tala Gang Road",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Chakwal'"
+      },
+      {
+       "value": "264",
+       "text": "Centeral colony",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Mardan '"
+      },
+      {
+       "value": "265",
+       "text": "Bicket Gunj",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Mardan '"
+      },
+      {
+       "value": "266",
+       "text": "Riaz Colony",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Nowshehra'"
+      },
+      {
+       "value": "267",
+       "text": "Shama Chowk",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Nowshehra'"
+      },
+      {
+       "value": "268",
+       "text": "Lala Chand Abad",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'MPKhas'"
+      },
+      {
+       "value": "269",
+       "text": "Gultion Colony",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'MPKhas'"
+      },
+      {
+       "value": "270",
+       "text": "Allama Iqbal Moh",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Sialkot'"
+      },
+      {
+       "value": "271",
+       "text": "Allah Wala chowk",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Sialkot'"
+      },
+      {
+       "value": "272",
+       "text": "Bashir Colony",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Sargodha'"
+      },
+      {
+       "value": "273",
+       "text": "Jinah Colony",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Sargodha'"
+      },
+      {
+       "value": "274",
+       "text": "Mohallah Gulab",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Jhang'"
+      },
+      {
+       "value": "275",
+       "text": "Marzi Pura Sharqi",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Jhang'"
+      },
+      {
+       "value": "276",
+       "text": "Khaliq colony",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Larkana '"
+      },
+      {
+       "value": "277",
+       "text": "Murad wan",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Larkana '"
+      },
+      {
+       "value": "278",
+       "text": "Killi Muchan",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Pishin'"
+      },
+      {
+       "value": "279",
+       "text": "Gharshinan Colony",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Pishin'"
+      },
+      {
+       "value": "280",
+       "text": "Jat mohlah",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'DM Jamali'"
+      },
+      {
+       "value": "281",
+       "text": "Dumki mohlah",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'DM Jamali'"
+      },
+      {
+       "value": "282",
+       "text": "Peoples colony",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Multan'"
+      },
+      {
+       "value": "283",
+       "text": "Ghous pura",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Multan'"
+      },
+      {
+       "value": "284",
+       "text": "Shakir Town",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'DG Khan '"
+      },
+      {
+       "value": "285",
+       "text": "Kanjo Mahalla",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'RY khan'"
+      },
+      {
+       "value": "286",
+       "text": "Jan Mahammad road",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Quetta'"
+      },
+      {
+       "value": "287",
+       "text": "Peon Colony",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Quetta'"
+      },
+      {
+       "value": "288",
+       "text": "Debaa",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Quetta'"
+      },
+      {
+       "value": "289",
+       "text": "Nashnas Colony",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Quetta'"
+      },
+      {
+       "value": "291",
+       "text": "Goray Shah",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Gujranwala'"
+      },
+      {
+       "value": "292",
+       "text": "Sheranwala",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Gujranwala'"
+      },
+      {
+       "value": "293",
+       "text": "Wahdat Colony",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "294",
+       "text": "nasrat colony",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Sukkur'"
+      },
+      {
+       "value": "295",
+       "text": "faisal colony",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Peshawar'"
+      },
+      {
+       "value": "296",
+       "text": "Saman Abad",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Multan'"
+      },
+      {
+       "value": "297",
+       "text": "Sharif Pura",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Multan'"
+      },
+      {
+       "value": "298",
+       "text": "Muslim Town",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'DG Khan '"
+      },
+      {
+       "value": "299",
+       "text": "Zafar colony",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'RY khan'"
+      },
+      {
+       "value": "300",
+       "text": "Islam Abad",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Gujranwala'"
+      },
+      {
+       "value": "301",
+       "text": "Daroghy Wala",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Lahore'"
+      },
+      {
+       "value": "303",
+       "text": "Shahzad shaheed colony",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Gujranwala'"
+      },
+      {
+       "value": "305",
+       "text": "Ahmed Abad",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Faisalabad'"
+      },
+      {
+       "value": "306",
+       "text": "Muhammad Abad",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Faisalabad'"
+      },
+      {
+       "value": "307",
+       "text": "KaramatAbad",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Faisalabad'"
+      },
+      {
+       "value": "308",
+       "text": "G M Abad",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Faisalabad'"
+      },
+      {
+       "value": "309",
+       "text": "Partab Nagar",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Faisalabad'"
+      },
+      {
+       "value": "310",
+       "text": "Farooq Villaz Landhi # 3",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "311",
+       "text": "Indus Mehran",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "312",
+       "text": "Malir C area",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "313",
+       "text": "Gulshion Block 10",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "314",
+       "text": "Surjani KDA",
+       "visibleIf": "{Week} = 'Week4' and {Urban_City} = 'Karachi'"
+      },
+      {
+       "value": "315",
+       "text": "Gunj Gate",
+       "visibleIf": "{Week} = 'Week1' and {Urban_City} = 'Peshawar'"
+      },
+      {
+       "value": "316",
+       "text": "Malik Ameer Pura",
+       "visibleIf": "{Week} = 'Week2' and {Urban_City} = 'Peshawar'"
+      },
+      {
+       "value": "317",
+       "text": "Nothia",
+       "visibleIf": "{Week} = 'Week3' and {Urban_City} = 'Peshawar'"
+      }
+     ]
+    },
+    {
+     "type": "dropdown",
+     "name": "Rural_City",
+     "visibleIf": "{urban_rural} = 2",
+     "title": "City",
+     "isRequired": true,
+     "choices": [
+      "Karachi  Rural",
+      "Lahore  Rural",
+      "Islamabad/Rawalpindi Rural",
+      "Faisalabad Rural",
+      "Multan Rural",
+      "Hyderabad Rural",
+      "Sukkur Rural",
+      "Peshawar Rural",
+      "Gujranwala Rural",
+      "Quetta Rural",
+      "Larkana  Rural",
+      "MPKhas Rural",
+      "Sialkot Rural",
+      "Chakwal Rural",
+      "Sargodha Rural",
+      "Jhang Rural",
+      "DG Khan  Rural",
+      "RY khan Rural",
+      "Mardan  Rural",
+      "Kohat Rural",
+      "Pishin Rural",
+      "DM Jamali Rural",
+      "Nowshehra Rural"
+     ]
+    },
+    {
+     "type": "dropdown",
+     "name": "Area_Rural",
+     "visibleIf": "{urban_rural} = 2",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "Kamaha",
+       "visibleIf": "{Rural_City} = 'Lahore  Rural'"
+      },
+      {
+       "value": "Lidher",
+       "visibleIf": "{Rural_City} = 'Lahore  Rural'"
+      },
+      {
+       "value": "Jalo pind",
+       "visibleIf": "{Rural_City} = 'Lahore  Rural'"
+      },
+      {
+       "value": "Bhata Chowk",
+       "visibleIf": "{Rural_City} = 'Lahore  Rural'"
+      },
+      {
+       "value": "Dhoke Syedan",
+       "visibleIf": "{Rural_City} = 'Islamabad/Rawalpindi Rural'"
+      },
+      {
+       "value": "Tarlai",
+       "visibleIf": "{Rural_City} = 'Islamabad/Rawalpindi Rural'"
+      },
+      {
+       "value": "Dhamyal",
+       "visibleIf": "{Rural_City} = 'Islamabad/Rawalpindi Rural'"
+      },
+      {
+       "value": "Ranyal",
+       "visibleIf": "{Rural_City} = 'Islamabad/Rawalpindi Rural'"
+      },
+      {
+       "value": "Sadhar",
+       "visibleIf": "{Rural_City} = 'Faisalabad Rural'"
+      },
+      {
+       "value": "66 Dhangra",
+       "visibleIf": "{Rural_City} = 'Faisalabad Rural'"
+      },
+      {
+       "value": "233 RB",
+       "visibleIf": "{Rural_City} = 'Faisalabad Rural'"
+      },
+      {
+       "value": "Chanchal Wala",
+       "visibleIf": "{Rural_City} = 'Faisalabad Rural'"
+      },
+      {
+       "value": "Lar",
+       "visibleIf": "{Rural_City} = 'Multan Rural'"
+      },
+      {
+       "value": "17 Kassi",
+       "visibleIf": "{Rural_City} = 'Multan Rural'"
+      },
+      {
+       "value": "Jhoke Wains",
+       "visibleIf": "{Rural_City} = 'Multan Rural'"
+      },
+      {
+       "value": "Muneer Abad",
+       "visibleIf": "{Rural_City} = 'Multan Rural'"
+      },
+      {
+       "value": "Wankiwasi",
+       "visibleIf": "{Rural_City} = 'Hyderabad Rural'"
+      },
+      {
+       "value": "Abri",
+       "visibleIf": "{Rural_City} = 'Hyderabad Rural'"
+      },
+      {
+       "value": "Detha",
+       "visibleIf": "{Rural_City} = 'Hyderabad Rural'"
+      },
+      {
+       "value": "Sakhi Usamn Shah",
+       "visibleIf": "{Rural_City} = 'Hyderabad Rural'"
+      },
+      {
+       "value": "Shafur Gote",
+       "visibleIf": "{Rural_City} = 'Sukkur Rural'"
+      },
+      {
+       "value": "Bagarji gote",
+       "visibleIf": "{Rural_City} = 'Sukkur Rural'"
+      },
+      {
+       "value": "Village Arain",
+       "visibleIf": "{Rural_City} = 'Sukkur Rural'"
+      },
+      {
+       "value": "Jahi khan gote",
+       "visibleIf": "{Rural_City} = 'Sukkur Rural'"
+      },
+      {
+       "value": "Sikandar Garhi",
+       "visibleIf": "{Rural_City} = 'Peshawar Rural'"
+      },
+      {
+       "value": "Nawa Kallay",
+       "visibleIf": "{Rural_City} = 'Peshawar Rural'"
+      },
+      {
+       "value": "Shaheed Abad",
+       "visibleIf": "{Rural_City} = 'Peshawar Rural'"
+      },
+      {
+       "value": "Nasafa Bala",
+       "visibleIf": "{Rural_City} = 'Peshawar Rural'"
+      },
+      {
+       "value": "Ugo chak",
+       "visibleIf": "{Rural_City} = 'Gujranwala Rural'"
+      },
+      {
+       "value": "Kot Abdullah",
+       "visibleIf": "{Rural_City} = 'Gujranwala Rural'"
+      },
+      {
+       "value": "Tatly Wala",
+       "visibleIf": "{Rural_City} = 'Gujranwala Rural'"
+      },
+      {
+       "value": "Kolo Wala",
+       "visibleIf": "{Rural_City} = 'Gujranwala Rural'"
+      },
+      {
+       "value": "Killi Gull Mahammad",
+       "visibleIf": "{Rural_City} = 'Quetta Rural'"
+      },
+      {
+       "value": "Kache Bage",
+       "visibleIf": "{Rural_City} = 'Quetta Rural'"
+      },
+      {
+       "value": "Killi Sara ghurgi",
+       "visibleIf": "{Rural_City} = 'Quetta Rural'"
+      },
+      {
+       "value": "Nawa Killi ",
+       "visibleIf": "{Rural_City} = 'Quetta Rural'"
+      },
+      {
+       "value": "Khan",
+       "visibleIf": "{Rural_City} = 'MPKhas Rural'"
+      },
+      {
+       "value": "Magsi",
+       "visibleIf": "{Rural_City} = 'MPKhas Rural'"
+      },
+      {
+       "value": "12 male",
+       "visibleIf": "{Rural_City} = 'MPKhas Rural'"
+      },
+      {
+       "value": "Old mirpur khas",
+       "visibleIf": "{Rural_City} = 'MPKhas Rural'"
+      },
+      {
+       "value": "Oro Gote",
+       "visibleIf": "{Rural_City} = 'Larkana  Rural'"
+      },
+      {
+       "value": "Khan gote",
+       "visibleIf": "{Rural_City} = 'Larkana  Rural'"
+      },
+      {
+       "value": "Habib bigoo gote",
+       "visibleIf": "{Rural_City} = 'Larkana  Rural'"
+      },
+      {
+       "value": "Gote shair mahammad batu",
+       "visibleIf": "{Rural_City} = 'Larkana  Rural'"
+      },
+      {
+       "value": "Rai pur",
+       "visibleIf": "{Rural_City} = 'Sialkot Rural'"
+      },
+      {
+       "value": "Ugo ki",
+       "visibleIf": "{Rural_City} = 'Sialkot Rural'"
+      },
+      {
+       "value": "Dully Wala",
+       "visibleIf": "{Rural_City} = 'Sialkot Rural'"
+      },
+      {
+       "value": "Shahaba Phatak",
+       "visibleIf": "{Rural_City} = 'Sialkot Rural'"
+      },
+      {
+       "value": "Jabair Pur",
+       "visibleIf": "{Rural_City} = 'Chakwal Rural'"
+      },
+      {
+       "value": "Dhudyal",
+       "visibleIf": "{Rural_City} = 'Chakwal Rural'"
+      },
+      {
+       "value": "Saman Abad",
+       "visibleIf": "{Rural_City} = 'Chakwal Rural'"
+      },
+      {
+       "value": "Syed Adda",
+       "visibleIf": "{Rural_City} = 'Chakwal Rural'"
+      },
+      {
+       "value": "40 Chak",
+       "visibleIf": "{Rural_City} = 'Sargodha Rural'"
+      },
+      {
+       "value": "103 Chak",
+       "visibleIf": "{Rural_City} = 'Sargodha Rural'"
+      },
+      {
+       "value": "104 Chak",
+       "visibleIf": "{Rural_City} = 'Sargodha Rural'"
+      },
+      {
+       "value": "71 Chak",
+       "visibleIf": "{Rural_City} = 'Sargodha Rural'"
+      },
+      {
+       "value": "171 JB",
+       "visibleIf": "{Rural_City} = 'Jhang Rural'"
+      },
+      {
+       "value": "175 JB",
+       "visibleIf": "{Rural_City} = 'Jhang Rural'"
+      },
+      {
+       "value": "Magyana Shareef",
+       "visibleIf": "{Rural_City} = 'Jhang Rural'"
+      },
+      {
+       "value": "Bagh ",
+       "visibleIf": "{Rural_City} = 'Jhang Rural'"
+      },
+      {
+       "value": "Aman Garh",
+       "visibleIf": "{Rural_City} = 'RY khan Rural'"
+      },
+      {
+       "value": "Mouza Dhari Sangi",
+       "visibleIf": "{Rural_City} = 'RY khan Rural'"
+      },
+      {
+       "value": "Chak 85",
+       "visibleIf": "{Rural_City} = 'RY khan Rural'"
+      },
+      {
+       "value": "Chak 86",
+       "visibleIf": "{Rural_City} = 'RY khan Rural'"
+      },
+      {
+       "value": "Kot Mubarak",
+       "visibleIf": "{Rural_City} = 'DG Khan  Rural'"
+      },
+      {
+       "value": "Paigan",
+       "visibleIf": "{Rural_City} = 'DG Khan  Rural'"
+      },
+      {
+       "value": "Aali Wala",
+       "visibleIf": "{Rural_City} = 'DG Khan  Rural'"
+      },
+      {
+       "value": "Sarwar Wali",
+       "visibleIf": "{Rural_City} = 'DG Khan  Rural'"
+      },
+      {
+       "value": "Gujar Garhi",
+       "visibleIf": "{Rural_City} = 'Mardan  Rural'"
+      },
+      {
+       "value": "Bakhshali",
+       "visibleIf": "{Rural_City} = 'Mardan  Rural'"
+      },
+      {
+       "value": "Manga",
+       "visibleIf": "{Rural_City} = 'Mardan  Rural'"
+      },
+      {
+       "value": "Sheikh Yusaf",
+       "visibleIf": "{Rural_City} = 'Mardan  Rural'"
+      },
+      {
+       "value": "Sumendar Abad",
+       "visibleIf": "{Rural_City} = 'Nowshehra Rural'"
+      },
+      {
+       "value": "Hakeem Abad",
+       "visibleIf": "{Rural_City} = 'Nowshehra Rural'"
+      },
+      {
+       "value": "Khat kaly",
+       "visibleIf": "{Rural_City} = 'Nowshehra Rural'"
+      },
+      {
+       "value": "Aman Garh",
+       "visibleIf": "{Rural_City} = 'Nowshehra Rural'"
+      },
+      {
+       "value": "Bazar Kona",
+       "visibleIf": "{Rural_City} = 'Pishin Rural'"
+      },
+      {
+       "value": "Chak 88",
+       "text": "Killi Hajizai",
+       "visibleIf": "{Rural_City} = 'Pishin Rural'"
+      },
+      {
+       "value": "Killi Shanghary",
+       "visibleIf": "{Rural_City} = 'Pishin Rural'"
+      },
+      {
+       "value": "Killi Haromzai",
+       "visibleIf": "{Rural_City} = 'Pishin Rural'"
+      },
+      {
+       "value": "Village Lashari (Ver jo laro)",
+       "visibleIf": "{Rural_City} = 'DM Jamali Rural'"
+      },
+      {
+       "value": "Mir Umran Goth",
+       "visibleIf": "{Rural_City} = 'DM Jamali Rural'"
+      },
+      {
+       "value": "Fareed Umrani",
+       "visibleIf": "{Rural_City} = 'DM Jamali Rural'"
+      },
+      {
+       "value": "Kot Mengal",
+       "visibleIf": "{Rural_City} = 'DM Jamali Rural'"
+      },
+      {
+       "value": "None ",
+       "text": "None of these"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "name": "Village",
+     "visibleIf": "{Rural_City} = 'Karachi  Rural' or {Area_Rural} = 'None '",
+     "title": "نام گاؤں",
+     "isRequired": true
+    }
+   ]
+  },
+  {
+   "name": "page2",
+   "elements": [
+    {
+     "type": "microphone",
+     "name": "screener",
+     "titleLocation": "hidden"
+    },
+    {
+     "type": "text",
+     "name": "res_name",
+     "title": "Respondant Name",
+     "isRequired": true
+    },
+    {
+     "type": "text",
+     "name": "contact",
+     "title": "Contact Number",
+     "isRequired": true,
+     "inputType": "number"
+    },
+    {
+     "type": "text",
+     "name": "house_num",
+     "title": "House #",
+     "isRequired": true
+    },
+    {
+     "type": "text",
+     "name": "sec",
+     "title": "Sector / Block"
+    },
+    {
+     "type": "text",
+     "name": "area",
+     "title": "Area",
+     "isRequired": true
+    },
+    {
+     "type": "text",
+     "name": "street",
+     "title": "Street No"
+    },
+    {
+     "type": "text",
+     "name": "landmark",
+     "title": "Nearest Landmark",
+     "isRequired": true
+    },
+    {
+     "type": "radiogroup",
+     "name": "S1",
+     "title": "S1.\n(اسکرین دکھائیں) کیا آپ یا آپ کے گھرانے کا کوئی فرد ان میں سے کسی ادارے میں کام کرتا ہے؟ ",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "ٹی وی /ریڈیو /اخبار/ رسالے"
+      },
+      {
+       "value": "2",
+       "text": "ہمارے ادارے کی طرح مارکیٹنگ/اشتہارات ریسرچ کمپنی"
+      },
+      {
+       "value": "3",
+       "text": "کیک بنانے /بیچنے  والی کمپنی"
+      },
+      {
+       "value": "4",
+       "text": "کسی بھی قسم کی تشہری کمپنی"
+      },
+      {
+       "value": "5",
+       "text": "ان میں سے کوئی نہیں"
+      }
+     ]
+    },
+    {
+     "type": "radiogroup",
+     "name": "S2",
+     "visibleIf": "{S1} = 5",
+     "title": "S2.\nگزشتہ 6 ماہ کے دوران آپ یا آپ کے گھر کے کسی فرد سے اس طرح کا\n انٹرویو ہوا  ہے یا نہیں؟",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "ہاں"
+      },
+      {
+       "value": "2",
+       "text": "نہیں"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "name": "Age",
+     "isRequired": true,
+     "validators": [
+      {
+       "type": "numeric",
+       "minValue": 1,
+       "maxValue": 66
+      }
+     ],
+     "inputType": "number"
+    },
+    {
+     "type": "radiogroup",
+     "name": "S3_a",
+     "visibleIf": "{S2} = 2",
+     "title": "S3.\n آپ کی عمر کتنی ہے؟ عمر نوٹ کریں",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "9سال سے کم",
+       "visibleIf": "{Age} = 1 or {Age} = 2 or {Age} = 3 or {Age} = 4 or {Age} = 5 or {Age} = 6 or {Age} = 7 or {Age} = 8"
+      },
+      {
+       "value": "2",
+       "text": "9سے15سال",
+       "visibleIf": "{Age} = 9 or {Age} = 10 or {Age} = 11 or {Age} = 12 or {Age} = 13 or {Age} = 14 or {Age} = 15 "
+      },
+      {
+       "value": "3",
+       "text": "16سے25سال",
+       "visibleIf": "{Age} = 16 or {Age} = 17 or {Age} = 18 or {Age} = 19 or {Age} = 20 or {Age} = 21 or {Age} = 22 or {Age} = 23\nor {Age} = 24 \nor {Age} = 25"
+      },
+      {
+       "value": "4",
+       "text": "26سے45سال",
+       "visibleIf": "{Age} = 26 or {Age} = 27 or {Age} = 28 or {Age} = 29 or {Age} = 30 or {Age} = 31 or {Age} = 32 or {Age} = 33\nor {Age} = 34 \nor {Age} = 35\nor\n{Age} = 36 or {Age} = 37 or {Age} = 38 or {Age} = 39 or {Age} = 40 or {Age} = 41 or {Age} = 42 or {Age} = 43\nor {Age} = 44 \nor {Age} = 45"
+      },
+      {
+       "value": "5",
+       "text": "46سے65سال",
+       "visibleIf": "{Age} = 46 or {Age} = 47 or {Age} = 48 or {Age} = 49 or {Age} = 50 or {Age} = 51 or {Age} = 52 or {Age} = 53\nor {Age} = 54 \nor {Age} = 55\nor\n{Age} = 56 or {Age} = 57 or {Age} = 58 or {Age} = 59 or {Age} = 60 or {Age} = 61 or {Age} = 62 or {Age} = 63\nor {Age} = 64 \nor {Age} = 65\n"
+      },
+      {
+       "value": "9",
+       "text": "65سال سے زائد",
+       "visibleIf": "{Age} >= 66"
+      }
+     ]
+    },
+    {
+     "type": "radiogroup",
+     "name": "S3_b",
+     "visibleIf": "{S3_a} = 2",
+     "title": "S3.\nمیں 9 سال سے14 سال کے بچے /بچی کا انٹرویو کرنا چاہوں گا/گی، \nاس کے لئے میں آپ کی اجازت لینا چاہتا /چاہتی ہوں؟ کیا میں بچے /بچی\n کے ساتھ انٹرویو کر سکتا /کرسکتی ہوں(صرف ا     یک جواب ممکن ہے )",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "ہاں"
+      },
+      {
+       "value": "2",
+       "text": "نہيں"
+      }
+     ]
+    },
+    {
+     "type": "radiogroup",
+     "name": "S4",
+     "visibleIf": "{S3_b} = 1 or {S3_a} anyof [3, 5, 6, 4]",
+     "title": "S4.\nجنس مشاہدہ سے نوٹ کریں۔",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "مرد/لڑکا/بچہ"
+      },
+      {
+       "value": "2",
+       "text": "عورت/لڑکی /بچی"
+      }
+     ]
+    },
+    {
+     "type": "radiogroup",
+     "name": "S5a",
+     "visibleIf": "{S3_a} anyof [5, 6, 4, 3]",
+     "title": "S5.\nکیا آپ شادی شدہ ہیں ؟    ",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "غیر شادی شدہ"
+      },
+      {
+       "value": "2",
+       "text": "شادی شدہ"
+      }
+     ]
+    },
+    {
+     "type": "radiogroup",
+     "name": "S5b_1",
+     "visibleIf": "{S4} = 2 and {S3_a} anyof [3, 4, 5, 6] and {S5a} anyof [2, 3, 4] ",
+     "title": "S5.\nآپ کے کل کتنے بچے ہیں؟",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "کوئی نہیں\t"
+      },
+      {
+       "value": "2",
+       "text": "کل نمبر. بچوں کی تعداد"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "name": "S5b",
+     "visibleIf": "{S5b_1} = 2",
+     "titleLocation": "hidden",
+     "isRequired": true,
+     "inputType": "number"
+    },
+    {
+     "type": "radiogroup",
+     "name": "S5b_2",
+     "visibleIf": "{S5b} notempty",
+     "title": "S5.\nبرائے مہربانی مجھے بتائیں کہ کیا آپ کے 9 سال یا اس سے کم عمر کے بچے ہیں",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "ہاں"
+      },
+      {
+       "value": "2",
+       "text": "نہیں"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "name": "kid",
+     "visibleIf": "{S5b_2} = 1",
+     "title": "9 سال سے کم عمر کے کتنے بچے ہیں ",
+     "isRequired": true,
+     "validators": [
+      {
+       "type": "expression",
+       "expression": "{S5b} >= {kid}"
+      }
+     ],
+     "inputType": "number"
+    },
+    {
+     "type": "html",
+     "name": "question10",
+     "visibleIf": "{kid} >= 1",
+     "html": "<h2>\n<p style=\"color:red\">Kids-1</p>\n"
+    },
+    {
+     "type": "text",
+     "name": "kid1",
+     "visibleIf": "{kid} >= 1",
+     "title": "نام ",
+     "isRequired": true
+    },
+    {
+     "type": "radiogroup",
+     "name": "gender_kid1",
+     "visibleIf": "{kid} >= 1",
+     "title": "\nGender",
+     "titleLocation": "hidden",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "بچہ"
+      },
+      {
+       "value": "2",
+       "text": "بچی"
+      }
+     ]
+    },
+    {
+     "type": "html",
+     "name": "html3_kid1",
+     "visibleIf": "{kid} >= 1",
+     "html": "<!DOCTYPEhtml>\n<head>\n</head>\n<body>\n<h3>\nAge\n</h3>\n</body>\n<html>"
+    },
+    {
+     "type": "text",
+     "name": "agr_kid1",
+     "visibleIf": "{kid} >= 1",
+     "title": "سال",
+     "isRequired": true,
+     "validators": [
+      {
+       "type": "expression"
+      }
+     ],
+     "inputType": "number",
+     "min": 1,
+     "max": 8
+    },
+    {
+     "type": "text",
+     "name": "month_kid1",
+     "visibleIf": "{kid} >= 1",
+     "title": "ماہ",
+     "isRequired": true,
+     "inputType": "number",
+     "min": "0",
+     "max": 12,
+     "maxLength": 1
+    },
+    {
+     "type": "text",
+     "name": "DB_kid1",
+     "visibleIf": "{kid} >= 1",
+     "title": "تاریخ پیدائش",
+     "isRequired": true,
+     "inputType": "date",
+     "min": "2000-01-10"
+    },
+    {
+     "type": "html",
+     "name": "question11",
+     "visibleIf": "{kid} >= 2",
+     "html": "<h2>\n<p style=\"color:red\">Kids-2</p>\n"
+    },
+    {
+     "type": "text",
+     "name": "kid2",
+     "visibleIf": "{kid} >= 2",
+     "title": "نام ",
+     "isRequired": true
+    },
+    {
+     "type": "radiogroup",
+     "name": "gender_kid2",
+     "visibleIf": "{kid} >= 2",
+     "title": "\nGender",
+     "titleLocation": "hidden",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "بچہ"
+      },
+      {
+       "value": "2",
+       "text": "بچی"
+      }
+     ]
+    },
+    {
+     "type": "html",
+     "name": "html3_kid2",
+     "visibleIf": "{kid} >= 2",
+     "html": "<!DOCTYPEhtml>\n<head>\n</head>\n<body>\n<h3>\nAge\n</h3>\n</body>\n<html>"
+    },
+    {
+     "type": "text",
+     "name": "agr_kid2",
+     "visibleIf": "{kid} >= 2",
+     "title": "سال",
+     "isRequired": true,
+     "validators": [
+      {
+       "type": "expression"
+      }
+     ],
+     "inputType": "number",
+     "min": 1,
+     "max": 8
+    },
+    {
+     "type": "text",
+     "name": "month_kid2",
+     "visibleIf": "{kid} >= 2",
+     "title": "ماہ",
+     "isRequired": true,
+     "inputType": "number",
+     "min": "0",
+     "max": 12,
+     "maxLength": 1
+    },
+    {
+     "type": "text",
+     "name": "DB_kid2",
+     "visibleIf": "{kid} >= 2",
+     "title": "تاریخ پیدائش",
+     "isRequired": true,
+     "inputType": "date",
+     "min": "2000-01-01"
+    },
+    {
+     "type": "html",
+     "name": "question13",
+     "visibleIf": "{kid} >= 3",
+     "html": "<h2>\n<p style=\"color:red\">Kids-3</p>\n"
+    },
+    {
+     "type": "text",
+     "name": "kid3",
+     "visibleIf": "{kid} >= 3",
+     "title": "نام ",
+     "isRequired": true
+    },
+    {
+     "type": "radiogroup",
+     "name": "gender_kid3",
+     "visibleIf": "{kid} >= 3",
+     "title": "\nGender",
+     "titleLocation": "hidden",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "بچہ"
+      },
+      {
+       "value": "2",
+       "text": "بچی"
+      }
+     ]
+    },
+    {
+     "type": "html",
+     "name": "html3_kid3",
+     "visibleIf": "{kid} >= 3",
+     "html": "<!DOCTYPEhtml>\n<head>\n</head>\n<body>\n<h3>\nAge\n</h3>\n</body>\n<html>"
+    },
+    {
+     "type": "text",
+     "name": "agr_kid3",
+     "visibleIf": "{kid} >= 3",
+     "title": "سال",
+     "isRequired": true,
+     "validators": [
+      {
+       "type": "expression"
+      }
+     ],
+     "inputType": "number",
+     "min": 1,
+     "max": 8
+    },
+    {
+     "type": "text",
+     "name": "month_kid3",
+     "visibleIf": "{kid} >= 3",
+     "title": "ماہ",
+     "isRequired": true,
+     "inputType": "number",
+     "min": "0",
+     "max": 12,
+     "maxLength": 1
+    },
+    {
+     "type": "text",
+     "name": "DB_kid3",
+     "visibleIf": "{kid} >= 3",
+     "title": "تاریخ پیدائش",
+     "isRequired": true,
+     "inputType": "date",
+     "min": "2001-01-01"
+    },
+    {
+     "type": "html",
+     "name": "question9",
+     "visibleIf": "{kid} >= 4",
+     "html": "<h2>\n<p style=\"color:red\">Kids-4</p>\n"
+    },
+    {
+     "type": "text",
+     "name": "kid4",
+     "visibleIf": "{kid} >= 4",
+     "title": "نام ",
+     "isRequired": true
+    },
+    {
+     "type": "radiogroup",
+     "name": "gender_kid4",
+     "visibleIf": "{kid} >= 4",
+     "title": "\nGender",
+     "titleLocation": "hidden",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "بچہ"
+      },
+      {
+       "value": "2",
+       "text": "بچی"
+      }
+     ]
+    },
+    {
+     "type": "html",
+     "name": "html3_kid4",
+     "visibleIf": "{kid} >= 4",
+     "html": "<!DOCTYPEhtml>\n<head>\n</head>\n<body>\n<h3>\nAge\n</h3>\n</body>\n<html>"
+    },
+    {
+     "type": "text",
+     "name": "agr_kid4",
+     "visibleIf": "{kid} >= 4",
+     "title": "سال",
+     "isRequired": true,
+     "validators": [
+      {
+       "type": "expression"
+      }
+     ],
+     "inputType": "number",
+     "min": 1,
+     "max": 8
+    },
+    {
+     "type": "text",
+     "name": "month_kid4",
+     "visibleIf": "{kid} >= 4",
+     "title": "ماہ",
+     "isRequired": true,
+     "inputType": "number",
+     "min": "0",
+     "max": 12,
+     "maxLength": 1
+    },
+    {
+     "type": "text",
+     "name": "DB_kid4",
+     "visibleIf": "{kid} >= 4",
+     "title": "تاریخ پیدائش",
+     "isRequired": true,
+     "inputType": "date",
+     "min": "2000-01-01"
+    },
+    {
+     "type": "html",
+     "name": "question12",
+     "visibleIf": "{kid} >= 5",
+     "html": "<h2>\n<p style=\"color:red\">Kids-5</p>\n"
+    },
+    {
+     "type": "text",
+     "name": "kid5",
+     "visibleIf": "{kid} >= 5",
+     "title": "نام ",
+     "isRequired": true
+    },
+    {
+     "type": "radiogroup",
+     "name": "gender_kid5",
+     "visibleIf": "{kid} >= 5",
+     "title": "\nGender",
+     "titleLocation": "hidden",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "بچہ"
+      },
+      {
+       "value": "2",
+       "text": "بچی"
+      }
+     ]
+    },
+    {
+     "type": "html",
+     "name": "html3_kid5",
+     "visibleIf": "{kid} >= 5",
+     "html": "<!DOCTYPEhtml>\n<head>\n</head>\n<body>\n<h3>\nAge\n</h3>\n</body>\n<html>"
+    },
+    {
+     "type": "text",
+     "name": "agr_kid5",
+     "visibleIf": "{kid} >= 5",
+     "title": "سال",
+     "isRequired": true,
+     "validators": [
+      {
+       "type": "expression"
+      }
+     ],
+     "inputType": "number",
+     "min": 1,
+     "max": 8
+    },
+    {
+     "type": "text",
+     "name": "month_kid5",
+     "visibleIf": "{kid} >= 5",
+     "title": "ماہ",
+     "isRequired": true,
+     "inputType": "number",
+     "min": "0",
+     "max": 12,
+     "maxLength": 1
+    },
+    {
+     "type": "text",
+     "name": "DB_kid5",
+     "visibleIf": "{kid} >= 5",
+     "title": "تاریخ پیدائش",
+     "isRequired": true,
+     "inputType": "date",
+     "min": "2001-01-01"
+    },
+    {
+     "type": "html",
+     "name": "question1",
+     "visibleIf": "{kid1} notempty",
+     "html": "<!DOCTYPEhtml>\n<head>\n</head>\n<body>\n<p>\n9سال سے کم عمر کےایک سے زیادہ بچے ہونے کی صورت میں  اس بچے کو منتخب کریں جس کی سالگرہ قریب ہے اور ماں سے اس بچے کے متعلق انٹرویو جاری رکھیں \n</p>\n</body>\n<html>"
+    },
+    {
+     "type": "html",
+     "name": "question14",
+     "visibleIf": "{kid1} notempty",
+     "html": "<!DOCTYPE html>\n<html>\n<head>\n<style>\ntable {\n  font-family: arial, sans-serif;\n  border-collapse: collapse;\n  width: 100%;\n}\n\ntd, th {\n  border: 1px solid #dddddd;\n  text-align: left;\n  padding: 8px;\n}\n\ntr:nth-child(even) {\n  background-color: #dddddd;\n}\n</style>\n</head>\n<body>\n\n<h2>Select Child</h2>\n\n<table>\n  <tr>\n    <th>Child Name</th>\n    <th>Gender</th>\n    <th>DOB</th>\n  </tr>\n  <tr>\n    <td>{kid1}</td>\n    <td>{gender_kid1}</td>\n    <td>{DB_kid1}</td>\n  </tr>\n  <tr>\n<td>{kid2}</td>\n    <td>{gender_kid2}</td>\n    <td>{DB_kid2}</td>\n  </tr>\n  <tr>\n    <td>{kid3}</td>\n    <td>{gender_kid3}</td>\n    <td>{DB_kid3}</td>\n  </tr>\n  <tr>\n    <td>{kid4}</td>\n    <td>{gender_kid4}</td>\n    <td>{DB_kid4}</td>\n\n  </tr>\n  <tr>\n    <td>{kid5}</td>\n    <td>{gender_kid5}</td>\n    <td>{DB_kid5}</td>\n  </tr>\n  </table>\n\n</body>\n</html>\n\n"
+    },
+    {
+     "type": "expression",
+     "name": "expre",
+     "visibleIf": "{kid1} notempty",
+     "title": "expression",
+     "expression": "mostNextRecentDoB('DB_kid1','DB_kid2','DB_kid3','DB_kid4','DB_kid5')"
+    },
+    {
+     "type": "radiogroup",
+     "name": "name_child",
+     "visibleIf": "{kid1} notempty",
+     "title": "Name Child Select",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "{kid1}",
+       "visibleIf": "{kid1} notempty"
+      },
+      {
+       "value": "2",
+       "text": "{kid2}",
+       "visibleIf": "{kid2} notempty"
+      },
+      {
+       "value": "3",
+       "text": "{kid3}",
+       "visibleIf": "{kid3} notempty"
+      },
+      {
+       "value": "4",
+       "text": "{kid4}",
+       "visibleIf": "{kid4} notempty"
+      },
+      {
+       "value": "5",
+       "text": "{kid5}",
+       "visibleIf": "{kid5} notempty"
+      }
+     ]
+    },
+    {
+     "type": "radiogroup",
+     "name": "closed1",
+     "visibleIf": "{S1} anyof [1, 2, 3, 4] or {S2} = 1 or {S3_a} anyof [1, 9] or {S3_b} = 2",
+     "title": "کیا آپ انٹرویوختم کرنا چاہتے ہیں ؟",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "ہاں"
+      }
+     ]
+    },
+    {
+     "type": "radiogroup",
+     "name": "select",
+     "visibleIf": "{S4} notempty",
+     "titleLocation": "hidden",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "Individual"
+      },
+      {
+       "value": "2",
+       "text": "Mother",
+       "visibleIf": "{kid1} notempty"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "page3",
+   "elements": [
+    {
+     "type": "microphone",
+     "name": "urban",
+     "titleLocation": "hidden"
+    },
+    {
+     "type": "html",
+     "name": "html_pg3",
+     "html": "<!DOCTYPEhtml>\n<head>\n</head>\n<body>\n<h1>\n{select} QUESTIONNAIRE\n</h1>\n<br>\n<h6>\n"
+    },
+    {
+     "type": "text",
+     "name": "organization",
+     "title": "\nبرائے مہربانی یہ بتائیے کہ آپ کے گھرانے کے معاشی سربراہ کا\n پیشہ‘ملازمت کا عہدہ یا بزنس کی نوعیت کیا ہے ؟معاشی سربراہ سے میری مراد وہ شخص ہے جو اس گھرانےمیں سب سے زیادہ کماتا  ہو؟",
+     "isRequired": true,
+     "placeholder": "ادارے کا نام "
+    },
+    {
+     "type": "text",
+     "name": "designation",
+     "title": "\nعہدہ/گریڈ ",
+     "isRequired": true
+    },
+    {
+     "type": "text",
+     "name": "occupation",
+     "title": "\nکام کی نوعیت",
+     "isRequired": true
+    },
+    {
+     "type": "radiogroup",
+     "name": "S6a",
+     "title": "S6a.\nپیشے کے لحاظ سے کوڈ سرکل کریں",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "غیرہنرمند/مزدور/چوکیدار/نوکر/ہیلپر/کسان"
+      },
+      {
+       "value": "2",
+       "text": "خوانچہ فروش /چھابڑی فروش /ٹھیلہ والا/ کیبن/ بہت چھوٹے پیمانے پر بزنس"
+      },
+      {
+       "value": "3",
+       "text": "ہنرمند/ٹیلر/ٹیکنیشن/کمپیوٹر آپریٹر/ڈرائیور"
+      },
+      {
+       "value": "4",
+       "text": "کلرک/سیلزمین/کیشیئر"
+      },
+      {
+       "value": "5",
+       "text": "سپروائزر"
+      },
+      {
+       "value": "6",
+       "text": "دوکاندار/چھوٹے درجہ کا بزنس"
+      },
+      {
+       "value": "7",
+       "text": "لوئر/مڈل ایگزیکٹو/آفیسر/لیکچرار"
+      },
+      {
+       "value": "8",
+       "text": "ڈاکٹر/انجینئر/پروفیسر "
+      },
+      {
+       "value": "9",
+       "text": "ڈپارٹمنٹ اسٹور/جیولر/درمیانہ در جہ کا بزنس"
+      },
+      {
+       "value": "10",
+       "text": "ڈائریکٹر/چیف ایگزیکٹو/مینیجنگ ڈائریکٹر"
+      },
+      {
+       "value": "11",
+       "text": "لینڈ لورڈ/صنعت کار/امپورٹر/ایکسپورٹر"
+      },
+      {
+       "value": "12",
+       "text": "ریٹار ئرڈ"
+      },
+      {
+       "value": "13",
+       "text": "خاتون خانہ"
+      },
+      {
+       "value": "14",
+       "text": "بے روزگار "
+      },
+      {
+       "value": "15",
+       "text": "طالب علم "
+      },
+      {
+       "value": "99",
+       "text": "معلوم نہیں/جواب دینے سے انکار کردیا"
+      }
+     ]
+    },
+    {
+     "type": "radiogroup",
+     "name": "S6c",
+     "title": "S6c.\nآپکے گھرانے کے معاشی سربراہ نے کہاں تک تعلیم حاصل کی ہے ؟",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "ان پڑھ"
+      },
+      {
+       "value": "2",
+       "text": "پانچ جماعتوں سے کم"
+      },
+      {
+       "value": "3",
+       "text": "5-9 جماعتوں تک"
+      },
+      {
+       "value": "4",
+       "text": "میٹرک"
+      },
+      {
+       "value": "5",
+       "text": "انٹرمیڈیٹ"
+      },
+      {
+       "value": "6",
+       "text": "گریجویٹ"
+      },
+      {
+       "value": "7",
+       "text": "پوسٹ گریجویٹ"
+      }
+     ]
+    },
+    {
+     "type": "radiogroup",
+     "name": "SEC",
+     "visibleIf": "{S6a} notempty and {S6c} notempty",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "A",
+       "visibleIf": "{S6a} = \"11\"  and {S6c} >= \"1\"\nor\n{S6a} = \"10\" and {S6c} >= \"2\"\nor\n{S6a}=\"9\" and {S6c} >= \"2\"\nor\n{S6a}=\"8\" and {S6c} >= \"3\"\nor\n{S6a}=\"7\" and {S6c} = \"7\"\nor\n{S6a}=\"6\" and {S6c}=\"7\"\n\n"
+      },
+      {
+       "value": "2",
+       "text": "B",
+       "visibleIf": "{S6a} = \"10\"  and {S6c} = \"1\"\nor\n{S6a} = \"9\" and {S6c} = \"1\"\nor\n{S6a}=\"8\" and {S6c} >=\"1\" and {S6c} < \"3\"\nor\n{S6a}=\"7\" and {S6c} >= \"5\" and {S6c} <\"7\"\nor\n{S6a}=\"6\" and {S6c} >= \"5\" and {S6c} <\"7\"\nor\n{S6a}=\"5\" and {S6c} >= \"5\" and {S6c} <\"8\"\n\n\n"
+      },
+      {
+       "value": "3",
+       "text": "C",
+       "visibleIf": "{S6a} = \"7\" and {S6c} >=\"2\" and {S6c} < \"5\" \nor\n{S6a} = \"6\" and {S6c} >=\"3\" and {S6c} < \"5\" \nor\n{S6a} = \"5\" and {S6c} >=\"3\" and {S6c} < \"5\" \nor\n{S6a} = \"4\" and {S6c} >=\"6\" and {S6c} < \"8\" \nor\n{S6a} = \"3\" and {S6c} >=\"6\" and {S6c} < \"8\" \nor\n{S6a} = \"2\" and {S6c} >=\"6\" and {S6c} < \"8\" \nor\n{S6a} = \"1\" and {S6c} contains \"7\""
+      },
+      {
+       "value": "4",
+       "text": "D",
+       "visibleIf": "{S6a} = \"7\" and {S6c} contains \"1\"\nor\n{S6a} = \"6\" and {S6c} >=\"1\" and {S6c} < \"3\" \nor\n{S6a} = \"5\" and {S6c} >=\"1\" and {S6c} < \"3\" \nor\n{S6a} = \"4\" and {S6c} >=\"3\" and {S6c} < \"6\" \nor\n{S6a} = \"3\" and {S6c} >=\"4\" and {S6c} < \"6\" \nor\n{S6a} = \"2\" and {S6c} contains \"5\"\nor\n{S6a} = \"1\" and {S6c} >=\"5\" and {S6c} < \"7\" \n"
+      },
+      {
+       "value": "5",
+       "text": "E",
+       "visibleIf": "{S6a} = 1 and {S6c} = 1 or {S6a} = 1 and {S6c} = 2 or {S6a} = 1 and {S6c} = 3 or {S6a} = 1 and {S6c} = 4 or {S6a} = 2 and {S6c} = 1 or {S6a} = 2 and {S6c} = 2 or {S6a} = 2 and {S6c} = 3 or {S6a} = 2 and {S6c} = 4 or {S6a} = 3 and {S6c} = 1 or {S6a} = 3 and {S6c} = 2 or {S6a} = 3 and {S6c} = 3 or {S6a} = 4 and {S6c} = 1 or {S6a} = 4 and {S6c} = 2"
+      }
+     ]
+    },
+    {
+     "type": "radiogroup",
+     "name": "S6b",
+     "visibleIf": "{S6a} <= \"11\"",
+     "title": "S6b.\nآپ کا پیشہ کیا ہے ؟",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "غیرہنرمند/مزدور/چوکیدار/نوکر/ہیلپر/کسان"
+      },
+      {
+       "value": "2",
+       "text": "خوانچہ فروش /چھابڑی فروش /ٹھیلہ والا/ کیبن/ بہت چھوٹے پیمانے پر بزنس"
+      },
+      {
+       "value": "3",
+       "text": "ہنرمند/ٹیلر/ٹیکنیشن/کمپیوٹر آپریٹر/ڈرائیور"
+      },
+      {
+       "value": "4",
+       "text": "کلرک/سیلزمین/کیشیئر"
+      },
+      {
+       "value": "5",
+       "text": "سپروائزر"
+      },
+      {
+       "value": "6",
+       "text": "دوکاندار/چھوٹے درجہ کا بزنس"
+      },
+      {
+       "value": "7",
+       "text": "لوئر/مڈل ایگزیکٹو/آفیسر/لیکچرار"
+      },
+      {
+       "value": "8",
+       "text": "ڈاکٹر/انجینئر/پروفیسر "
+      },
+      {
+       "value": "9",
+       "text": "ڈپارٹمنٹ اسٹور/جیولر/درمیانہ در جہ کا بزنس"
+      },
+      {
+       "value": "10",
+       "text": "ڈائریکٹر/چیف ایگزیکٹو/مینیجنگ ڈائریکٹر"
+      },
+      {
+       "value": "11",
+       "text": "لینڈ لورڈ/صنعت کار/امپورٹر/ایکسپورٹر"
+      },
+      {
+       "value": "12",
+       "text": "ریٹار ئرڈ"
+      },
+      {
+       "value": "13",
+       "text": "خاتون خانہ"
+      },
+      {
+       "value": "14",
+       "text": "بے روزگار "
+      },
+      {
+       "value": "15",
+       "text": "طالب علم "
+      },
+      {
+       "value": "99",
+       "text": "معلوم نہیں/جواب دینے سے انکار کردیا"
+      }
+     ]
+    },
+    {
+     "type": "radiogroup",
+     "name": "S6d",
+     "visibleIf": "{S6a} <= \"11\"",
+     "title": "S6d.\nآپ نے کہاں تک تعلیم حاصل کی ہے ؟",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "ان پڑھ"
+      },
+      {
+       "value": "2",
+       "text": "پانچ جماعتوں سے کم"
+      },
+      {
+       "value": "3",
+       "text": "5-9 جماعتوں تک"
+      },
+      {
+       "value": "4",
+       "text": "میٹرک"
+      },
+      {
+       "value": "5",
+       "text": "انٹرمیڈیٹ"
+      },
+      {
+       "value": "6",
+       "text": "گریجویٹ"
+      },
+      {
+       "value": "7",
+       "text": "پوسٹ گریجویٹ"
+      }
+     ]
+    },
+    {
+     "type": "radiogroup",
+     "name": "closed5",
+     "visibleIf": "{S6a} anyof [12, 13, 14, 99, 15]",
+     "title": "کیا آپ انٹرویو ختم کرنا چاہتے ہیں؟",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "ہاں"
+      },
+      {
+       "value": "2",
+       "text": "نہیں"
+      }
+     ]
+    }
+   ],
+   "visibleIf": "{urban_rural} = 1"
+  },
+  {
+   "name": "page4",
+   "elements": [
+    {
+     "type": "microphone",
+     "name": "rural",
+     "titleLocation": "hidden"
+    },
+    {
+     "type": "html",
+     "name": "html_2",
+     "html": "\n<h2>\n دیہاتوں کے لئے\n\n</h2>\n"
+    },
+    {
+     "type": "radiogroup",
+     "name": "S7a",
+     "title": "S7a.\n\tاب میں آپ کے گھریلو سربراہ کے بارے میں کچھ تفصیلات جاننا چاہوں گا/گی۔ براہ مہربانی مجھے بتائیں کہ آپ کے گھر کا سربراہ کون ہے؟ گھر کے سربراہ سے میرا مطلب وہ شخص ہے جو آپ کے گھریلو معاملات کافیصلہ کرتا ہے۔",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "جواب دہندہ خود"
+      }
+     ],
+     "hasOther": true,
+     "otherText": "دیگر (براہ مہربانی نوٹ کریں)ــــــــــــــــــــــــــــــــــــــــــــــــــ"
+    },
+    {
+     "type": "radiogroup",
+     "name": "s7b_1",
+     "title": "S7.\nکیا آپ مجھے بتا سکتے/سکتی  ہیں کہ آپ کے گھرانے  کے سربراہ کی تعلیم کتنی ہے؟",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "ان پڑھ"
+      },
+      {
+       "value": "2",
+       "text": "پانچ جماعتوں سے کم"
+      },
+      {
+       "value": "3",
+       "text": "5-9 جماعتوں تک"
+      },
+      {
+       "value": "4",
+       "text": "میٹرک"
+      },
+      {
+       "value": "5",
+       "text": "انٹرمیڈیٹ"
+      },
+      {
+       "value": "6",
+       "text": "گریجویٹ"
+      },
+      {
+       "value": "7",
+       "text": "پوسٹ گریجویٹ"
+      }
+     ]
+    },
+    {
+     "type": "radiogroup",
+     "name": "S7b_2",
+     "title": "S7.\nجوابدہندہ کی  تعلیم",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "ان پڑھ"
+      },
+      {
+       "value": "2",
+       "text": "پانچ جماعتوں سے کم"
+      },
+      {
+       "value": "3",
+       "text": "5-9 جماعتوں تک"
+      },
+      {
+       "value": "4",
+       "text": "میٹرک"
+      },
+      {
+       "value": "5",
+       "text": "انٹرمیڈیٹ"
+      },
+      {
+       "value": "6",
+       "text": "گریجویٹ"
+      },
+      {
+       "value": "7",
+       "text": "پوسٹ گریجویٹ"
+      }
+     ]
+    },
+    {
+     "type": "radiogroup",
+     "name": "S7c",
+     "title": "S7c.\nیہ بتائیے کہ آپ کے گھر کے زیادہ تر کمروں   کی چھت کس قسم   کی بنی ہوئی   ہے؟",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "پکی"
+      },
+      {
+       "value": "2",
+       "text": "کچی"
+      }
+     ]
+    },
+    {
+     "type": "radiogroup",
+     "name": "S7c_a",
+     "visibleIf": "{S7c} = 1",
+     "title": "S7c.\nآپ نے بتایا کہ \nآپ کے گھر کے زیادہ تر کمروں   کی چھت پکی بنی ہوئی ہے یہ بتائیے کہ اس کا مٹیریل کیا ہے ؟",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "آر سی سی روف"
+      },
+      {
+       "value": "2",
+       "text": "آئرن راڈز / لکڑی / بلاکس / پتھر"
+      },
+      {
+       "value": "3",
+       "text": "Metal Sheets /دھاتی چادریں"
+      },
+      {
+       "value": "4",
+       "text": "چکنی مٹی / پتھروں کے ساتھ"
+      },
+      {
+       "value": "5",
+       "text": "کنکریٹ  سے"
+      },
+      {
+       "value": "6",
+       "text": "لوہے کی سلاخیں، ٹی آر  اور بلاکس  سے"
+      }
+     ]
+    },
+    {
+     "type": "radiogroup",
+     "name": "S7c_b",
+     "visibleIf": "{S7c} = 2",
+     "title": "S7c.\nآپ نے بتایا کہ \nآپ کے گھر کے زیادہ تر کمروں   کی چھت کچی  بنی ہوئی ہے یہ بتائیے کہ اس کا مٹیریل کیا ہے ؟",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "7",
+       "text": "چکنی مٹی"
+      },
+      {
+       "value": "8",
+       "text": "لکڑی اور مٹی"
+      },
+      {
+       "value": "9",
+       "text": "لکڑی / بانس"
+      },
+      {
+       "value": "10",
+       "text": "گھاس/ پتے اور چھڑیاں"
+      }
+     ]
+    },
+    {
+     "type": "radiogroup",
+     "name": "S7d",
+     "visibleIf": "{S7b_2} notempty",
+     "title": "S7d.\nیہ بتائیے کہ آپ کے گھر کے زیادہ تر کمروں   کی دیواریں کس قسم   کی بنی ہوئی   ہے؟",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "پکی"
+      },
+      {
+       "value": "2",
+       "text": "کچی"
+      }
+     ]
+    },
+    {
+     "type": "radiogroup",
+     "name": "S7d_a",
+     "visibleIf": "{S7d} = 1",
+     "title": "S7d.\n\nآپ نے بتایا کہ \nآپ کے گھر کے زیادہ تر کمروں   کی دیواریں پکی بنی ہوئی ہیں یہ بتائیے کہ اس کا مٹیریل کیا ہے ؟",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "بلاکس / پلاسٹر"
+      },
+      {
+       "value": "2",
+       "text": "لکڑی، چکنی  مٹی اور پتھر"
+      },
+      {
+       "value": "3",
+       "text": "دھاتی چادریں/Metal Sheets"
+      },
+      {
+       "value": "4",
+       "text": "Concrete"
+      }
+     ]
+    },
+    {
+     "type": "radiogroup",
+     "name": "S7d_b",
+     "visibleIf": "{S7d} = 2",
+     "title": "S7d.\nآپ نے بتایا کہ \nآپ کے گھر کے زیادہ تر کمروں   کی دیواریں کچی بنی ہوئی ہیں یہ بتائیے کہ اس کا مٹیریل کیا ہے ؟",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "5",
+       "text": "چکنی مٹی"
+      },
+      {
+       "value": "6",
+       "text": "لکڑی"
+      },
+      {
+       "value": "7",
+       "text": "گھاس / جھاڑیوں"
+      }
+     ]
+    },
+    {
+     "type": "radiogroup",
+     "name": "S7e",
+     "visibleIf": "{S7c} = 1 and {S7d} = 1",
+     "title": "S7e.\nکیا آپ کے گھر میں باورچی خانہ یعنی کھانا پکانے کے لئے ایک الگ کمرہ ہے؟",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "ہاں"
+      },
+      {
+       "value": "2",
+       "text": "نہیں"
+      }
+     ]
+    },
+    {
+     "type": "radiogroup",
+     "name": "S7f",
+     "visibleIf": "{S7c} = 1 and {S7d} = 1",
+     "title": "S7f.\nکیا آپ کے گھر میں ٹوائلٹ ہے؟",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "ہاں"
+      },
+      {
+       "value": "2",
+       "text": "نہیں"
+      }
+     ]
+    },
+    {
+     "type": "radiogroup",
+     "name": "S7g",
+     "visibleIf": "{S7f} notempty or {S7c} notempty",
+     "title": "S7g.\nType of Household",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "کچا",
+       "visibleIf": "{S7c} = 2 and {S7d} = 2"
+      },
+      {
+       "value": "2",
+       "text": "سیمی کچا  / آدھا کچا",
+       "visibleIf": "{S7c} = 1 and {S7d} = 2 or {S7c} = 2 and {S7d} = 1"
+      },
+      {
+       "value": "3",
+       "text": "(Pakka Lower) پکا لوئر",
+       "visibleIf": "{S7e} = 1 and {S7f} = 2 or \n{S7e} = 2 and {S7f} = 1 or\n{S7e} = 2 and {S7f} = 2\n"
+      },
+      {
+       "value": "4",
+       "text": "(Pakka Upper)اپر  پکا  ",
+       "visibleIf": "{S7e} = 1 and {S7f} = 1"
+      }
+     ]
+    },
+    {
+     "type": "radiogroup",
+     "name": "S7h",
+     "visibleIf": "{S7g} notempty",
+     "title": "SEC\n",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "A",
+       "visibleIf": "{s7b_1} = 7 and {S7g} = 4 or {s7b_1} = 7 and {S7g} = 3 or {s7b_1} = 6 and {S7g} = 4 or {s7b_1} = 6 and {S7g} = 3 or {s7b_1} = 5 and {S7g} = 4"
+      },
+      {
+       "value": "B",
+       "visibleIf": "{s7b_1} = 7 and {S7g} = 2 or {s7b_1} = 7 and {S7g} = 1 or {s7b_1} = 5 and {S7g} = 3 or {s7b_1} = 4 and {S7g} = 4 or {s7b_1} = 4 and {S7g} = 3 or {s7b_1} = 3 and {S7g} = 4"
+      },
+      {
+       "value": "C",
+       "visibleIf": "{s7b_1} = 6 and {S7g} = 2 or \n{s7b_1} = 6 and {S7g} = 1 or \n{s7b_1} = 5 and {S7g} = 2 or \n{s7b_1} = 5 and {S7g} = 1 or \n{s7b_1} = 4 and {S7g} = 2 or \n{s7b_1} = 3 and {S7g} = 2 or \n{s7b_1} = 3 and {S7g} = 3 or \n{s7b_1} = 2 and {S7g} = 4 or \n{s7b_1} = 2 and {S7g} = 3 or \n{s7b_1} = 1 and {S7g} = 4\n"
+      },
+      {
+       "value": "D",
+       "visibleIf": "{s7b_1} = 1 and {S7g} = 2 or \n{s7b_1} = 1 and {S7g} = 3 or \n{s7b_1} = 2 and {S7g} = 2 or \n{s7b_1} = 3 and {S7g} = 1 or \n{s7b_1} = 4 and {S7g} = 1\n"
+      },
+      {
+       "value": "E",
+       "visibleIf": "{s7b_1} = 1 and {S7g} = 1 or {s7b_1} = 2 and {S7g} = 1"
+      }
+     ]
+    }
+   ],
+   "visibleIf": "{urban_rural} = 2"
+  },
+  {
+   "name": "page5",
+   "elements": [
+    {
+     "type": "microphone",
+     "name": "S8a_S8c",
+     "titleLocation": "hidden"
+    },
+    {
+     "type": "html",
+     "name": "question48",
+     "visibleIf": "{select} = 2",
+     "html": "<h2>\nانٹرویور پڑھ کر سنائیں:  برائے مہربانی  آگے کے تمام سوالات کے جوابات دیتے ہوئے  آپ اپنےبچے {name_child} کو ذہن میں رکھئیے گا"
+    },
+    {
+     "type": "html",
+     "name": "question47",
+     "html": "<h2>\nS8aکا کارڈ دکھائیں اور پڑھ کر بھی سنائیں "
+    },
+    {
+     "type": "html",
+     "name": "question32",
+     "visibleIf": "{select} = 2",
+     "html": "<b>\nS8a.\tیہ بتائیے کہ  {name_child} نے پچھلے چار ہفتوں میں ان میں سے کون سی چیزیں کھائیں ہیں؟"
+    },
+    {
+     "type": "html",
+     "name": "question34",
+     "visibleIf": "{select} = 1",
+     "html": "<b>\nS8a.\nیہ بتائیے کہ آپ نے پچھلے چار ہفتوں میں ان میں سے کون سی چیزیں کھائیں ہیں؟"
+    },
+    {
+     "type": "checkbox",
+     "name": "S8a",
+     "title": "S8a.\nیہ بتائیے کہ آپ نے پچھلے چار ہفتوں میں ان میں سے کون سی چیزیں کھائیں ہیں؟",
+     "titleLocation": "hidden",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "بسکٹ"
+      },
+      {
+       "value": "2",
+       "text": "نمکو (چیوڑا  ، مکس، کرکورے)"
+      },
+      {
+       "value": "3",
+       "text": "آلو کے چپس"
+      },
+      {
+       "value": "4",
+       "text": "فرنچ فرائز"
+      },
+      {
+       "value": "5",
+       "text": "کیک  (سالگرہ کے کیک کے علاوہ) "
+      },
+      {
+       "value": "6",
+       "text": "کیک رسک"
+      },
+      {
+       "value": "7",
+       "text": "تلی ہوئی اشیاء -سموسے، پکوڑے"
+      },
+      {
+       "value": "8",
+       "text": "چاکلیٹ"
+      },
+      {
+       "value": "9",
+       "text": "میٹھا/ مٹھائیاں (میٹھائی،  جلیبی وغیرہ)"
+      },
+      {
+       "value": "10",
+       "text": "رسک(پاپے) / باکرخانی"
+      }
+     ],
+     "hasNone": true,
+     "noneText": "ان میں سے کوئی نہیں "
+    },
+    {
+     "type": "html",
+     "name": "question35",
+     "visibleIf": "{select} = 2 and {S8a} contains 5 or \n{select} = 2 and {S8a} contains 6",
+     "html": "<b>\nS8b\tیہ بتائیے کہ  {name_child}  نے پچھلے چار ہفتوں میں ان میں سے کون سی چیزیں  \"کمپنی برانڈڈ / پیک شدہ\" کھائی ہیں  یا \"عام طور پر فروخت ہونے والی/غیر برانڈڈ\" کھائی ہیں؟ "
+    },
+    {
+     "type": "html",
+     "name": "question2",
+     "visibleIf": "{select} = 1 and {S8a} contains 5 or\n{select} = 1 and {S8a} contains 6",
+     "html": "<b>\nS8b.\nیہ بتائیے کہ  آپ نے پچھلے چار ہفتوں میں ان میں سے کون سی چیزیں  \"کمپنی برانڈڈ / پیک شدہ\" کھائی ہیں  یا \"عام طور پر فروخت ہونے والی/غیر برانڈڈ\" کھائیں ہیں؟  "
+    },
+    {
+     "type": "checkbox",
+     "name": "S8b_1",
+     "visibleIf": "{S8a} contains 1 and {S8a} anyof [6, 5]",
+     "title": "S8.\nبسکٹ",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "Unbranded"
+      },
+      {
+       "value": "2",
+       "text": "Branded"
+      }
+     ]
+    },
+    {
+     "type": "checkbox",
+     "name": "S8b_2",
+     "visibleIf": "{S8a} contains 2 and {S8a} anyof [6, 5]",
+     "title": "S8.\nنمکو (چیوڑا  ، مکس، کرکورے)",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "Unbranded"
+      },
+      {
+       "value": "2",
+       "text": "Branded"
+      }
+     ]
+    },
+    {
+     "type": "checkbox",
+     "name": "S8b_3",
+     "visibleIf": "{S8a} contains 3 and {S8a} anyof [6, 5]",
+     "title": "S8.\nآلو کے چپس",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "Unbranded"
+      },
+      {
+       "value": "2",
+       "text": "Branded"
+      }
+     ]
+    },
+    {
+     "type": "checkbox",
+     "name": "S8b_4",
+     "visibleIf": "{S8a} contains 4 and {S8a} anyof [6, 5]",
+     "title": "S8.\nفرنچ فرائز",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "Unbranded"
+      },
+      {
+       "value": "2",
+       "text": "Branded"
+      }
+     ]
+    },
+    {
+     "type": "checkbox",
+     "name": "S8b_5",
+     "visibleIf": "{S8a} contains 5",
+     "title": "S8.\nکیک  (سالگرہ کے کیک کے علاوہ) ",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "Unbranded"
+      },
+      {
+       "value": "2",
+       "text": "Branded"
+      }
+     ]
+    },
+    {
+     "type": "checkbox",
+     "name": "S8b_6",
+     "visibleIf": "{S8a} contains 6",
+     "title": "S8.\nکیک رسک ",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "Unbranded"
+      },
+      {
+       "value": "2",
+       "text": "Branded"
+      }
+     ]
+    },
+    {
+     "type": "checkbox",
+     "name": "S8b_7",
+     "visibleIf": "{S8a} contains 7 and {S8a} anyof [6, 5]",
+     "title": "S8.\nتلی ہوئی اشیاء -سموسے، پکوڑے",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "Unbranded"
+      },
+      {
+       "value": "2",
+       "text": "Branded"
+      }
+     ]
+    },
+    {
+     "type": "checkbox",
+     "name": "S8b_8",
+     "visibleIf": "{S8a} contains 8 and {S8a} anyof [6, 5]",
+     "title": "S8.\nچاکلیٹ",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "Unbranded"
+      },
+      {
+       "value": "2",
+       "text": "Branded"
+      }
+     ]
+    },
+    {
+     "type": "checkbox",
+     "name": "S8b_9",
+     "visibleIf": "{S8a} contains 9 and {S8a} anyof [6, 5]",
+     "title": "S8.\nمیٹھا/ مٹھائیاں (میٹھائی،  جلیبی وغیرہ)",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "Unbranded"
+      },
+      {
+       "value": "2",
+       "text": "Branded"
+      }
+     ]
+    },
+    {
+     "type": "checkbox",
+     "name": "S8b_10",
+     "visibleIf": "{S8a} contains 10 and {S8a} anyof [6, 5]",
+     "title": "S8.\nرسک(پاپے) / باکرخانی",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "Unbranded"
+      },
+      {
+       "value": "2",
+       "text": "Branded"
+      }
+     ]
+    },
+    {
+     "type": "html",
+     "name": "question36",
+     "visibleIf": "{select} = 2 and\n{S8a} contains 5 and {S8b_5} contains 1 and {S8b_5} notcontains 2",
+     "html": "<b>\nS8c\tبراہ مہربانی مجھے یہ  بتائیں کہ  {name_child}  کےپیک شدہ برانڈڈ کیک نہ کھانے کی کیا وجوہات ہیں؟"
+    },
+    {
+     "type": "html",
+     "name": "question37",
+     "visibleIf": "{select} = 1 and {S8a} contains 5 and {S8b_5} contains 1 and {S8b_5} notcontains 2",
+     "html": "<b>\nS8c.\nبراہ مہربانی مجھے یہ  بتائیں کہ پیک شدہ برانڈڈ کیک نہ کھانے کی کیا وجوہات ہیں؟"
+    },
+    {
+     "type": "text",
+     "name": "S8c_1",
+     "visibleIf": "{S8a} contains 5 and {S8b_5} contains 1 and {S8b_5} notcontains 2",
+     "title": "S8c.\nبراہ مہربانی مجھے یہ  بتائیں کہ پیک شدہ برانڈڈ کیک نہ کھانے کی کیا وجوہات ہیں؟",
+     "titleLocation": "hidden",
+     "isRequired": true
+    },
+    {
+     "type": "html",
+     "name": "question38",
+     "visibleIf": "{select} = 2 and\n{S8a} contains 6 and {S8b_6} contains 1 and {S8b_6} notcontains 2",
+     "html": "<b>\nS8c\tبراہ مہربانی مجھے یہ  بتائیں کہ  {name_child}  کےپیک شدہ برانڈڈ کیک رسک  نہ کھانے کی کیا وجوہات ہیں؟"
+    },
+    {
+     "type": "html",
+     "name": "question39",
+     "visibleIf": "{select} = 1 and {S8a} contains 6 and {S8b_6} contains 1 and {S8b_6} notcontains 2",
+     "html": "<b>\nS8c.\nبراہ مہربانی مجھے یہ  بتائیں کہ پیک شدہ برانڈڈ کیک رسک  نہ کھانے کی کیا وجوہات ہیں؟"
+    },
+    {
+     "type": "text",
+     "name": "S8c_2",
+     "visibleIf": "{S8a} contains 6 and {S8b_6} contains 1 and {S8b_6} notcontains 2",
+     "title": "S8c.\nبراہ مہربانی مجھے یہ  بتائیں کہ پیک شدہ برانڈڈ کیک رسک  نہ کھانے کی کیا وجوہات ہیں؟",
+     "titleLocation": "hidden",
+     "isRequired": true
+    },
+    {
+     "type": "checkbox",
+     "name": "closed3",
+     "visibleIf": "{S8a} contains 5 and {S8b_5} contains 1 and {S8b_5} notcontains 2 and\n{S8a} contains 6 and {S8b_6} contains 1 and {S8b_6} notcontains 2",
+     "title": "کیا آپ انٹرویو ختم کرنا چاہتے ہیں؟",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "ہاں"
+      }
+     ]
+    },
+    {
+     "type": "checkbox",
+     "name": "closed4",
+     "visibleIf": "{S8a} contains 5 and {S8b_5} contains 1 and {S8b_5} notcontains 2 and {S8a} notcontains 6 or {S8a} contains 6 and {S8b_6} contains 1 and {S8b_6} notcontains 2 and {S8a} notcontains 5 or {S8a} notcontains 5 and {S8a} notcontains 6",
+     "title": "کیا آپ انٹرویو ختم کرنا چاہتے ہیں؟",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "ہاں"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "page9",
+   "elements": [
+    {
+     "type": "radiogroup",
+     "name": "thankyou",
+     "titleLocation": "hidden",
+     "isRequired": true,
+     "choices": [
+      {
+       "value": "1",
+       "text": "آپ کا بہت بہت شکریہ"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "triggers": [
+  {
+   "type": "complete",
+   "expression": "{closed1} = 1 or {closed2} = [1] or {closed3} = [1] or {closed4} = [1]"
+  }
+ ],
+ "showQuestionNumbers": "off",
+ "clearInvisibleValues": "onHidden",
+ "checkErrorsMode": "onValueChanged",
+ "textUpdateMode": "onTyping"
+};
+     var preFilledJson = null;
+     var regionInfoArray = null;
+     var questionTimeArray = [];
+     var pageInfoArray = [];
+	 var pageStartTime = null;
+	 var pageStartDate = null;
+	 var pageStartDateTime = null;
+	 // get selected  questiona values
+      function getQuestionText(questionName) {
+        let text;
+        survey.getAllQuestions().forEach((item, index) => {
+          if (item.name == questionName) {
+            if (item.choices.length) {
+              let foundItem = item.choices.find(
+                (e) => e?.value === item?.value
+              );
+              if (foundItem) {
+			  console.log("foundItem",foundItem)
+                text = foundItem.text.trim();
+              }
+            }
+          }
+        });
+        return text;
+      }
+      function renderSurvey() {
+  //   alert('rendering survery');
+       //  Survey.StylesManager.applyTheme("modern");
+     var defaultThemeColors=Survey.StylesManager.ThemeColors['default']
+	defaultThemeColors['$main-color']="#6F3280"
+	defaultThemeColors['$main-hover-color']="#410153"
+	Survey.StylesManager.applyTheme()
+
+         window.survey = new Survey.Model(json);
+         window.survey.data = preFilledJson;
+		 
+function mostNextRecentDoB(params) {
+  if (!params && params.length !== 1) return null;
+  var myDates = [];
+  arrayIndex = 0;
+  for(i=0; i<params.length;i++){
+    if(survey.getQuestionByName(params[i])?.displayValue){
+      myDates[arrayIndex] = survey.getQuestionByName(params[i]).displayValue;
+      arrayIndex++;
+    }
+  }
+  //To avoid duplication of dates we need HashMap
+  const mapOldNewDate = new Map();
+  //Transformed the Dates into current Year. Because we need special sorting
+  //on the date. We want to see the next DOB on the top irrespective of year.
+  myDates = myDates.map((element) => {var d = new Date(element);
+  //this map maintain the old and new date format.
+  if(!mapOldNewDate.has(`${d.getMonth()+1}/${d.getDate()}/${new Date().getFullYear()}`)){
+    mapOldNewDate.set(`${d.getMonth()+1}/${d.getDate()}/${new Date().getFullYear()}`,`${d.getMonth()+1}/${d.getDate()}/${d.getFullYear()}`)
+    return `${d.getMonth()+1}/${d.getDate()}/${new Date().getFullYear()}`;
+    }
+  });
+  var getCurrentMonth = new Date();
+  var aheadMonthsDays = [];
+  var previousMonthsDays = [];
+  myDates.forEach((element) => {
+    var d = new Date(element);
+    if(d.getMonth() >= getCurrentMonth.getMonth())
+    {
+      //Following Logic push only those months which ahead from current month.
+      aheadMonthsDays.push(element)
+    }
+    else{
+      //Following Logic push only those months which behind from current month.
+      previousMonthsDays.push(element)
+    }
+  })
+  /*** All dates having same current year ***/
+  if(aheadMonthsDays.length > 0)
+  {
+    //It means some DOB of current year are exist in the list.
+    //Let's sort them and pick the first DOB
+    console.log(aheadMonthsDays,"aheadMonthsDays Unsortted");
+    aheadMonthsDays.sort(function(a,b){
+      return new Date(a) - new Date(b)
+    })
+    console.log(aheadMonthsDays,"aheadMonthsDays Sortted");
+    return mapOldNewDate.get(aheadMonthsDays[0]);
+  }else{
+    console.log(previousMonthsDays,"previousMonthsDays Unsortted");
+      previousMonthsDays.sort(function(a,b){
+      return new Date(a) - new Date(b)
+    })
+    console.log(previousMonthsDays,"previousMonthsDays Sortted");
+    return mapOldNewDate.get(previousMonthsDays[0]);
+  }
+}
+function mostPreviousRecentDoB(params) {
+  if (!params && params.length !== 1) return null;
+  myDates = []
+  arrayIndex = 0;
+  for(i=0; i<params.length;i++){
+    if(survey.getQuestionByName(params[i])?.displayValue){
+      myDates[arrayIndex] = survey.getQuestionByName(params[i]).displayValue;
+      arrayIndex++;
+    }
+  }
+  myDates.sort((a, b) => {
+  const ad = new Date(a.date).getTime();
+  const bd = new Date(b.date).getTime();
+  return bd-ad;
+});
+  console.log(myDates);
+  return myDates[myDates.length-1];
+}
+Survey.FunctionFactory.Instance.register("mostNextRecentDoB", mostNextRecentDoB);
+Survey.FunctionFactory.Instance.register("mostPreviousRecentDoB", mostPreviousRecentDoB);
+         survey
+         .onAfterRenderQuestion
+         .add(function (sender, options) {
+		 console.log("hello")
+		 	 let date = new Date()
+		    pageStartTime =  date.toLocaleTimeString();
+			pageStartDate =  date.toLocaleDateString();
+			pageStartDateTime = date.toISOString();
+            if(options.question.getType() === "file") {
+               var input = options.htmlElement.querySelector("input");
+               input.capture = "camera";
+            }
+            if(options.question.getType() === "microphone") {
+             //options.question.title = '';
+			//document.querySelector(options.question.name).style.backgroundColor = "red";
+            }
+            if(options.question.getType() != "microphone" && options.question.getType() != "html" ){
+                 let current = new Date();
+             console.log(options.question.name + " " +current.toLocaleTimeString());
+             let findDuplicate = questionTimeArray.find((item)=> item.id===options.question.name)
+             if(!findDuplicate) {
+             questionTimeArray.push(
+             {
+             id:options.question.name,
+             pageName:survey.activePage.name,
+             questionLabel:options.question.title,
+			 questionFirstTimeRender:pageStartDateTime,
+			 questionVisibleCount:1,
+             attemptCount:0,
+             questionType:options.question.getType(),
+             attempt:[],
+             }
+             )
+             } else{
+				findDuplicate.questionVisibleCount=findDuplicate.questionVisibleCount+1
+			 }
+			 
+}
+             console.log("questionTimeArry On after Render",questionTimeArray);
+         });
+		 
+		 survey.onAfterRenderPage.add(function (survey, options) {
+	         let currentPageTimeDate = new Date();
+			 pageInfoArray.push({
+				pageRenderDateTime:currentPageTimeDate.toISOString(),
+				pageRenderDate:currentPageTimeDate.toLocaleDateString(),
+				pageRenderTime:currentPageTimeDate.toLocaleTimeString(),
+				pageName:survey.activePage.name,
+				noOfQuestionsCount:0
+			 })	
+			 console.log('PageInfo',pageInfoArray);
+			});
+              survey
+			.onAfterRenderPage
+			.add(function (survey, options) {
+			//alert('onAfterRenderPage');
+			setTimeout(function(){
+             //   alert('timer fire');
+			 $( "#btnRecordingStarts" ).trigger( "click" )
+			 }, 2000);
+
+
+				return;
+			});
+			survey
+			.onCurrentPageChanging
+			.add(function (survey, options) {
+				//alert('onCurrentPageChanging');
+				$( "#btnRecordingStops" ).trigger( "click" );
+				
+			});
+            survey
+            .onValueChanged
+			.add(function (survey, options) {
+			     console.log("options  ",options);
+			     console.log("survey  ",survey);
+
+			     let current = new Date();
+				 console.log(options.question.name + " " +current.toLocaleTimeString());
+				 let foundItem=questionTimeArray.find((item) => item.id===options.question.name)
+				 if(foundItem){
+				// foundItem.endTime= current.toLocaleTimeString()
+				if(options.question.getType() === "text" ){
+				let foundTime = foundItem.attempt.find((item) => item.startTime==pageStartTime)
+				if(foundTime)
+				{
+				  foundTime.value = options.value
+				  foundTime.endTime=current.toLocaleTimeString()
+
+				} else {
+					
+					  
+					   foundItem.attempt.push({
+				  startDate:pageStartDate,
+				  startTime:pageStartTime,
+				  startDateTime:pageStartDateTime,
+				  endDate:current.toLocaleDateString(),
+				  endTime:current.toLocaleTimeString(),
+				  endDateTime:current.toISOString(),
+				 value : options.value,
+				 text:options.value
+				 })
+				 
+				 foundItem.attemptCount = ++foundItem.attemptCount
+				    let findIndex= questionTimeArray.findIndex((item) => item.id===options.question.name)
+				    questionTimeArray[findIndex]=foundItem
+				}
+				
+				
+					
+					
+				}
+				
+				  if(options.question.getType() != "text"){
+					 foundItem.attempt.push({
+			         startDate:pageStartDate,
+				     startTime:pageStartTime,
+					  startDateTime:pageStartDateTime,
+				     endDate:current.toLocaleDateString(),
+				     endTime:current.toLocaleTimeString(),
+					  endDateTime:current.toISOString(),
+				 value:options.value,
+				 text:getQuestionText(options.name)
+				 })
+				 foundItem.attemptCount = ++foundItem.attemptCount
+				    let findIndex= questionTimeArray.findIndex((item) => item.id===options.question.name)
+				    questionTimeArray[findIndex]=foundItem
+				}
+
+
+
+
+				 }
+				 console.log("questionTimeArry onValueChanged ",questionTimeArray);
+
+			});
+			function isSelected(survery){
+  const question = survey.getQuestionByName('Q11'); 
+  let isSelected = question.isItemSelected(question.noneItem);
+}
+      survey
+         .onComplete
+         .add(function (survey) {
+         $( "#btnRecordingStops" ).trigger( "click" );
+
+       Object.entries(survey.data).map(([key, value]) => {
+            if (typeof value != 'object') return;
+            Object.entries(value).map(([ks_, val_]) => {
+                if (Object.entries(val_).length < 0) return;
+                Object.entries(val_).map(([k_, v_]) => {
+
+				if(k_ == 'type' && v_.includes('image'))
+					  {
+						delete value[ks_].content;
+					  }
+                });
+            });
+        });
+        console.log('plain Data',survey.getPlainData());
+ const surveyData=survey.data
+        var data = [];
+		if(regionInfoArray!=null){
+		for(var i = 0; i < regionInfoArray.length; i++) {
+        data.push(regionInfoArray[i]);
+		}
+		}
+		console.log('data',data);
+         console.log('Answer',survey.data);
+for(var key in survey.questionHashes.names) {
+            var question = survey.getQuestionByValueName(key);
+            let choicesTemp=[]
+            let choicesKey=[]
+            console.log(question,survey.data[key],'536')
+            if(question){
+                // choicesTemp=findChoices(question.enabledChoices,question)
+                if(question.getType()==='microphone' || question.getType()==='file'){
+                    console.log('microphone or audio',question.getType())
+                    console.log('question object',question,survey.data[key],key)
+                }
+                else{
+                    if(question.getType()==='matrix'){
+                        console.log('matrix',question.getType(),survey.data[key])
+						if(question.columns){
+							choicesKey=getKeysForMatrix(question.columns,key,survey.data[key],question)
+						}
+                    }
+                    else if(question.getType()==='multipletext'){
+                        console.log('multipletext',question.getType(),survey.data[key])
+					
+							choicesKey=getKeysForMultiText(question.items,key,survey.data[key],question)
+						
+                    }
+                    else if(question.getType()==='matrixdynamic'){
+                        console.log('matrixdynamic',question.getType(),survey.data[key])
+						if(question.generatedVisibleRows !=null)
+						{
+							choicesKey=getKeysForMatrixDynamic(question.generatedVisibleRows,key,survey.data[key],question)
+						}
+                    }
+                    else if(question.getType()==='matrixdropdown'){
+                        console.log('matrixdropdown',question.getType(),survey.data[key])
+						if(question.generatedVisibleRows !=null)
+						{
+                        choicesKey=getKeysForMatrixDropdown(question.generatedVisibleRows,key,survey.data[key],question)
+						}
+                    }//|| question.getType()==='dropdown' || question.getType()==='radiogroup'
+                    else if(question.getType()==='checkbox'  || question.getType() ==='ranking' || (question.getType() === 'imagepicker' && question.multiSelect) ){
+                        console.log('multiOptions',question.getType(),survey.data[key])
+						console.log('Enabledchoices',question.enabledChoices);
+						console.log('choices',question.choices);
+                        choicesKey=getKeys(question.choices,key,survey.data[key],question)
+                    }
+                }
+                if(!question) continue;
+                // var questionResult = { 
+                //     name: key,
+                //     value: survey.data[key]||'',
+                //     title: question.title,
+                //     displayValue: question.displayValue ,
+                //     type:question.getType(),
+                //     choices:choicesTemp,
+                //     choicesKey,
+                // }
+                // let temp={...questionResult}
+                var questionResult={
+                    type:question.getType(),
+                }
+                let temp={...questionResult}
+			
+		let selectedQuestion = survey.getQuestionByName(question.name); 
+			if(selectedQuestion?.isItemSelected){
+			let isSelected = selectedQuestion?.isItemSelected(question.noneItem);
+			console.log('is selected',isSelected);
+				if(isSelected)
+				{
+				if(question.getType() ==='checkbox')
+				{
+					  temp['result']=[...choicesKey]
+					console.log('none data',survey.data[question.name])
+					temp.result.push({
+                        [`${question.name}_none`]:{
+                             text:survey.data[question.name],
+                                value:survey.data[question.name]
+                        }
+                    })
+				}
+				}
+				}
+				
+                else if(question.isOtherSelected){
+                    if(question.getType()==='matrix' || question.getType()==='multipletext'  || question.getType()==='matrixdropdown' ||question.getType()==='matrixdynamic'){
+                        temp['result']=[...choicesKey]
+                        console.log( 'result',temp['result']);
+					
+						
+                    }
+					else if(question.getType()==='checkbox')
+					{
+					  temp['result']=[...choicesKey]
+					console.log('dsadas',survey.data[question.name+'-Comment'])
+					temp.result.push({
+                        [`${question.name}_other`]:{
+                             text:survey.data[question.name+'-Comment'],
+                                value:survey.data[question.name+'-Comment']
+                        }
+                    })
+					}
+					else if(question.getType()==='dropdown'||question.getType()==='radiogroup' ||  (question.getType()==='imagepicker' && !question.multiSelect) )
+					{
+					    temp['result']=[{
+                            [`${key}_other`]:{
+                                text:question.displayValue,
+                                value:question.displayValue
+                            }
+                        }]
+					}
+                    else if(question.getType()==='text' || question.getType()==='rating'||question.getType()==='comment'|| question.getType()==='boolean'){
+                        // temp['result']=[...choicesKey]
+                        temp['result']=[{
+                            [`${key}_other`]:{
+                                text:question.displayValue,
+                                value:question.displayValue
+                            }
+                        }]
+                    }
+                }
+                else{
+				//||
+                    if(question.getType()==='checkbox' || question.getType()==='matrix' || question.getType()==='multipletext'  || question.getType()==='matrixdropdown'||question.getType()==='matrixdynamic' || question.getType() === 'ranking' ||(question.getType()==='imagepicker' && question.multiSelect)){
+                        temp['result']=[...choicesKey]
+                        if(temp['result'].length === 0)
+                        {
+                            temp['result']=[{
+                            [`${key}`]:{
+                                text:question.displayValue,
+                                value:question.displayValue
+                            }
+                        }]
+                           
+                        }
+                       
+                    }
+					else if(question.getType()==='dropdown'||question.getType()==='radiogroup' || (question.getType()==='imagepicker' && !question.multiSelect)){
+                        temp['result']=[...choicesKey]
+                        if(temp['result'].length === 0)
+                        {
+                            temp['result']=[{
+                            [`${key}`]:{
+                                text:question.displayValue,
+                                value:survey.data[key]||''
+                            }
+                        }]
+
+                        }
+
+                    }
+                    else if(question.getType()==='text' || question.getType()==='rating'||question.getType()==='comment'|| question.getType()==='boolean' ||  question.getType()==='microphone' || question.getType()==='expression'){
+                        // temp['result']=[...choicesKey]
+                        temp['result']=[{
+                            [key]:{
+                                text:question.displayValue,
+                                value:survey.data[key]||''
+                            }
+                        }]
+                    }
+                    else if(question.getType()==='file' ){
+					
+                        temp['result']=survey.data[key]?.map((item,index)=>{
+                            return  {
+                                [`${key}_${index+1}`]:{
+                                    text:item.name,
+                                    value:item.name,
+                                    type:item.type
+                                }
+                            }
+                        })
+						
+                    }
+                }
+                questionResult=temp
+				if(questionResult.type !='html')
+				{
+				data.push(questionResult);
+				}
+                
+      
+            }
+        }
+
+     //  alert(surveyData)
+      // alert('final',data)
+
+				console.log(data);
+         	Android.sendData(JSON.stringify(data, null, 3),JSON.stringify(surveyData, null, 3));
+
+         });
+
+
+         $("#surveyElement").Survey({model: survey});
+      }
+      function getFromAndroid() {
+     //   json = Android.getFromAndroid();
+      //  var textAlignment =  Android.getLeftToRightSettings();
+     //   var urduFont =  Android.getUrduFontSettings();
+     //   var fontSize =  Android.getFontSize();
+     //   var regionInfo = Android.getRegionInfo();
+    //    regionInfoArray =  JSON.parse(regionInfo);
+
+        renderSurvey()
+
+
+
+      //	getAnswerJSON();
+     //  if(textAlignment){
+     //   $(".sv_main").attr("dir", "rtl");
+    //    }
+   //     else
+    //    {
+    //     $(".sv_main").attr("dir", "ltl");
+    //    }
+
+     //   if(urduFont){
+    //      $('.sv_main').css('font-family', 'Jameel_Noori_Nastaleeq');
+    //      }
+
+    //   $('.sv_main').css('font-size', +fontSize+'px');
+      }
+      function getAnswerJSON()
+      {
+      preFilledJson =   JSON.parse(Android.getAnswerJSON());
+   //   alert(preFilledJson);
+      renderSurvey()
+      }
+      getFromAndroid();
+
+
+function findChoices(choices,question){
+        let arr=[]
+        choices && choices.forEach((item)=>{
+            let obj={
+                key:item.itemValue,
+                value:item.locText.text||''
+            }
+            arr.push(obj)
+        })
+        return arr
+    }
+    function getKeys(choices,key,answers,question,key1){
+       let arr=[]
+        // var english = /^[A-Za-z0-9]*$/;
+        // var english = /^[a-zA-Z0-9!@#\$%\^\&*\)\(+=._-]+$/g
+        choices && choices.forEach((item,index)=>{
+             if(item.value==='other'){
+                // let temp=key+'_'+'other'
+                let temp=key
+                if(key1){
+                    temp=temp+'_'+key1+'_other'
+                }
+                else{
+                    // if(question.getType()==='checkbox'){
+                    //     temp=temp+'_other'
+                    // }
+                    temp=temp+'_other'
+                }
+                if(answers?.includes('other')){
+                    arr.push({
+                        [temp]:{
+                            text:item.locOwner.comment,
+                            value:item.locOwner.comment
+                        }
+                    })
+                }
+                else{
+                    if(question.getType()==='checkbox'){
+                        arr.push({
+                            [temp]:{
+                                text:'',
+                                value:''
+                            }
+                        })
+                    }
+					else if(question.getType()==='imagepicker'){
+                        arr.push({
+                            [temp]:{
+                                text:'',
+                                value:''
+                            }
+                        })
+                    }
+                }
+            }
+            else{
+                // let temp=key+'_'+item.locText.text
+                let temp=key
+                if(key1){
+                    if(question.getType()==='checkbox'){
+                        temp=temp+'_'+key1+'_'+(index+1)
+                    }
+					else  if(question.getType()==='ranking'){
+                        temp=temp+'_'+key1+'_'+(index+1)
+                    }
+					else  if(question.getType()==='imagepicker'){
+                        temp=temp+'_'+key1+'_'+(index+1)
+                    }
+                    else{
+                        temp=temp+'_'+key1
+                    }
+                }
+                else{
+                    if(question.getType()==='checkbox'){
+                        temp=temp+'_'+(index+1)
+                    }
+					else  if(question.getType()==='ranking'){
+                        temp=temp+'_'+(index+1)
+                    }
+					else  if(question.getType()==='imagepicker'){
+                        temp=temp+'_'+(index+1)
+                    }
+                }
+                temp=temp.replace(/[&\/\\#,+()$~%.'":*?<>{}\s]/g,'_')
+                temp=temp.replace(/_+/g, '_')
+                temp=temp.replace(/_+$/,'')
+                // let temp2={}
+                if(answers?.includes(item.value)){
+                    console.log(answers,item,'answers')
+					if(question.getType() === 'ranking')
+					{
+					var currentItem = choices.find(x => x.value === answers[index]);
+									      arr.push({
+                        [temp]:{
+                            text:item.locText.text===''?item.locText.textOrHtml:currentItem.locText.text,
+                            value:currentItem.value||''
+                        }
+                    })
+					}
+					else{	
+                    arr.push({
+                        [temp]:{
+                            text:item.locText.text===''?item.locText.textOrHtml:item.locText.text,
+                            value:item.value||''
+                        }
+                    })
+					
+					}
+					
+                }
+                else{
+                    if(question.getType()==='checkbox'){
+                        arr.push({
+                            [temp]:{
+                                text:'',
+                                value:''
+                            }
+                        })
+                    }
+					else if(question.getType()==='imagepicker'){
+                        arr.push({
+                            [temp]:{
+                                text:'',
+                                value:''
+                            }
+                        })
+                    }
+					else if(question.getType()==='ranking'){
+                        arr.push({
+                            [temp]:{
+                                text:'',
+                                value:''
+                            }
+                        })
+                    }
+					// else if(question.getType()==='radiogroup' || question.getType()==='dropdown'){
+                    //     debugger;
+                    //      let obj = arr[0];
+                    //     if(obj!== undefined ){
+                    //         console.log(Object.keys(obj));
+                    //         if(!Object.keys(obj).includes(temp))
+                    //         {
+                    //     arr.push({
+                    //         [temp]:{
+                    //             text:'',
+                    //             value:''
+                    //         }
+                    //     })
+                    //         }
+                        
+                    // }
+                    // else
+                    // {
+                    //     arr.push({
+                    //         [temp]:{
+                    //             text:'',
+                    //             value:''
+                    //         }
+                    //     })
+                    // }
+                           
+                       
+                           
+                        
+                     
+                    // }
+				
+                }
+                // arr.push(temp2)
+            }
+        })
+		console.log(question.getType());
+        if(question.getType()!=='checkbox' &&  answers?.includes('other')){
+            if(key1){
+                arr.push({
+                    [`${key}_${key1}`]:{
+                        text:'',
+                        value:''
+                    }
+                })
+            }
+            else{
+                arr.push({
+                    [`${key}`]:{
+                        text:'',
+                        value:''
+                    }
+                })
+            }
+        }
+        if(question.getType()!=='checkbox' &&  !answers?.includes('other')){
+            if(question.hasOther){
+                if(key1){
+                    arr.push({
+                        [`${key}_${key1}_other`]:{
+                            text:'',
+                            value:''
+                        }
+                    })
+                }
+                else{
+                    arr.push({
+                        [`${key}_other`]:{
+                            text:'',
+                            value:''
+                        }
+                    })
+                }
+            }
+        }
+
+   
+		console.log('arr',arr);
+        return arr
+    }
+
+	function getKeysForMatrix(choices,key,answers,question){
+       let arr=[]
+        // question.cells.rows.forEach((row,rowIndex)=>{
+        //     question.cells.columns.forEach((column,columnIndex)=>{
+        //         let temp=key+'_'+row.value+'_'+column.value
+        //         temp=temp.replace(/[&\/\\#,+()$~%.'":*?<>{}\s]/g,'_')
+        //         temp=temp.replace(/_+/g, '_')
+        //         temp=temp.replace(/_+$/,'')
+        //         if(answers[row.value]===column.value){
+        //             arr.push({
+        //                 [temp]:{
+        //                     rowText:row.locText.text,
+        //                     rowValue:row.value||'',
+        //                     text:column.locText.text,
+        //                     value:column.value||''
+        //                 }
+        //             })
+        //         }
+        //         else{
+        //             arr.push({
+        //                 [temp]:{
+        //                     rowText:'',
+        //                     rowValue:'',
+        //                     text:'',
+        //                     value:''
+        //                 }
+        //             })
+        //         }
+        //         // arr.push(temp2)          
+        //     })
+        // })
+        question.cells.rows.forEach((row,rowIndex)=>{
+            question.cells.columns.forEach((column,columnIndex)=>{
+                let temp=key+'_'+row.value
+                temp=temp.replace(/[&\/\\#,+()$~%.'":*?<>{}\s]/g,'_')
+                temp=temp.replace(/_+/g, '_')
+                temp=temp.replace(/_+$/,'')
+                if(answers?.[row.value]===column.value){
+                    arr.push({
+                        [temp]:{
+                            rowText:row.locText.text,
+                            rowValue:row.value||'',
+                            text:column.locText.text,
+                            value:column.value||''
+                        }
+                    })
+                }
+				
+            })
+        })
+        return arr
+    }
+    function getKeysForMultiText(elements,key,answers,question){
+        console.log('Multi text')
+        console.log(elements,key,answers,question)
+        let arr=[]
+        elements.forEach((item,index)=>{
+            let temp=key+'_'+(index+1)
+            temp=temp.replace(/[&\/\\#,+()$~%.'":*?<>{}\s]/g,'_')
+            temp=temp.replace(/_+/g, '_')
+            temp=temp.replace(/_+$/,'')
+            arr.push({[temp]:{
+                text:item.value,
+                value:item.value
+            }})
+        })
+        console.log(arr,'multitext')
+        return arr
+    }
+    function getKeysForMatrixDynamic(elements,key,answers,question){
+        let arr=[]
+        elements.forEach((row,rowIndex)=>{
+            row.cells.forEach((cell,cellIndex)=>{
+                let temp=key+'_'+(rowIndex+1)+'_'+(cellIndex+1)
+                temp=temp.replace(/[&\/\\#,+()$~%.'":*?<>{}\s]/g,'_')
+                temp=temp.replace(/_+/g, '_')
+                temp=temp.replace(/_+$/,'')
+                if(cell.question.getType()==='text'||cell.question.getType()==='comment'||cell.question.getType()==='rating'||cell.question.getType()==='boolean'){
+                    arr.push({[temp]:{
+                        text:cell.value,
+                        value:cell.value
+                    }})
+                }
+                else if(cell.question.getType()==='checkbox'){
+                    let choicesKey=getKeys(cell.question.enabledChoices,key+`_`+(rowIndex+1),answers[rowIndex][cell.question.name],cell.question,cellIndex+1)
+                    choicesKey.forEach(item=>{
+                        arr.push(item)
+                    })
+                }
+                else if(cell.question.getType()==='radiogroup' || cell.question.getType()==='dropdown'){
+					if(answers.includes(rowIndex)){
+						let choicesKey=getKeys(cell.question.enabledChoices,key+`_`+(rowIndex+1),[answers[rowIndex][cell.question.name]],cell.question,cellIndex+1)
+						choicesKey.forEach(item=>{
+							arr.push(item)
+						})
+					}
+                }
+				
+            })
+        })
+        return arr
+    }
+    function getKeysForMatrixDropdown(elements,key,answers,question){
+        let arr=[]
+        elements.forEach((row,rowIndex)=>{
+            row.cells.forEach((cell,cellIndex)=>{
+                let temp=key+'_'+(rowIndex+1)+'_'+(cellIndex+1)
+                temp=temp.replace(/[&\/\\#,+()$~%.'":*?<>{}\s]/g,'_')
+                temp=temp.replace(/_+/g, '_')
+                temp=temp.replace(/_+$/,'')
+                if(cell.question.getType()==='text'||cell.question.getType()==='comment'||cell.question.getType()==='rating'||cell.question.getType()==='boolean'){
+                    arr.push({[temp]:{
+                        text:cell.value,
+                        value:cell.value
+                    }})
+                }
+				
+			
+                else if(cell.question.getType()==='checkbox'){
+				 console.log(question,"Error Question checkbox");
+                console.log(cell.question.getType(),"Matrix Question Type");
+                console.log(cell.question.name,"Matrix Question Name");
+				console.log(typeof(answers),"type of Anwser");
+					if(typeof answers?.[row.name] !== 'undefined'){
+				console.log(cell.question,"Question Matrix Dropdown");
+                    let choicesKey=getKeys(cell.question.enabledChoices,key+`_`+(rowIndex+1),answers[row.name][cell.question.name],cell.question,cellIndex+1)
+                    choicesKey.forEach(item=>{
+                        arr.push(item)
+                    })
+                }
+				}
+                else if(cell.question.getType()==='radiogroup' || cell.question.getType()==='dropdown'){
+				 console.log(question,"Error Question radiogroup DropDown");
+				 console.log(cell.question.getType(),"Matrix Question Type");
+                 console.log(cell.question.name,"Matrix Question Name");
+				 console.log(typeof(answers),"type of Anwser");
+				if(typeof answers?.[row.name] !== 'undefined'){
+                    let choicesKey=getKeys(cell.question.enabledChoices,key+`_`+(rowIndex+1),[answers[row.name][cell.question.name]],cell.question,cellIndex+1)
+                    choicesKey.forEach(item=>{
+                        arr.push(item)
+                    })
+					}
+                }
+            })
+        })
+        return arr
+    }
+   </script>
+</body>
+</html>

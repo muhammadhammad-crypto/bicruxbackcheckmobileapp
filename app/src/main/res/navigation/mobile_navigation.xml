@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/mobile_navigation"
+    app:startDestination="@+id/nav_projects">
+
+    <fragment
+        android:id="@+id/nav_home"
+        android:name="com.md.bi.ui.projects.ProjectFragment"
+        android:label="@string/menu_projects"
+        tools:layout="@layout/fragment_project" />
+
+    <fragment
+        android:id="@+id/nav_gallery"
+        android:name="com.md.bi.ui.settings.SettingsFragment"
+        android:label="@string/menu_settings"
+        tools:layout="@layout/fragment_settings" />
+
+    <fragment
+        android:id="@+id/nav_slideshow"
+        android:name="com.md.bi.ui.logout.logout"
+        android:label="@string/menu_logout"
+        tools:layout="@layout/fragment_slideshow" />
+</navigation>
