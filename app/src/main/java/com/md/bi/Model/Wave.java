@@ -3,10 +3,11 @@ package com.md.bi.Model;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 
+import java.io.Serializable;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 
-public class Wave {
+public class Wave implements Serializable {
     private int id;
     private String waveStartDate;
     private String  waveEndDate;

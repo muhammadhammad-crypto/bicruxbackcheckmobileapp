@@ -2,23 +2,31 @@ package com.md.bi;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentTransaction;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
+import android.media.Image;
 import android.os.AsyncTask;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.AdapterView;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.RelativeLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.google.android.material.tabs.TabLayout;
 import com.google.gson.Gson;
 import com.google.gson.JsonParser;
 import com.md.bi.Model.BackCheckRetailAudit;
@@ -37,6 +45,8 @@ import com.md.bi.dataaccess.HttpHandler;
 import com.md.bi.helper.KeyValueDB;
 import com.md.bi.helper.UIHelper;
 import com.md.bi.helper.Utility;
+import com.md.bi.ui.surveylist.SurveyListFragment;
+import com.md.bi.ui.surveylist.SurveyMapFragment;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -64,6 +74,9 @@ public class ActivitySurveyList extends AppCompatActivity {
     ListView listviewSurveys;
     SwipeRefreshLayout pullToRefresh;
     Survey survey;
+    ImageView btnAdd;
+    FrameLayout simpleFrameLayout;
+    TabLayout tabLayout;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -82,10 +95,51 @@ public class ActivitySurveyList extends AppCompatActivity {
         toolbar.setTitleTextColor(Color.WHITE);
         toolbar.setSubtitleTextColor(Color.WHITE);
         toolbar.setNavigationIcon(R.drawable.ic_arrow_back_black_24dp);
+        //btnAdd = findViewById(R.id.btnadd);
+        //simpleFrameLayout = (FrameLayout) findViewById(R.id.simpleFrameLayout);
+        //tabLayout = (TabLayout) findViewById(R.id.simpleTabLayout);
+//        TabLayout.Tab firstTab = tabLayout.newTab();
+//        firstTab.setText("Maps");
+//        tabLayout.addTab(firstTab);
+//
+//        TabLayout.Tab secondTab = tabLayout.newTab();
+//        secondTab.setText("List"); //ic_launcher_foreground); // set an icon for the second tab
+//        tabLayout.addTab(secondTab);
+//        tabLayout.setOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+//            @Override
+//            public void onTabSelected(TabLayout.Tab tab) {
+//                // get the current selected tab's position and replace the fragment accordingly
+//                Fragment fragment = null;
+//                switch (tab.getPosition()) {
+//                    case 0:
+//                        fragment = new SurveyMapFragment();
+//                        break;
+//                    case 1:
+//                        fragment = new SurveyListFragment();
+//                        break;
+//
+//                }
+//                FragmentManager fm = getSupportFragmentManager();
+//                FragmentTransaction ft = fm.beginTransaction();
+//                ft.replace(R.id.simpleFrameLayout, fragment);
+//                ft.setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN);
+//                ft.commit();
+//            }
+//
+//            @Override
+//            public void onTabUnselected(TabLayout.Tab tab) {
+//
+//            }
+//
+//            @Override
+//            public void onTabReselected(TabLayout.Tab tab) {
+//
+//            }
+//        });
         getUser();
         if (project.getProjectClassificationType().equalsIgnoreCase("One-Off")) {
-            layoutWave.setVisibility(View.GONE);
-            lblWave.setVisibility(View.GONE);
+//            layoutWave.setVisibility(View.GONE);
+//            lblWave.setVisibility(View.GONE);
             getOnOffWave();
         } else if (project.getProjectClassificationType().equalsIgnoreCase("Tracking")) {
             geTrackingWaves();
@@ -113,6 +167,7 @@ public class ActivitySurveyList extends AppCompatActivity {
 
             }
         });
+        // this Listener should be in the SurveyListFragment
         listviewSurveys.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
@@ -247,6 +302,7 @@ public class ActivitySurveyList extends AppCompatActivity {
         } else {
             List<Shop> surveyListFromServer = Shop.ConvertToShopList(json);
             renderShopList(surveyListFromServer);
+            //
         }
     }
     private void getSurveysFromServer() {
@@ -264,8 +320,10 @@ public class ActivitySurveyList extends AppCompatActivity {
         } else {
             List<Survey> surveyListFromServer = Survey.ConvertToSurveyList(json);
            renderSurveyList(surveyListFromServer);
+           //remove the surveylist renderer and inflate the fragment over here
         }
     }
+    // this method should be called in the Fragment
     private void getBackCheckQuestionnaire() {
         String json = keyValueDB.getValue("user" + user.getId() + "_region" + region.getId() + "_surveys"+waveName,"" );
         json ="";
@@ -304,10 +362,12 @@ public class ActivitySurveyList extends AppCompatActivity {
             }
         }
     }
+    //this method should be called in the Fragment
     private void renderShopList(List<Shop> surveyList) {
         ShopListAdapter surveyListAdapter  = new ShopListAdapter(ActivitySurveyList.this, surveyList);
         listviewSurveys.setAdapter(surveyListAdapter);
     }
+    //this method should be called in the Fragment
     private void renderSurveyList(List<Survey> surveyList) {
         SurveyListAdapter surveyListAdapter  = new SurveyListAdapter(ActivitySurveyList.this, surveyList);
         listviewSurveys.setAdapter(surveyListAdapter);
@@ -381,6 +441,15 @@ public class ActivitySurveyList extends AppCompatActivity {
                             try {
                                 OneOffSetting oneOffSetting = OneOffSetting.getOneOfSettings( json.getJSONObject("projectOneOffSettings").toString());
                                 waveName = oneOffSetting.getName();
+                                Wave wave = new Wave();
+                                wave.setActiveWave(true);
+                                wave.setCurrentWave(true);
+                                wave.setWaveName(oneOffSetting.getName());
+                                wave.setWaveStartDate(oneOffSetting.getFieldStartDate());
+                                wave.setWaveEndDate(oneOffSetting.getFieldEndDate());
+                                ArrayList<Wave> waveArrayList = new ArrayList<>();
+                                waveArrayList.add(wave);
+                                renderWaveDropDown(waveArrayList);
                                 if (project.getStudyType().equalsIgnoreCase(getString(R.string.studyTypeRetailAudit)))
                                 {
                                     getShopsFromServer();
@@ -475,6 +544,7 @@ public class ActivitySurveyList extends AppCompatActivity {
                                             final Gson gson = new Gson();
                                             List<Survey> surveyListFromServer = Survey.ConvertToSurveyList(json.toString());
                                             renderSurveyList(surveyListFromServer);
+                                            //remove the surveylist renderer and inflate the fragment over here
                                         }
                                         else {
                                             Toast.makeText(ActivitySurveyList.this, "No shop available for back check", Toast.LENGTH_SHORT).show();

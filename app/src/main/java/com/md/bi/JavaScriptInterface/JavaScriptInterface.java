@@ -8,15 +8,26 @@ import android.util.Log;
 import android.webkit.JavascriptInterface;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.koushikdutta.async.future.FutureCallback;
+import com.koushikdutta.ion.Ion;
+import com.md.bi.ActivityAddSurvey;
+import com.md.bi.ActivityBackCheckSKUS;
+import com.md.bi.ActivityCategories;
+import com.md.bi.ActivityRegions;
+import com.md.bi.ActivityStatus;
+import com.md.bi.ActivitySurvey;
 import com.md.bi.ActivitySurveyList;
 import com.md.bi.Model.BackCheckSurvey;
 import com.md.bi.Model.Project;
 import com.md.bi.Model.SubArea;
 import com.md.bi.Model.Survey;
+import com.md.bi.NewActivitySurveyList;
 import com.md.bi.R;
 import com.md.bi.dataaccess.HttpHandler;
 import com.md.bi.helper.KeyValueDB;
@@ -25,10 +36,12 @@ import com.md.bi.helper.Utility;
 import com.md.bi.logger.AppLogger;
 
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -42,15 +55,26 @@ public class JavaScriptInterface {
     BackCheckSurvey _backCheckSurvey;
     SubArea _region;
     Project _project;
+    List<String> _updatedAssets;
+    boolean isViewMode;
+    Survey survey1;
 
 
-    public JavaScriptInterface(AppCompatActivity c, String questionnaire, BackCheckSurvey survey, SubArea region,Project project) {
+    public JavaScriptInterface(AppCompatActivity c, String questionnaire, BackCheckSurvey survey, SubArea region,Project project, Boolean isViewMode, Survey survey1) {
         mContext = c;
         this.questionnaireJSON = questionnaire;
         _backCheckSurvey = survey;
         _region = region;
         _project = project;
+        _updatedAssets = new ArrayList<>();
         keyValueDB = new KeyValueDB(c.getSharedPreferences(c.getResources().getString(R.string.keyValueDB), Context.MODE_PRIVATE));
+        this.isViewMode = isViewMode;
+        this.survey1 = survey1;
+    }
+
+    @JavascriptInterface
+    public boolean getIsViewMode(){
+        return isViewMode;
     }
 
     @JavascriptInterface
@@ -80,13 +104,23 @@ public class JavaScriptInterface {
             _backCheckSurvey.setEndTime(Utility.getCurrentDateTime());
             _backCheckSurvey.setLOI(Utility.getLOI(_backCheckSurvey.getEndTime(), _backCheckSurvey.getStartTime()));
             _backCheckSurvey.setAnswerJSON(surveyData);
+            String id = Utility.createTransactionID();
+            _backCheckSurvey.setGUID(id);
 
                Toast.makeText(mContext, "survey data==> "+ surveyData, Toast.LENGTH_SHORT).show();
 
             keyValueDB.clearValue("qnrlat");
             keyValueDB.clearValue("qnrlng");
             AppLogger.i("Survey", "Complete");
-           syncBackCheckData(_backCheckSurvey);
+            //uploadImage();
+            if(!isViewMode){
+//                uploadImage();
+                syncNewSurvey(_backCheckSurvey);
+            }else {
+                sendToStatusActivity();
+            }
+
+
 
         } catch (Exception e) {
             AppLogger.i("Exception", e.getMessage());
@@ -144,6 +178,91 @@ public class JavaScriptInterface {
         }
         return updateSurveyList;
     }
+
+    public void sendToStatusActivity(){
+        Intent intent = new Intent(mContext, ActivityStatus.class);
+        intent.putExtra("project",_project);
+        intent.putExtra("survey",survey1);
+        intent.putExtra("region",_region);
+        mContext.startActivity(intent);
+
+    }
+
+    public void syncNewSurvey(BackCheckSurvey backCheckSurvey){
+        if(Utility.isNetworkAvailable(mContext)){
+        JSONObject parameters = new JSONObject();
+        try{
+            parameters.put("userId", backCheckSurvey.getUserId());
+            parameters.put("projectId", backCheckSurvey.getProjectId());
+            parameters.put("sectionId", -1);
+            parameters.put("questionnaireId", 0);
+            parameters.put("lat", backCheckSurvey.getLat());
+            parameters.put("lng", backCheckSurvey.getLng());
+            Object answerJSON = new JSONObject(backCheckSurvey.getAnswerJSON());
+            parameters.put("answerJSON", answerJSON);
+//                Object answerResult = new JSONArray(survey.getParseJSON());
+//                parameters.put("answerResult",answerResult );
+            parameters.put("startDateTime", backCheckSurvey.getStartTime());
+            parameters.put("endDateTime", backCheckSurvey.getEndTime());
+            parameters.put("subAreaName", backCheckSurvey.getSubAreaName());
+            parameters.put("subAreaId", backCheckSurvey.getSubAreaId());
+            parameters.put("countryId", backCheckSurvey.getCountryId());
+            parameters.put("stateId", backCheckSurvey.getStateId());
+            parameters.put("cityId", backCheckSurvey.getCityId());
+            parameters.put("superAreaId", backCheckSurvey.getSuperAreaId());
+            parameters.put("areaId", backCheckSurvey.getAreaId());
+            parameters.put("level", backCheckSurvey.getLevel());
+            parameters.put("gpsPoints", 0);
+            parameters.put("LOI", backCheckSurvey.getLOI());
+
+            parameters.put("surveyNature", "BCAPP_PENDING");
+//            String id = Utility.createTransactionID();
+            parameters.put("guid", backCheckSurvey.getGUID());
+            parameters.put("visitMonth",  backCheckSurvey.getVisitMonth());
+            parameters.put("fieldStartDate",  backCheckSurvey.getFieldStartDate());
+            parameters.put("fieldEndDate",  backCheckSurvey.getFieldEndDate());
+                parameters.put("questionnaireVersion",  "1.0");
+//            parameters.put("recordStatus",  survey.getRecordStatus());
+            parameters.put("applicationVersion",  "1.0");
+            parameters.put("surveyQuotaResponse", "");
+//            if (survey.getQuotaItem() == null){
+//                parameters.put("surveyQuotaResponse",  "");
+//            }else {
+//                Object quotaJSON = new JSONObject(survey.getQuotaItem());
+//                parameters.put("surveyQuotaResponse", quotaJSON);
+//            }
+//            if (survey.getProjectId() == 327)
+//            {
+//                parameters.put("quotaStatus",  "sampleComposition");
+//            }
+//            else
+//            {
+//                parameters.put("quotaStatus",  "fixedQuota");
+//            }
+            parameters.put("quotaStatus",  "fixedQuota");
+            parameters.put("roleGroup",  "Mobile");
+            parameters.put("noOfExpectedQuestions",  0);
+            parameters.put("noOfExpectedImages",  0);
+            parameters.put("noOfExpectedAudios",  0);
+            parameters.put("noOfPages",  0);
+            parameters.put("receivedNoOfQuestions",  0);
+            parameters.put("receivedNoOfMicrophones",  0);
+            parameters.put("receivedNoOfImages",  0);
+            parameters.put("physicalNoOfImages",  0);
+            parameters.put("physicalNoOfMicrophones",  0);
+        } catch (JSONException jsonException) {
+            jsonException.printStackTrace();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        String url =  mContext.getString(R.string.R3baseURL)+"simpleSurvey_responses_V1_2";
+        Log.i("Url", url);
+        Log.i("params", String.valueOf(parameters));
+        new AsyncHandler().execute(url, parameters);
+    }else {
+            UIHelper.showError("Alert!", "Please check Internet connection", mContext);
+        }
+    }
     public  void  syncBackCheckData(BackCheckSurvey backCheckRetailAudit)
     {
 
@@ -166,10 +285,11 @@ public class JavaScriptInterface {
             parameters.put("level", backCheckRetailAudit.getLevel());
             parameters.put("LOI", backCheckRetailAudit.getLOI());
             parameters.put("responseCode", String.valueOf(backCheckRetailAudit.getResponseCode()));
-            Object originalShopSKUS = new JSONObject(backCheckRetailAudit.getAnswerJSON());
-            parameters.put("answerJSON", originalShopSKUS);
+            Object answerJSON = new JSONObject(backCheckRetailAudit.getAnswerJSON());
+            parameters.put("answerJSON", answerJSON);
             parameters.put("visitMonth", backCheckRetailAudit.getVisitMonth());
-
+            Object assetJSON = new JSONArray(backCheckRetailAudit.getSurveyAssets());
+            parameters.put("surveyAssets", assetJSON);
         } catch (JSONException e) {
             e.printStackTrace();
         }
@@ -178,7 +298,78 @@ public class JavaScriptInterface {
         AppLogger.i("REQUEST_SYNC", url);
         AppLogger.i("params", parameters.toString());
         new AsyncHandler().execute(url, parameters);
+        //uploadImage();
 
+    }
+    private void uploadImage() {
+        ProgressDialog pDialog = new ProgressDialog(mContext);
+        if(Utility.isNetworkAvailable(mContext)) {
+            if (ActivityAddSurvey.assets.size() > 0) {
+                File file = new File(ActivityAddSurvey.assets.get(0));
+                if (file.exists()) {
+                    AppLogger.i("File Category Exist");
+                    if (!pDialog.isShowing()) {
+                        pDialog.setIndeterminate(true);
+                        pDialog.setMessage("Upload Images");
+                        pDialog.setCancelable(false);
+                        pDialog.show();
+                    }
+                    Ion.with(mContext)
+                            .load(mContext.getString(R.string.R3baseURL) + "syncSimpleSurveyImages")
+                            .setMultipartFile("image", "image/jpeg", file)
+                            .asJsonObject()
+                            .setCallback(new FutureCallback<JsonObject>() {
+                                @Override
+                                public void onCompleted(Exception e, JsonObject result) {
+
+                                    //do stuff with result
+                                    if (result != null && result.get("status").getAsInt() == 200) {
+
+                                        String message = result.get("data").getAsJsonObject().get("message").getAsString();
+//                                    String url = result.get("data").getAsJsonObject().get("url").getAsString();
+//                                    _updatedAssets.add(url);
+                                        ActivityAddSurvey.assets.remove(0);
+//                                    AppLogger.i(message);
+//                                    AppLogger.i(url);
+                                        Toast.makeText(mContext, message, Toast.LENGTH_SHORT).show();
+                                        if (pDialog.isShowing()) {
+                                            pDialog.dismiss();
+                                        }
+                                        uploadImage();
+
+                                    } else if (result != null && result.get("status").getAsInt() == 400) {
+                                        if (pDialog.isShowing()) {
+                                            pDialog.dismiss();
+                                        }
+                                        String message = result.get("error").getAsString();
+                                        Toast.makeText(mContext, message, Toast.LENGTH_SHORT).show();
+                                        AppLogger.i("Error", message);
+                                    } else {
+                                        if (pDialog.isShowing()) {
+                                            pDialog.dismiss();
+                                            AppLogger.i("Exception category", e.getMessage());
+                                        }
+                                    }
+                                }
+                            });
+                }
+            } else {
+                if (pDialog.isShowing()) {
+                    pDialog.dismiss();
+                }
+//            _backCheckSurvey.setSurveyAssets(new Gson().toJson(_updatedAssets));
+                //syncBackCheckData(_backCheckSurvey);
+//            syncNewSurvey(_backCheckSurvey);
+                Intent intent = new Intent(mContext, NewActivitySurveyList.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                intent.putExtra("project", _project);
+                intent.putExtra("region", _region);
+                mContext.startActivity(intent);
+            }
+        }else {
+            UIHelper.showError("Alert!", "Please check Internet connection", mContext);
+
+        }
     }
     public class AsyncHandler extends AsyncTask<Object, Void, String> {
 
@@ -232,23 +423,25 @@ public class JavaScriptInterface {
                     public void run() {
                         try {
                             if (json.getInt("status") == 200) {
-                                String message = json.getJSONObject("data").getString("message");
-                                Toast.makeText(mContext, message, Toast.LENGTH_SHORT).show();
-                                String json =  keyValueDB.getValue("user" + _backCheckSurvey.getUserId() + "_region" + _region.getId() + "_surveys"+_backCheckSurvey.getVisitMonth(),"");
-                                List<Survey> surveys =   removeCurrentSurvey(json,_backCheckSurvey.getResponseCode());
-                                keyValueDB.save("user" + _backCheckSurvey.getUserId() + "_region" + _region.getId() + "_surveys"+_backCheckSurvey.getVisitMonth(),
-                                        new Gson().toJson(surveys));
-                                Intent intent = new Intent(mContext, ActivitySurveyList.class);
-                                intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                                intent.putExtra("project",_project);
-                                intent.putExtra("region", _region);
-                                mContext.startActivity(intent);
-                                mContext.finish();
+//                                String message = json.getJSONObject("data").getString("message");
+//                                Toast.makeText(mContext, message, Toast.LENGTH_SHORT).show();
+//                                String json =  keyValueDB.getValue("user" + _backCheckSurvey.getUserId() + "_region" + _region.getId() + "_surveys"+_backCheckSurvey.getVisitMonth(),"");
+//                                List<Survey> surveys =   removeCurrentSurvey(json,_backCheckSurvey.getResponseCode());
+//                                keyValueDB.save("user" + _backCheckSurvey.getUserId() + "_region" + _region.getId() + "_surveys"+_backCheckSurvey.getVisitMonth(),
+//                                        new Gson().toJson(surveys));
+                                uploadImage();
+//                                Intent intent = new Intent(mContext, NewActivitySurveyList.class);
+//                                intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+//                                intent.putExtra("project",_project);
+//                                intent.putExtra("region", _region);
+//                                mContext.startActivity(intent);
+                                //mContext.finish();
                             } else if (json.getInt("status") == 400) {
                                 String message = json.getString("error");
                                 Toast.makeText(mContext, message, Toast.LENGTH_SHORT).show();
                             } else {
                                 Toast.makeText(mContext, "Internal error occured", Toast.LENGTH_SHORT).show();
+                                syncNewSurvey(_backCheckSurvey);
                             }
                         } catch (Exception ex) {
                             UIHelper.showError("Exception",ex.getMessage(),mContext);

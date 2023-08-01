@@ -222,7 +222,7 @@ public class ActivityRegions extends AppCompatActivity {
         @Override
         public void onClick(View v) {
             if (validate()) {
-                Intent i = new Intent(ActivityRegions.this, ActivitySurveyList.class);
+                Intent i = new Intent(ActivityRegions.this, NewActivitySurveyList.class);
                 i.putExtra("project", project);
                 i.putExtra("region", lastSelectedRegion);
                 startActivity(i);

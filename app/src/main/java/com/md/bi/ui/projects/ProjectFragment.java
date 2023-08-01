@@ -36,6 +36,7 @@ import com.md.bi.logger.AppLogger;
 import org.json.JSONArray;
 import org.json.JSONException;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ProjectFragment extends Fragment {
@@ -131,7 +132,8 @@ public class ProjectFragment extends Fragment {
             String json = keyValueDB.getValue("projectJSON","");
             if (json.isEmpty()) {
                 if (Utility.isNetworkAvailable(_activity)) {
-                    String url = getString(R.string.baseURL) +getString(R.string.apiProjects)+user.getId()+"/"+user.getCompanyId();
+//                    String url = getString(R.string.baseURL) +getString(R.string.apiProjects)+user.getId()+"/"+user.getCompanyId();
+                    String url = "http://167.71.76.48:6050/api/v1/getBackCheckProjectsByUserId/"+user.getId();
                     Log.i("Url", url);
                     new AsyncHandler().execute(url);
                 } else {
@@ -147,7 +149,11 @@ public class ProjectFragment extends Fragment {
 
         private void renderList(String Json)
         {
+
             List<Project> projectList = Project.ConvertToProjectsEntity(Json);
+            if(projectList == null){
+                projectList = new ArrayList<>();
+            }
             projectAdapter = new ProjectAdapter(_activity,projectList);
             listViewProjects.setAdapter(projectAdapter);
             swipeRefreshLayout.setRefreshing(false);

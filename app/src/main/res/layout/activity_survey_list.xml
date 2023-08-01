@@ -4,6 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
     tools:context=".ActivityShopProfile"
     android:background="@drawable/projct_list_bg">
 
@@ -27,18 +28,19 @@
         android:text="Select wave"
         android:textColor="@color/white"
         android:textSize="18dp" />
+
     <RelativeLayout
         android:id="@+id/layoutWave"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_below="@+id/lblWave"
         android:layout_marginStart="10dp"
         android:layout_marginTop="5dp"
         android:layout_marginEnd="10dp"
         android:layout_marginBottom="5dp"
         android:background="@drawable/custom_edittext"
         android:orientation="horizontal"
-        android:padding="7dp"
-        android:layout_below="@+id/lblWave">
+        android:padding="7dp">
 
         <ImageView
             android:layout_width="30dp"

@@ -57,7 +57,9 @@
         tools:replace="allowBackup,supportsRtl">
         <activity
             android:name="com.md.bi.ActivitySurvey"
-            android:exported="false" />
+            android:configChanges="orientation|keyboard|keyboardHidden|screenLayout|screenSize"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="stateHidden|adjustResize"/>
         <activity
             android:name="com.md.bi.ActivityBackCheckSKUS"
             android:configChanges="keyboardHidden|orientation|screenSize"
@@ -115,6 +117,21 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".NewActivitySurveyList"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:exported="false"
+            android:screenOrientation="fullSensor"
+            android:windowSoftInputMode="stateHidden|adjustPan"/>
+        <activity android:name=".ActivityStatus"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:exported="false"
+            android:screenOrientation="fullSensor"
+            android:windowSoftInputMode="stateHidden|adjustPan"/>
+        <activity android:name=".ActivityAddSurvey"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:exported="false"
+            android:screenOrientation="fullSensor"
+            android:windowSoftInputMode="stateHidden|adjustPan"/>
 
         <meta-data
             android:name="preloaded_fonts"

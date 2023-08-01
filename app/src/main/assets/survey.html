@@ -29,6 +29,8 @@
  
       var json = null;
       var preFilledJson = null;
+      let isViewMode = Android.getIsViewMode();
+
      
       var totalSeconds = 0;
       var refreshIntervalId = null;
@@ -48,6 +50,7 @@
 
         window.survey = new Survey.Model(json);
         window.survey.data = preFilledJson;
+        window.survey.mode = isViewMode ? "display" : "";
         refreshIntervalId = setInterval(setTime, 1000);
         function mostNextRecentDoB(params) {
           if (!params && params.length !== 1) return null;
@@ -148,6 +151,13 @@
 
         survey.onAfterRenderQuestion.add(function (sender, options) {
       
+        });
+        survey.onCurrentPageChanged.add(function (sender, options) {
+          // if view mode is enabled then on displaying complete button on last page
+          if (isViewMode && survey.isLastPage ) {
+            var completeBtn = document.querySelector(".sv_complete_btn");
+            completeBtn.style.display = "block";
+          }
         });
         survey.onAfterRenderPage.add(function (survey, options) {
           //alert('onAfterRenderPage');

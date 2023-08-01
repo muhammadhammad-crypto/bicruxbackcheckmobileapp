@@ -55,7 +55,9 @@ import com.md.bi.logger.AppLogger;
 import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 
 public class ActivitySurvey extends AppCompatActivity {
@@ -87,6 +89,7 @@ public class ActivitySurvey extends AppCompatActivity {
     User user;
     Button btnRotate;
     Project project;
+   public static List<String> assets;
     @Override
     public void onBackPressed() {
         showDialog("Are you sure to discard the survey?");
@@ -142,7 +145,7 @@ public class ActivitySurvey extends AppCompatActivity {
         resultReceiver = new AddressResultReceiver(new Handler());
         locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
         progress_overlay = (RelativeLayout) findViewById(R.id.progress_overlay);
-
+        assets = new ArrayList<>();
 //        toolbar.setTitle("Survey");
 //        toolbar.setSubtitle("Survey");
 //        toolbar.setTitleTextColor(Color.WHITE);
@@ -189,7 +192,7 @@ public class ActivitySurvey extends AppCompatActivity {
         }
 
 
-        webView.addJavascriptInterface(new JavaScriptInterface(this, backCheckSurvey.getQnrJSON(), backCheckSurvey,region,project), "Android");
+        webView.addJavascriptInterface(new JavaScriptInterface(this, backCheckSurvey.getQnrJSON(), backCheckSurvey,region,project,true, survey), "Android");
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onPermissionRequest(final PermissionRequest request) {
@@ -404,9 +407,9 @@ public class ActivitySurvey extends AppCompatActivity {
                     @Override
                     public void run() {
                         Utility.ImageCompression imageCompression = new Utility().new ImageCompression(ActivitySurvey.this);
-                        //imageCompression.execute(file.getAbsolutePath(), "/.Markit/Images/", file.getName());
                         Project project = Project.getProjectById(keyValueDB.getValue("projectJSON", ""), survey.getProjectId());
                         imageCompression.execute(file.getAbsolutePath(), Utility.imageFolderPath(project.getProjectName()), file.getName());
+                        assets.add(file.getAbsolutePath());
                         AppLogger.i("Image-Save");
                     }
                 }, 1000);

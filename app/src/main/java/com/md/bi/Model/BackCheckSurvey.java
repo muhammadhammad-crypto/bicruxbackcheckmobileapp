@@ -7,6 +7,7 @@ public class BackCheckSurvey implements Serializable {
     private int userId;
     private int projectId;
     private int questionnaireId;
+    private int sectionId;
     private double lat;
     private double lng;
     private String startTime;
@@ -24,6 +25,10 @@ public class BackCheckSurvey implements Serializable {
     private String visitMonth;
     private String answerJSON;
     private String qnrJSON;
+    private String surveyAssets;
+    private String fieldStartDate;
+    private String fieldEndDate;
+    private String GUID;
     public int getUserId() {
         return userId;
     }
@@ -38,6 +43,13 @@ public class BackCheckSurvey implements Serializable {
 
     public void setProjectId(int projectId) {
         this.projectId = projectId;
+    }
+
+    public void setSectionId(int sectionId){
+        this.sectionId = sectionId;
+    }
+    public int getSectionId(){
+        return sectionId;
     }
 
     public double getLat() {
@@ -186,4 +198,32 @@ public class BackCheckSurvey implements Serializable {
     public void setQuestionnaireId(int questionnaireId) {
         this.questionnaireId = questionnaireId;
     }
+
+    public String getSurveyAssets() {
+        return surveyAssets;
+    }
+
+    public void setSurveyAssets(String surveyAssets) {
+        this.surveyAssets = surveyAssets;
+    }
+
+    public void setFieldStartDate(String fieldStartDate){
+        this.fieldStartDate = fieldStartDate;
+    }
+    public String getFieldStartDate(){
+        return fieldStartDate;
+    }
+    public void setFieldEndDate(String fieldEndDate){
+        this.fieldEndDate = fieldEndDate;
+    }
+    public String getFieldEndDate(){
+        return fieldEndDate;
+    }
+    public void setGUID(String guid){
+        this.GUID = guid;
+    }
+    public String getGUID(){
+        return GUID;
+    }
+
 }

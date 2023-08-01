@@ -50,6 +50,21 @@
         <entry key="..\:/Android/workspace/backCheckBiCrux/app/src/main/res/menu/main.xml" value="0.21041666666666667" />
         <entry key="..\:/Android/workspace/backCheckBiCrux/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml" value="0.14375" />
         <entry key="..\:/Android/workspace/backCheckBiCrux/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml" value="0.14375" />
+        <entry key="..\:/Android/workspace/bicruxbackcheckmobileapp/app/src/main/res/drawable/dotted_square.xml" value="0.1" />
+        <entry key="..\:/Android/workspace/bicruxbackcheckmobileapp/app/src/main/res/drawable/fragment_list.xml" value="0.2109375" />
+        <entry key="..\:/Android/workspace/bicruxbackcheckmobileapp/app/src/main/res/drawable/ic_arrow_back_black_24dp.xml" value="0.1" />
+        <entry key="..\:/Android/workspace/bicruxbackcheckmobileapp/app/src/main/res/drawable/ic_baseline_add_24.xml" value="0.2703125" />
+        <entry key="..\:/Android/workspace/bicruxbackcheckmobileapp/app/src/main/res/layout/activity_add_survey.xml" value="0.13020833333333334" />
+        <entry key="..\:/Android/workspace/bicruxbackcheckmobileapp/app/src/main/res/layout/activity_status.xml" value="0.2" />
+        <entry key="..\:/Android/workspace/bicruxbackcheckmobileapp/app/src/main/res/layout/activity_survey_list.xml" value="0.25416666666666665" />
+        <entry key="..\:/Android/workspace/bicruxbackcheckmobileapp/app/src/main/res/layout/activity_survey_list_v2.xml" value="0.39100346020761245" />
+        <entry key="..\:/Android/workspace/bicruxbackcheckmobileapp/app/src/main/res/layout/fragment_list.xml" value="0.19479166666666667" />
+        <entry key="..\:/Android/workspace/bicruxbackcheckmobileapp/app/src/main/res/layout/fragment_project.xml" value="0.25416666666666665" />
+        <entry key="..\:/Android/workspace/bicruxbackcheckmobileapp/app/src/main/res/layout/fragment_slideshow.xml" value="0.25416666666666665" />
+        <entry key="..\:/Android/workspace/bicruxbackcheckmobileapp/app/src/main/res/layout/list_item_survey.xml" value="0.25416666666666665" />
+        <entry key="..\:/Android/workspace/bicruxbackcheckmobileapp/app/src/main/res/layout/survey_map_fragment.xml" value="0.2183304144775248" />
+        <entry key="..\:/Android/workspace/bicruxbackcheckmobileapp/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml" value="0.1" />
+        <entry key="..\:/Android/workspace/bicruxbackcheckmobileapp/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml" value="0.1" />
       </map>
     </option>
   </component>
