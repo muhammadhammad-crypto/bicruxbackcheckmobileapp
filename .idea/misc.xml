@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="DesignSurface">
     <option name="filePathToZoomLevelMap">
@@ -64,6 +65,7 @@
         <entry key="..\:/Android/workspace/bicruxbackcheckmobileapp/app/src/main/res/layout/survey_map_fragment.xml" value="0.2183304144775248" />
         <entry key="..\:/Android/workspace/bicruxbackcheckmobileapp/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml" value="0.1" />
         <entry key="..\:/Android/workspace/bicruxbackcheckmobileapp/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml" value="0.1" />
+        <entry key="..\:/clone/bicruxbackcheckmobileapp/app/src/main/res/layout/activity_survey_list_v2.xml" value="0.20416666666666666" />
       </map>
     </option>
   </component>

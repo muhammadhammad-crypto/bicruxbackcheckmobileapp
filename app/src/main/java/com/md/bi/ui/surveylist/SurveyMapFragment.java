@@ -2,8 +2,10 @@ package com.md.bi.ui.surveylist;
 
 import static android.Manifest.permission.ACCESS_FINE_LOCATION;
 
+import android.app.AlertDialog;
 import android.app.ProgressDialog;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.location.Location;
@@ -152,17 +154,38 @@ public class SurveyMapFragment extends Fragment implements LocationListener{
                     @Override
                     public boolean onItemSingleTapUp(int index, OverlayItem item) {
                         // Handle marker click event
-                        String title = item.getTitle();
-                        Toast.makeText(_context, "Marker clicked: " + title, Toast.LENGTH_SHORT).show();
+                        _survey = survey;
+                        //getQuestionnarie();
+                        String alertMessage = "Survey Code:"+survey.getResponseCode()+"\n"+
+                                "Visit Date:"+Utility.DateFormatter(survey.getStartDateTime())+"\n"+
+                                "Sub Area:"+survey.getSubAreaName();
+
+//                        System.out.println(survey.getDisplayMeta());
+                        AlertDialog.Builder builder = new AlertDialog.Builder(_context);
+                        builder.setTitle("Are you sure to want to go into survey details");
+                        builder.setMessage(alertMessage);
+                        builder.setPositiveButton("Yes", new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialog, int which) {
+                                getBackCheckQuestionnaire(_survey.getId());
+                            }
+                        });
+                        builder.setNegativeButton("No", new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialog, int which) {
+
+                            }
+                        });
+                        builder.setCancelable(false);
+                        AlertDialog dialog = builder.create();
+                        dialog.show();
                         return true;
                     }
 
                     @Override
                     public boolean onItemLongPress(int index, OverlayItem item) {
                         // Handle long press event
-                        _survey = survey;
-                        //getQuestionnarie();
-                        getBackCheckQuestionnaire(_survey.getId());
+
                         return false;
                     }
                 },
