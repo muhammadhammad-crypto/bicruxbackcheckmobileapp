@@ -215,16 +215,16 @@ public class ActivityStatus extends AppCompatActivity {
                         public void run() {
                             try {
                                 JSONObject jsonObject1 = new JSONObject(retVal);
-                                if (!retVal.isEmpty()) {
+                                if (jsonObject1.getInt("status") == 200) {
                                     Toast.makeText(ActivityStatus.this, "Sync Successfully", Toast.LENGTH_SHORT);
 //                                String message = jsonObject1.getJSONObject("data").getJSONObject("message").toString();
 //                                System.out.println(message);
-                                    finish();
                                     Intent intent = new Intent(ActivityStatus.this, NewActivitySurveyList.class);
 //                                    intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
                                     intent.putExtra("project", project);
                                     intent.putExtra("region", region);
                                     startActivity(intent);
+                                    finish();
                                     //Toast.makeText(ActivityStatus.this, message, Toast.LENGTH_SHORT);
                                 } else {
                                     UIHelper.showError("Error", "Not synced", ActivityStatus.this);

@@ -362,10 +362,11 @@ public class JavaScriptInterface {
                 //syncBackCheckData(_backCheckSurvey);
 //            syncNewSurvey(_backCheckSurvey);
                 Intent intent = new Intent(mContext, NewActivitySurveyList.class);
-                intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+//                intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
                 intent.putExtra("project", _project);
                 intent.putExtra("region", _region);
                 mContext.startActivity(intent);
+                mContext.finish();
             }
         }else {
             UIHelper.showError("Alert!", "Please check Internet connection", mContext);

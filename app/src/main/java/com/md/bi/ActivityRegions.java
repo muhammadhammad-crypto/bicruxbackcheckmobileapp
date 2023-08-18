@@ -210,8 +210,10 @@ public class ActivityRegions extends AppCompatActivity {
 
                 level = 5;
                 SubArea subArea = (SubArea) parent.getItemAtPosition(position);
-                lastSelectedRegion = subArea;
-                getNextLevelRegion(subArea.getLevel() + 1, subArea.getSuperAreaId());
+                if(maxLevel != subArea.getLevel()){
+                    lastSelectedRegion = subArea;
+                    getNextLevelRegion(subArea.getLevel() + 1, subArea.getSuperAreaId());
+                }
 
             }
 
@@ -291,11 +293,14 @@ public class ActivityRegions extends AppCompatActivity {
             Toast.makeText(ActivityRegions.this, "Some thing went wrong", Toast.LENGTH_SHORT).show();
             return false;
         }
-        if (maxLevel != lastSelectedRegion.getLevel()) {
+        if (maxLevel == lastSelectedRegion.getLevel()) {
+//            Toast.makeText(ActivityRegions.this, "please select last level of region", Toast.LENGTH_SHORT).show();
+            return true;
+        }
+        else{
             Toast.makeText(ActivityRegions.this, "please select last level of region", Toast.LENGTH_SHORT).show();
             return false;
         }
-        return true;
     }
     public class AsyncHandler extends AsyncTask<Object, Void, String> {
 

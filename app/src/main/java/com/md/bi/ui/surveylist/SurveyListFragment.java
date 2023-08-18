@@ -108,7 +108,7 @@ public class SurveyListFragment extends Fragment {
                     startActivity(i);
                 } else if (project.getStudyType().equalsIgnoreCase(getString(R.string.studyTypeSimpleSurvey))) {
                     survey = (Survey) parent.getItemAtPosition(position);
-                    getBackCheckQuestionnaire();
+                    getBackCheckQuestionnaire(survey.getId());
 
                 }
 
@@ -221,14 +221,15 @@ public class SurveyListFragment extends Fragment {
         }
     }
 
-    private void getBackCheckQuestionnaire() {
+    private void getBackCheckQuestionnaire(long surveyId) {
 //        String json = keyValueDB.getValue("user" + user.getId() + "_region" + region.getId() + "_surveys" + waveName, "");
 //        json = "";
         //if (json.isEmpty()) {
         if (Utility.isNetworkAvailable(context)) {
             //String url = getString(R.string.baseURL_mobile) + getString(R.string.apiGetBackcheckQuestionnaireByProjectId) + "/" + project.getId();
-            String url = "http://167.71.76.48:6050/api/v1/getSimpleSurveyAnswerJSON/103815";
+//            String url = "http://167.71.76.48:6050/api/v1/getSimpleSurveyAnswerJSON/103815";
             //"http://54.179.225.22:6050/api/v1/getSimpleSurveyAnswerJSON/"+id;
+            String url = getString(R.string.baseURL_mobile)+"getSimpleSurveyAnswerJSON/"+surveyId;
             Log.i("Url", url);
 
             new AsyncHandler(REQUEST_BACK_CHECK_QUESTIONNAIRE).execute(url);

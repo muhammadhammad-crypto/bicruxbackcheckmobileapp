@@ -225,11 +225,11 @@ public class SurveyMapFragment extends Fragment implements LocationListener{
         }
 
     }
-    private void getBackCheckQuestionnaire(long id){
+    private void getBackCheckQuestionnaire(long surveyId){
         if(Utility.isNetworkAvailable(_context)){
             //String url = getString(R.string.baseURL_mobile) + getString(R.string.apiGetBackcheckQuestionnaireByProjectId) +"/" + project.getId();
 
-            String url = getString(R.string.baseURL_mobile)+"getSimpleSurveyAnswerJSON/"+id;
+            String url = getString(R.string.baseURL_mobile)+"getSimpleSurveyAnswerJSON/"+surveyId;
 //            String url = "http://167.71.76.48:6050/api/v1/getSimpleSurveyAnswerJSON/103815";
                     //"http://54.179.225.22:6050/api/v1/getSimpleSurveyAnswerJSON/"+id;
             Log.i("Url", url);

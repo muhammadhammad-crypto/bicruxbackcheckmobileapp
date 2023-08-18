@@ -214,7 +214,7 @@ public class ActivityAddSurvey extends AppCompatActivity {
             getLocation();
         }
 
-        getBackCheckRecruitmentQuestionnaire();
+        //getBackCheckRecruitmentQuestionnaire();
         webView.addJavascriptInterface(new JavaScriptInterface(this, questionnaireJson, backCheckSurvey,region,project, false,survey), "Android");
         webView.setWebChromeClient(new WebChromeClient() {
             @Override

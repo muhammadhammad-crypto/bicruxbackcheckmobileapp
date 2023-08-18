@@ -77,7 +77,7 @@ public class NewActivitySurveyList extends AppCompatActivity {
         //old
         toolbar = (Toolbar) findViewById(R.id.toolbar);
         keyValueDB = new KeyValueDB(getSharedPreferences(getResources().getString(R.string.keyValueDB), Context.MODE_PRIVATE));
-        lblWave = (TextView) findViewById(R.id.lblWave);
+//        lblWave = (TextView) findViewById(R.id.lblWave);
         layoutWave = (RelativeLayout) findViewById(R.id.layoutWave);
         spinnerWave = (Spinner) findViewById(R.id.spinnerWave);
         toolbar.setTitle("Surveys");
@@ -184,6 +184,8 @@ public class NewActivitySurveyList extends AppCompatActivity {
 
     //Add Button Listener
         //have to call the backcheckquestionnaire API here
+//        setSurveyParameters(_backCheckSurvey);
+//        getBackCheckRecruitmentQuestionnaire();
         btnAdd.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -453,7 +455,7 @@ public class NewActivitySurveyList extends AppCompatActivity {
                                 if(!retVal.equalsIgnoreCase("null") && !retVal.equalsIgnoreCase("[]")){
                                     JSONObject jsonObject = new JSONObject(retVal);
                                     if(jsonObject.has("data")){
-                                        String questionnaire = jsonObject.getJSONObject("data").getJSONObject("questionnaireJSON").toString();
+                                        String questionnaire = jsonObject.getJSONObject("data").getString("questionnaireJSON");
                                         int id = jsonObject.getJSONObject("data").getInt("id");
                                         _backCheckSurvey.setQuestionnaireId(id);
                                         _backCheckSurvey.setQnrJSON(questionnaire);
