@@ -214,7 +214,7 @@ public class ActivityAddSurvey extends AppCompatActivity {
             getLocation();
         }
 
-        //getBackCheckRecruitmentQuestionnaire();
+        getBackCheckRecruitmentQuestionnaire();
         webView.addJavascriptInterface(new JavaScriptInterface(this, questionnaireJson, backCheckSurvey,region,project, false,survey), "Android");
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -332,32 +332,32 @@ public class ActivityAddSurvey extends AppCompatActivity {
 
     }
 
-//    private BackCheckSurvey getSurveyParameters()
-//    {
-//        BackCheckSurvey backCheckSurvey = new BackCheckSurvey();
-//        backCheckSurvey.setProjectId(project.getId());
-//        backCheckSurvey.setUserId(user.getId());
-//        backCheckSurvey.setCountryId(region.getCountryId());
-//        backCheckSurvey.setStateId(region.getStateId());
-//        backCheckSurvey.setCityId(region.getCityId());
-//        backCheckSurvey.setSuperAreaId(region.getSuperAreaId());
-//        backCheckSurvey.setAreaId(region.getAreaId());
-//        backCheckSurvey.setSubAreaId(region.getId());
-//        backCheckSurvey.setSubAreaName(region.getName());
-//        backCheckSurvey.setStartTime(Utility.getCurrentDateTime());
-//        backCheckSurvey.setVisitMonth(waveName);
-//        backCheckSurvey.setFieldStartDate(wave.getWaveStartDate());
-//        backCheckSurvey.setFieldEndDate(wave.getWaveEndDate());
-//        return backCheckSurvey;
-//    }
-//    public void getBackCheckRecruitmentQuestionnaire(){
-//        if(Utility.isNetworkAvailable(ActivityAddSurvey.this)){
-//            String url = getString(R.string.baseURL_mobile) + "getBackCheckRecruitmentQuestionnaire/"+project.getId();
-//            Log.i("URL", url);
-//
-//            new ActivityAddSurvey.AsyncHandler(REQUEST_BACK_CHECK_QUESTIONNAIRE).execute(url);
-//        }
-//    }
+    private BackCheckSurvey getSurveyParameters()
+    {
+        BackCheckSurvey backCheckSurvey = new BackCheckSurvey();
+        backCheckSurvey.setProjectId(project.getId());
+        backCheckSurvey.setUserId(user.getId());
+        backCheckSurvey.setCountryId(region.getCountryId());
+        backCheckSurvey.setStateId(region.getStateId());
+        backCheckSurvey.setCityId(region.getCityId());
+        backCheckSurvey.setSuperAreaId(region.getSuperAreaId());
+        backCheckSurvey.setAreaId(region.getAreaId());
+        backCheckSurvey.setSubAreaId(region.getId());
+        backCheckSurvey.setSubAreaName(region.getName());
+        backCheckSurvey.setStartTime(Utility.getCurrentDateTime());
+        backCheckSurvey.setVisitMonth(waveName);
+        backCheckSurvey.setFieldStartDate(wave.getWaveStartDate());
+        backCheckSurvey.setFieldEndDate(wave.getWaveEndDate());
+        return backCheckSurvey;
+    }
+    public void getBackCheckRecruitmentQuestionnaire(){
+        if(Utility.isNetworkAvailable(ActivityAddSurvey.this)){
+            String url = getString(R.string.baseURL_mobile) + "getBackCheckRecruitmentQuestionnaire/"+project.getId();
+            Log.i("URL", url);
+
+            new ActivityAddSurvey.AsyncHandler(REQUEST_BACK_CHECK_QUESTIONNAIRE).execute(url);
+        }
+    }
 
     @Override
     public void onRequestPermissionsResult  (int requestCode,
@@ -720,72 +720,72 @@ public class ActivityAddSurvey extends AppCompatActivity {
 
 
 
-//    public class AsyncHandler extends AsyncTask<Object, Void, String>{
-//        ProgressDialog pDialog;
-//        String _request;
-//
-//        AsyncHandler(String request){
-//            _request = request;
-//        }
-//
-//
-//
-//        @Override
-//        protected void onPreExecute() {
-//            pDialog = new ProgressDialog(ActivityAddSurvey.this);
-//            pDialog.setMessage("Getting Questionnaire");
-//            pDialog.setCancelable(false);
-//            pDialog.setIndeterminate(true);
-//
-//        }
-//
-//        @Override
-//        protected void onPostExecute(String s) {
-//            if(pDialog.isShowing()){
-//                pDialog.dismiss();
-//            }
-//        }
-//
-//        @Override
-//        protected String doInBackground(Object... params) {
-//            String responseObject = null;
-//            String url = (String) params[0];
-//            try{
-//                if(_request.equalsIgnoreCase(REQUEST_BACK_CHECK_QUESTIONNAIRE)){
-//                    responseObject = new HttpHandler(url, ActivityAddSurvey.this).getResponse();
-//                    JsonParser parser = new JsonParser();
-//                    String retVal = parser.parse(responseObject).toString();
-//                    runOnUiThread(new Runnable() {
-//                        @Override
-//                        public void run() {
-//                            try{
-//                                if(!retVal.equalsIgnoreCase("null") && !retVal.equalsIgnoreCase("[]")){
-//                                    JSONObject jsonObject = new JSONObject(retVal);
-//                                    if(jsonObject.has("data")){
-//                                        String questionnaire = jsonObject.getJSONObject("data").getJSONObject("questionnaireJSON").toString();
-//                                        int id = jsonObject.getJSONObject("data").getInt("id");
-//                                        backCheckSurvey.setQuestionnaireId(id);
-//                                        questionnaireJson = questionnaire;
-//
-//                                    }
-//                                    else{
-//                                        UIHelper.showError("Error", "No Questionnaire Available",ActivityAddSurvey.this);
-//                                    }
-//                                }
-//                                else{
-//                                    UIHelper.showError("Error", "No Questionnaire Available",ActivityAddSurvey.this);
-//                                }
-//                            } catch (JSONException jsonException) {
-//                                jsonException.printStackTrace();
-//                            }
-//                        }
-//                    });
-//                }
-//            }catch (Exception e){
-//                e.printStackTrace();
-//            }
-//            return responseObject;
-//        }
-//    }
+    public class AsyncHandler extends AsyncTask<Object, Void, String>{
+        ProgressDialog pDialog;
+        String _request;
+
+        AsyncHandler(String request){
+            _request = request;
+        }
+
+
+
+        @Override
+        protected void onPreExecute() {
+            pDialog = new ProgressDialog(ActivityAddSurvey.this);
+            pDialog.setMessage("Getting Questionnaire");
+            pDialog.setCancelable(false);
+            pDialog.setIndeterminate(true);
+
+        }
+
+        @Override
+        protected void onPostExecute(String s) {
+            if(pDialog.isShowing()){
+                pDialog.dismiss();
+            }
+        }
+
+        @Override
+        protected String doInBackground(Object... params) {
+            String responseObject = null;
+            String url = (String) params[0];
+            try{
+                if(_request.equalsIgnoreCase(REQUEST_BACK_CHECK_QUESTIONNAIRE)){
+                    responseObject = new HttpHandler(url, ActivityAddSurvey.this).getResponse();
+                    JsonParser parser = new JsonParser();
+                    String retVal = parser.parse(responseObject).toString();
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            try{
+                                if(!retVal.equalsIgnoreCase("null") && !retVal.equalsIgnoreCase("[]")){
+                                    JSONObject jsonObject = new JSONObject(retVal);
+                                    if(jsonObject.has("data")){
+                                        String questionnaire = jsonObject.getJSONObject("data").getJSONObject("questionnaireJSON").toString();
+                                        int id = jsonObject.getJSONObject("data").getInt("id");
+                                        backCheckSurvey.setQuestionnaireId(id);
+                                        questionnaireJson = questionnaire;
+
+                                    }
+                                    else{
+                                        UIHelper.showError("Error", "No Questionnaire Available",ActivityAddSurvey.this);
+                                    }
+                                }
+                                else{
+                                    UIHelper.showError("Error", "No Questionnaire Available",ActivityAddSurvey.this);
+                                }
+                            } catch (JSONException jsonException) {
+                                jsonException.printStackTrace();
+                            }
+                        }
+                    });
+                }
+            }catch (Exception e){
+                e.printStackTrace();
+            }
+            return responseObject;
+        }
+    }
 }
 

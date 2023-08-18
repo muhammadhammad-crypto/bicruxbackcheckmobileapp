@@ -148,7 +148,8 @@ public class ActivityStatus extends AppCompatActivity {
         }catch (JSONException e){
             e.printStackTrace();
         }
-        String url = "http://167.71.76.48:6660/simpleSurvey_responses_V1_2/updateRecordStatus";
+//        String url = "http://167.71.76.48:6660/simpleSurvey_responses_V1_2/updateRecordStatus";
+        String url = getString(R.string.R3baseURL)+"simpleSurvey_responses_V1_2/updateRecordStatus";
         Log.i("URL", url);
         new ActivityStatus.AsyncHandler(UPDATE_STATUS).execute(url,parameters);
 
@@ -156,7 +157,8 @@ public class ActivityStatus extends AppCompatActivity {
     }
     public void getStatusByProjectId(){
         if(Utility.isNetworkAvailable(ActivityStatus.this)){
-            String url = "http://167.71.76.48:6050/api/v1/getBackCheckSettingsByProjectId/" + project.getId();
+//            String url = "http://167.71.76.48:6050/api/v1/getBackCheckSettingsByProjectId/" + project.getId();
+            String url = getString(R.string.baseURL_mobile)+"getBackCheckSettingsByProjectId/"+project.getId();
             Log.i("URL",url);
 
             new AsyncHandler(GETTING_STATUS).execute(url);
@@ -217,12 +219,12 @@ public class ActivityStatus extends AppCompatActivity {
                                     Toast.makeText(ActivityStatus.this, "Sync Successfully", Toast.LENGTH_SHORT);
 //                                String message = jsonObject1.getJSONObject("data").getJSONObject("message").toString();
 //                                System.out.println(message);
+                                    finish();
                                     Intent intent = new Intent(ActivityStatus.this, NewActivitySurveyList.class);
-                                    intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+//                                    intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
                                     intent.putExtra("project", project);
                                     intent.putExtra("region", region);
                                     startActivity(intent);
-                                    finish();
                                     //Toast.makeText(ActivityStatus.this, message, Toast.LENGTH_SHORT);
                                 } else {
                                     UIHelper.showError("Error", "Not synced", ActivityStatus.this);

@@ -133,7 +133,8 @@ public class ProjectFragment extends Fragment {
             if (json.isEmpty()) {
                 if (Utility.isNetworkAvailable(_activity)) {
 //                    String url = getString(R.string.baseURL) +getString(R.string.apiProjects)+user.getId()+"/"+user.getCompanyId();
-                    String url = "http://167.71.76.48:6050/api/v1/getBackCheckProjectsByUserId/"+user.getId();
+//                    String url = "http://167.71.76.48:6050/api/v1/getBackCheckProjectsByUserId/"+user.getId();
+                    String url = getString(R.string.baseURL_mobile)+"getBackCheckProjectsByUserId/"+user.getId();
                     Log.i("Url", url);
                     new AsyncHandler().execute(url);
                 } else {

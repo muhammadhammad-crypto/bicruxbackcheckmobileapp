@@ -3,12 +3,12 @@
     <string name="keyValueDB">biCruxBackCheck</string>
 
     <!--    URLS -->
-<!--    <string name="baseURL_mobile">http://54.179.225.22:6050/api/v1/</string>-->
-        <string name="baseURL_mobile">http://167.71.76.48:6050/api/v1/</string>
+    <string name="baseURL_mobile">http://54.179.225.22:6050/api/v1/</string>
+<!--        <string name="baseURL_mobile">http://167.71.76.48:6050/api/v1/</string>-->
 <!--    <string name="baseURL">http://54.179.225.22:6150/api/v1/</string>-->
         <string name="baseURL">http://167.71.76.48:6150/api/v1/</string>
-<!--    <string name="R3baseURL">http://3.1.169.122:6660/</string>-->
-        <string name="R3baseURL">http://167.71.76.48:6660/</string>
+    <string name="R3baseURL">http://3.1.169.122:6660/</string>
+<!--        <string name="R3baseURL">http://167.71.76.48:6660/</string>-->
     <!--    <string name="R3baseURL">http://192.168.100.159:6660/</string>-->
     <!--    APIS  -->
     <string name="apiLogin">markitJettyAuth</string>
@@ -21,7 +21,7 @@
     <string name="apiGetProjectWave">projectWaveSettingByProjectId</string>
     <string name="apiGetRetailAuditResponsesForBackCheck">getRetailAuditResponsesForBackCheck</string>
     <string name="apiGetBackCheckSkusByProjectId">getBackCheckSkusByProjectId/</string>
-    <string name="apiGetSurveySimpleResponsesForBackCheck">getSurveySimpleResponsesForBackCheck</string>
+    <string name="apiGetSurveySimpleResponsesForBackCheck">getSimpleSurveyResponsesForBackCheck</string>
     <string name="apiGetBackcheckQuestionnaireByProjectId">getBackcheckQuestionnaireByProjectId</string>
     <!--    Login Page -->
     <string name="loginPageHeading">Here to Get \n Welcome</string>

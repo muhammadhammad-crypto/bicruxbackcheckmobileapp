@@ -185,6 +185,7 @@ public class JavaScriptInterface {
         intent.putExtra("survey",survey1);
         intent.putExtra("region",_region);
         mContext.startActivity(intent);
+        mContext.finish();
 
     }
 
