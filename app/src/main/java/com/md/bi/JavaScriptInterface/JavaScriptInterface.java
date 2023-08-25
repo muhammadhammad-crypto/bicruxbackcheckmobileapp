@@ -107,7 +107,7 @@ public class JavaScriptInterface {
             String id = Utility.createTransactionID();
             _backCheckSurvey.setGUID(id);
 
-               Toast.makeText(mContext, "survey data==> "+ surveyData, Toast.LENGTH_SHORT).show();
+//               Toast.makeText(mContext, "survey data==> "+ surveyData, Toast.LENGTH_SHORT).show();
 
             keyValueDB.clearValue("qnrlat");
             keyValueDB.clearValue("qnrlng");

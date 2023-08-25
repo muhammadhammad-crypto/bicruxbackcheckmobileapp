@@ -255,8 +255,8 @@ public class SurveyMapFragment extends Fragment implements LocationListener{
     @Override
     public void onLocationChanged(@NonNull Location location) {
         myLocationNewOverlay.enableMyLocation();
-        myLocationNewOverlay.enableFollowLocation();
-        mapView.getController().animateTo(new GeoPoint(location.getLatitude(),location.getLongitude()));
+//        myLocationNewOverlay.enableFollowLocation();
+//        mapView.getController().animateTo(new GeoPoint(location.getLatitude(),location.getLongitude()));
     }
 
     @Override
@@ -284,7 +284,7 @@ public class SurveyMapFragment extends Fragment implements LocationListener{
                 pDialog.setMessage("Getting Surveys");
             }
             else if (_request.equalsIgnoreCase(REQUEST_BACK_CHECK_QUESTIONNAIRE) ) {
-                pDialog.setMessage("Getting AnswerJson");
+                pDialog.setMessage("Getting Data");
             }
             else if(_request.equalsIgnoreCase(REQUEST_QUESTIONNAIRE)){
                 pDialog.setMessage("Getting Questionnaire");

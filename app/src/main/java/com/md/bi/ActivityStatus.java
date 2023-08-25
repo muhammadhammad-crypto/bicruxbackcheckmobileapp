@@ -231,6 +231,7 @@ public class ActivityStatus extends AppCompatActivity {
                                 }
                             } catch (JSONException jsonException) {
                                 jsonException.printStackTrace();
+                                UIHelper.showError("Error","Not Synced",ActivityStatus.this);
                             }
                         }
                     });

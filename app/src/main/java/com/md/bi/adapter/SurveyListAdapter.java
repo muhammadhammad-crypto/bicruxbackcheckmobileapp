@@ -84,7 +84,7 @@ public class SurveyListAdapter extends BaseAdapter {
         imgLocationImageView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Shop survey = (Shop) view.getTag();
+                Survey survey = (Survey) view.getTag();
                 Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("http://maps.google.com/maps?q=loc:" + survey.getLat() + "," + survey.getLng()+ " (" + survey.getId() + ")"));
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); // Only if initiating from a Broadcast Receiver
                 String mapsPackageName = "com.google.android.apps.maps";

@@ -37,6 +37,7 @@ import com.md.bi.dataaccess.HttpHandler;
 import com.md.bi.helper.KeyValueDB;
 import com.md.bi.helper.UIHelper;
 import com.md.bi.helper.Utility;
+import com.md.bi.ui.surveylist.SurveyGoogleMapFragment;
 import com.md.bi.ui.surveylist.SurveyListFragment;
 import com.md.bi.ui.surveylist.SurveyMapFragment;
 
@@ -268,8 +269,13 @@ public class NewActivitySurveyList extends AppCompatActivity {
         Bundle args = new Bundle();
         switch (position){
             case 0:
-                fragment = new SurveyMapFragment(NewActivitySurveyList.this);
-                //Bundle args = new Bundle();
+//                fragment = new SurveyMapFragment(NewActivitySurveyList.this);
+//                //Bundle args = new Bundle();
+//                args.putSerializable("project", project);
+//                args.putSerializable("region", region);
+//                args.putString("wave",waveName);
+//                fragment.setArguments(args);
+                fragment = new SurveyGoogleMapFragment(NewActivitySurveyList.this);
                 args.putSerializable("project", project);
                 args.putSerializable("region", region);
                 args.putString("wave",waveName);

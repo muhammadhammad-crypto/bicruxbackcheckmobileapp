@@ -134,6 +134,9 @@
             android:windowSoftInputMode="stateHidden|adjustPan"/>
 
         <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="AIzaSyDwGhox-WY960udulUkrSXC6n_hBMGKOpI" />
+        <meta-data
             android:name="preloaded_fonts"
             android:resource="@array/preloaded_fonts" />
     </application>
