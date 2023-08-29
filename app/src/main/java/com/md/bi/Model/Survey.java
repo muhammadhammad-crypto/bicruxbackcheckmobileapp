@@ -41,6 +41,7 @@ public class Survey implements Serializable {
         return id;
     }
     private String fakeLocation;
+    private String recordStatus;
 
     public void setId(long id) {
         this.id = id;
@@ -245,6 +246,12 @@ public class Survey implements Serializable {
 
     public void setVisitMonth(String visitMonth) {
         this.visitMonth = visitMonth;
+    }
+    public void setRecordStatus(String recordStatus){
+        this.recordStatus = recordStatus;
+    }
+    public String getRecordStatus(){
+        return recordStatus;
     }
 
 

@@ -37,6 +37,9 @@
     <string name="menu_settings">Settings</string>
     <string name="menu_logout">LogOut</string>
 
+<!-- Activity Status  -->
+    <string name="commentBox">Comment</string>
+
     <string-array name="arrayOfNdD">
         <item>Select</item>
         <item>Available</item>

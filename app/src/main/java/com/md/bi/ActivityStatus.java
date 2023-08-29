@@ -3,19 +3,29 @@ package com.md.bi;
 import android.app.ProgressDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.location.Location;
 import android.os.AsyncTask;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
 
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationCallback;
+import com.google.android.gms.location.LocationRequest;
+import com.google.android.gms.location.LocationResult;
+import com.google.android.gms.location.LocationServices;
 import com.google.gson.JsonParser;
 import com.md.bi.Model.Project;
 import com.md.bi.Model.Region;
@@ -36,6 +46,7 @@ import java.util.Map;
 
 public class ActivityStatus extends AppCompatActivity {
     RadioButton selectedRadioButton;
+    EditText statusComment;
     String status;
     Survey survey;
     SubArea region;
@@ -45,6 +56,11 @@ public class ActivityStatus extends AppCompatActivity {
     String GETTING_STATUS = "Getting Status";
     RadioGroup radioGroup;
     Map<String, String> descriptionStatusMap;
+    FusedLocationProviderClient fusedLocationProviderClient;
+    LocationCallback locationCallback;
+    double latitude;
+    double longitude;
+
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -55,8 +71,29 @@ public class ActivityStatus extends AppCompatActivity {
         submitButton = findViewById(R.id.submit);
         descriptionStatusMap = new HashMap<>();
         radioGroup = findViewById(R.id.radioGroup);
+        statusComment = findViewById(R.id.statusComment);
         getStatusByProjectId();
 
+        fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(this);
+
+        locationCallback = new LocationCallback() {
+            @Override
+            public void onLocationResult(@NonNull LocationResult locationResult) {
+                if (locationResult == null) {
+                    return;
+                }
+                for (Location location : locationResult.getLocations()) {
+                    if (location.getAccuracy() <= 20) {
+                        fusedLocationProviderClient.removeLocationUpdates(locationCallback);
+                        Toast.makeText(ActivityStatus.this, "Latitude:" + location.getLatitude() + "Longitude:" + location.getLongitude() + "Accuracy:" + location.getAccuracy(), Toast.LENGTH_SHORT).show();
+                        latitude = location.getLatitude();
+                        longitude = location.getLongitude();
+                    }
+                }
+            }
+        };
+
+        startLocationUpdates();
 //        String[] options = {"Shop Matched", "Shop not exist", "Channel not required","Picture mismatch","Information missing"};
 //        for (int i=0;i<options.length;i++){
 //            RadioButton radioButton = new RadioButton(this);
@@ -71,20 +108,48 @@ public class ActivityStatus extends AppCompatActivity {
             public void onCheckedChanged(RadioGroup group, int checkedId) {
                 selectedRadioButton = findViewById(checkedId);
                 String selectedOption = selectedRadioButton.getText().toString();
-                showToast("Selected Option:"+selectedOption);
+                showToast("Selected Option:" + selectedOption);
 
             }
         });
         submitButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                checkRadioButton();
-                System.out.println(status);
-                Toast.makeText(ActivityStatus.this,status,Toast.LENGTH_SHORT).show();
-                syncStatus();
+                if(checkRadioButton()) {
+                    if(checkCommentValue()) {
+                        System.out.println(status);
+                        Toast.makeText(ActivityStatus.this, status, Toast.LENGTH_SHORT).show();
+                        syncStatus();
+                    }
+                }
             }
         });
     }
+
+    private void startLocationUpdates() {
+        LocationRequest locationRequest = LocationRequest.create();
+        locationRequest.setPriority(LocationRequest.PRIORITY_HIGH_ACCURACY);
+        locationRequest.setInterval(10000);
+
+        if (ActivityCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            // TODO: Consider calling
+            //    ActivityCompat#requestPermissions
+            // here to request the missing permissions, and then overriding
+            //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
+            //                                          int[] grantResults)
+            // to handle the case where the user grants the permission. See the documentation
+            // for ActivityCompat#requestPermissions for more details.
+            return;
+        }
+        fusedLocationProviderClient.requestLocationUpdates(locationRequest, locationCallback, null);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        fusedLocationProviderClient.removeLocationUpdates(locationCallback);
+    }
+
     private void showToast(String message){
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
     }
@@ -110,7 +175,7 @@ public class ActivityStatus extends AppCompatActivity {
         }
     }
 
-    private void checkRadioButton(){
+    private boolean checkRadioButton(){
         if(!selectedRadioButton.getText().toString().isEmpty()){
             String selected = selectedRadioButton.getText().toString();
 //            if(selected.equalsIgnoreCase("Shop Matched")){
@@ -123,6 +188,7 @@ public class ActivityStatus extends AppCompatActivity {
 //                status = "Fail";
 //            }
             status = descriptionStatusMap.get(selected);
+            return true;
         }
         else{
             AlertDialog.Builder builder = new AlertDialog.Builder(this);
@@ -137,6 +203,26 @@ public class ActivityStatus extends AppCompatActivity {
             // Create and show the AlertDialog
             AlertDialog dialog = builder.create();
             dialog.show();
+            return false;
+        }
+    }
+    private boolean checkCommentValue(){
+        String statusCommentValue = statusComment.getText().toString();
+        if(statusCommentValue.isEmpty()){
+            AlertDialog.Builder builder = new AlertDialog.Builder(this);
+            builder.setMessage("Comment Box cannot be empty")
+                    .setPositiveButton("OK", new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            dialog.dismiss();
+                        }
+                    });
+            AlertDialog dialog = builder.create();
+            dialog.show();
+            return false;
+        }
+        else {
+            return true;
         }
     }
     public void syncStatus(){
@@ -145,6 +231,10 @@ public class ActivityStatus extends AppCompatActivity {
             parameters.put("projectId",project.getId());
             parameters.put("surveyId",survey.getId());
             parameters.put("recordStatus", status);
+            parameters.put("QAedComment",statusComment.getText().toString());
+            parameters.put("BClat", String.valueOf(latitude));
+            parameters.put("BClng", String.valueOf(longitude));
+
         }catch (JSONException e){
             e.printStackTrace();
         }

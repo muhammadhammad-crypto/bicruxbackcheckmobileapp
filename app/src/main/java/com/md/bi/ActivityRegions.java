@@ -224,7 +224,7 @@ public class ActivityRegions extends AppCompatActivity {
                 lastSelectedRegion = subArea;
                 if(maxLevel != subArea.getLevel()){
                     level = 6;
-                    getNextLevelRegion(subArea.getLevel() + 1,subArea.getSuperAreaId());
+                    getNextLevelRegion(subArea.getLevel() + 1,subArea.getAreaId());
                 }
             }
         });

@@ -1,6 +1,13 @@
 package com.md.bi.ui.surveylist;
 
+import static android.graphics.Color.*;
 import static com.google.android.gms.maps.model.BitmapDescriptorFactory.HUE_AZURE;
+import static com.google.android.gms.maps.model.BitmapDescriptorFactory.HUE_BLUE;
+import static com.google.android.gms.maps.model.BitmapDescriptorFactory.HUE_GREEN;
+import static com.google.android.gms.maps.model.BitmapDescriptorFactory.HUE_ORANGE;
+import static com.google.android.gms.maps.model.BitmapDescriptorFactory.HUE_RED;
+import static com.google.android.gms.maps.model.BitmapDescriptorFactory.HUE_ROSE;
+import static com.google.android.gms.maps.model.BitmapDescriptorFactory.HUE_YELLOW;
 
 import android.Manifest;
 import android.app.AlertDialog;
@@ -9,6 +16,10 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
+import android.graphics.ColorSpace;
 import android.location.Location;
 import android.os.Bundle;
 import android.util.Log;
@@ -32,6 +43,8 @@ import com.google.android.gms.location.LocationCallback;
 import com.google.android.gms.location.LocationRequest;
 import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.maps.CameraUpdate;
+import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.SupportMapFragment;
@@ -70,6 +83,10 @@ public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallb
     KeyValueDB keyValueDB;
     User user;
     Survey _survey;
+
+    double lat;
+    double lng;
+    int id;
 
 
     public SurveyGoogleMapFragment(Context context) {
@@ -112,6 +129,14 @@ public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallb
             googleMap.setMyLocationEnabled(true);
             startLocationUpdates();
             getSurveysFromServer();
+            FusedLocationProviderClient fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(requireContext());
+            fusedLocationProviderClient.getLastLocation().addOnSuccessListener(location -> {
+                if (location != null) {
+                    LatLng currentLatLng = new LatLng(location.getLatitude(), location.getLongitude());
+                    CameraUpdate cameraUpdate = CameraUpdateFactory.newLatLngZoom(currentLatLng, 15); // Adjust the zoom level as needed
+                    googleMap.moveCamera(cameraUpdate);
+                }
+            });
         }
     }
 
@@ -130,6 +155,8 @@ public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallb
             public void onLocationResult(@NonNull LocationResult locationResult) {
                 if (locationResult != null) {
                     Location location = locationResult.getLastLocation();
+                    lat = location.getLatitude();
+                    lng = location.getLongitude();
                 }
             }
         };
@@ -156,6 +183,29 @@ public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallb
         }
     }
 
+    private void validateID(){
+        switch (region.getLevel()){
+            case 1:
+                this.id = region.getCountryId();
+                break;
+            case 2:
+                this.id = region.getStateId();
+                break;
+            case 3:
+                this.id = region.getCityId();
+                break;
+            case 4:
+                this.id = region.getSuperAreaId();
+                break;
+            case 5:
+                this.id = region.getAreaId();
+                break;
+            case 6:
+                this.id = region.getId();
+                break;
+        }
+    }
+
     private void getSurveysFromServer(){
         if(Utility.isNetworkAvailable(_context)){
             ProgressDialog progressDialog = new ProgressDialog(_context);
@@ -164,7 +214,8 @@ public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallb
             progressDialog.setCancelable(false);
             progressDialog.show();
             RequestQueue requestQueue = Volley.newRequestQueue(requireContext());
-            String url = getString(R.string.baseURL_mobile)+getString(R.string.apiGetSurveySimpleResponsesForBackCheck)+"/"+region.getId()+"/"+project.getId()+"/"+waveName;
+            validateID();
+            String url = getString(R.string.baseURL_mobile)+getString(R.string.apiGetSurveySimpleResponsesForBackCheck)+"/"+id+"/"+project.getId()+"/"+waveName+"/"+region.getLevel();
             Log.i("Url", url);
 
             StringRequest stringRequest = new StringRequest(Request.Method.GET, url, new Response.Listener<String>() {
@@ -196,6 +247,7 @@ public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallb
                     for (int i = 0; i < surveyListFromServer.size(); i++) {
                         Survey survey = surveyListFromServer.get(i);
                         addMarkers(survey.getLat(), survey.getLng(), survey);
+                        System.out.println(survey.getRecordStatus());
                     }
                 } else {
                     UIHelper.showError("Alert!", "No Surveys Available for BackCheck", _context);
@@ -210,9 +262,45 @@ public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallb
     }
 
     private void addMarkers(double lat, double lng, Survey survey){
-        MarkerOptions markerOptions = new MarkerOptions()
-                .position(new LatLng(lat,lng))
-                .icon(BitmapDescriptorFactory.defaultMarker(HUE_AZURE));
+        MarkerOptions markerOptions = null;
+        if(survey.getRecordStatus().equalsIgnoreCase("pending")){
+            Bitmap bitmapIcon = BitmapFactory.decodeResource(getResources(), R.drawable.blue_marker);
+            Bitmap scaledIcon = Bitmap.createScaledBitmap(bitmapIcon, 84, 84, false);
+            markerOptions = new MarkerOptions()
+                    .position(new LatLng(lat,lng))
+                    .icon(BitmapDescriptorFactory.fromBitmap(scaledIcon));
+        }
+        else if(survey.getRecordStatus().equalsIgnoreCase("Fail")){
+            Bitmap bitmapIcon = BitmapFactory.decodeResource(getResources(), R.drawable.yellow_marker);
+            Bitmap scaledIcon = Bitmap.createScaledBitmap(bitmapIcon, 84, 84, false);
+            markerOptions = new MarkerOptions()
+                    .position(new LatLng(lat,lng))
+                    .icon(BitmapDescriptorFactory.fromBitmap(scaledIcon));
+        } else if (survey.getRecordStatus().equalsIgnoreCase("Pass")) {
+            Bitmap bitmapIcon = BitmapFactory.decodeResource(getResources(), R.drawable.green_marker);
+            Bitmap scaledIcon = Bitmap.createScaledBitmap(bitmapIcon, 84, 84, false);
+            markerOptions = new MarkerOptions()
+                    .position(new LatLng(lat,lng))
+                    .icon(BitmapDescriptorFactory.fromBitmap(scaledIcon));
+        } else if (survey.getRecordStatus().equalsIgnoreCase("Reject")) {
+            Bitmap bitmapIcon = BitmapFactory.decodeResource(getResources(), R.drawable.red_marker);
+            Bitmap scaledIcon = Bitmap.createScaledBitmap(bitmapIcon, 84, 84, false);
+            markerOptions = new MarkerOptions()
+                    .position(new LatLng(lat,lng))
+                    .icon(BitmapDescriptorFactory.fromBitmap(scaledIcon));
+        } else if (survey.getRecordStatus().equalsIgnoreCase("Redone")) {
+            Bitmap bitmapIcon = BitmapFactory.decodeResource(getResources(), R.drawable.orange_marker);
+            Bitmap scaledIcon = Bitmap.createScaledBitmap(bitmapIcon, 84, 84, false);
+            markerOptions = new MarkerOptions()
+                    .position(new LatLng(lat,lng))
+                    .icon(BitmapDescriptorFactory.fromBitmap(scaledIcon));
+        } else if (survey.getRecordStatus().equalsIgnoreCase("undelete")) {
+            Bitmap bitmapIcon = BitmapFactory.decodeResource(getResources(), R.drawable.pink_marker);
+            Bitmap scaledIcon = Bitmap.createScaledBitmap(bitmapIcon, 84, 84, false);
+            markerOptions = new MarkerOptions()
+                    .position(new LatLng(lat,lng))
+                    .icon(BitmapDescriptorFactory.fromBitmap(scaledIcon));
+        }
         Marker marker1 = googleMap.addMarker(markerOptions);
         marker1.setTag(survey);
         googleMap.setOnMarkerClickListener(new GoogleMap.OnMarkerClickListener() {
@@ -220,14 +308,28 @@ public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallb
             public boolean onMarkerClick(@NonNull Marker marker) {
                 Survey survey1 = (Survey) marker.getTag();
                 if(survey1 != null ){
-//                    List<DisplayMeta> displayMetaList = survey.getDisplayMeta();
+                    List<DisplayMeta> displayMetaList = survey1.getDisplayMeta();
 //                    DisplayMeta displayMeta = displayMetaList.get(0);
 //                    String displayLabel = displayMeta.getDisplayLabel();
 //                    String displayValue = displayMeta.getDispalyValue();
                     String alertMessage = "Survey Code:"+survey1.getResponseCode()+"\n"+
                             "Visit Date:"+Utility.DateFormatter(survey1.getStartDateTime())+"\n"+
                             "Sub Area:"+survey1.getSubAreaName();
-                    showAlert("Survey", alertMessage,survey1);
+                    if(displayMetaList != null){
+                        String dpMessage = "";
+                        for (int i = 0;i<displayMetaList.size();i++ ){
+                            String message = "\n"+displayMetaList.get(i).getDisplayLabel()+":"+displayMetaList.get(i).getDispalyValue();
+                            dpMessage = dpMessage + message;
+
+                        }
+//                        String displayMessage = "\n"+displayMetaList.get(0).getDisplayLabel()+":"+displayMetaList.get(0).getDispalyValue()+"\n"
+//                                +displayMetaList.get(1).getDisplayLabel()+":"+displayMetaList.get(1).getDispalyValue()+"\n"
+//                                +displayMetaList.get(2).getDisplayLabel()+":"+displayMetaList.get(2).getDispalyValue();
+                        showAlert("Survey",alertMessage+dpMessage,survey1);
+                    }
+                    else {
+                        showAlert("Survey", alertMessage, survey1);
+                    }
                 }
                 return false;
             }
