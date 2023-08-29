@@ -21,6 +21,9 @@ public class SubArea implements Serializable {
    private int superAreaId;
    private int areaId;
 
+    public SubArea(String default_area) {
+    }
+
 
     public int getId() {
         return id;

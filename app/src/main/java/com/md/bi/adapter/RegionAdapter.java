@@ -29,6 +29,7 @@ public class RegionAdapter extends ArrayAdapter<SubArea> {
         tempItems = new ArrayList<SubArea>(regionList); // this makes the difference.
         suggestions = new ArrayList<SubArea>();
         mInflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+
     }
 
     @Override
@@ -67,6 +68,7 @@ public class RegionAdapter extends ArrayAdapter<SubArea> {
 
         return convertView;
     }
+
     @Override
     public Filter getFilter() {
         return nameFilter;

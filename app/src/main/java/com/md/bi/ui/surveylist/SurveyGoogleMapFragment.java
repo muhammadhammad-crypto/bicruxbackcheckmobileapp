@@ -70,7 +70,7 @@ import org.json.JSONObject;
 
 import java.util.List;
 
-public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallback {
+public class  SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallback {
 
     private Context _context;
     private GoogleMap googleMap;

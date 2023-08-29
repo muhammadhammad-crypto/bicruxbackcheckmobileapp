@@ -13,195 +13,281 @@
         android:layout_height="?attr/actionBarSize"
         android:background="@color/purple_700" />
 
-    <TextView
-        android:id="@+id/lblLevel1"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="5dp"
-        android:layout_marginTop="5dp"
-        android:layout_marginEnd="5dp"
-        android:fontFamily="@font/roboto_condensed_bold"
-        android:gravity="center"
-        android:padding="5dp"
-        android:text="Level 1"
-        android:layout_below="@+id/toolbar"
-        android:textColor="@color/purple_500"
-        android:textSize="18dp"
-        android:visibility="gone"/>
-    <AutoCompleteTextView
-        android:id="@+id/autoCompleteLevel1"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
-        android:layout_marginTop="5dp"
-        android:layout_marginEnd="10dp"
-        android:layout_marginBottom="5dp"
-        android:layout_below="@+id/lblLevel1"
-        android:background="@drawable/custom_edittext"
-        android:hint="Select Region"
-        android:padding="9dp" />
-
-    <TextView
-        android:id="@+id/lblLevel2"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="5dp"
-        android:layout_marginTop="5dp"
-        android:layout_marginEnd="5dp"
-        android:fontFamily="@font/roboto_condensed_bold"
-        android:gravity="center"
-        android:padding="5dp"
-        android:text="Level 2"
-        android:layout_below="@+id/autoCompleteLevel1"
-        android:textColor="@color/purple_500"
-        android:textSize="18dp"
-        android:visibility="gone"/>
-    <AutoCompleteTextView
-        android:id="@+id/autoCompleteLevel2"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
-        android:layout_marginTop="5dp"
-        android:layout_marginEnd="10dp"
-        android:layout_marginBottom="5dp"
-        android:visibility="gone"
-        android:layout_below="@+id/lblLevel2"
-        android:background="@drawable/custom_edittext"
-        android:hint="Select Region"
-        android:padding="9dp" />
-    <TextView
-        android:id="@+id/lblLevel3"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="5dp"
-        android:layout_marginTop="5dp"
-        android:layout_marginEnd="5dp"
-        android:fontFamily="@font/roboto_condensed_bold"
-        android:gravity="center"
-        android:padding="5dp"
-        android:text="Level 3"
-        android:layout_below="@+id/autoCompleteLevel2"
-        android:textColor="@color/purple_500"
-        android:textSize="18dp"
-        android:visibility="gone"/>
-    <AutoCompleteTextView
-        android:id="@+id/autoCompleteLevel3"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
-        android:layout_marginTop="5dp"
-        android:layout_marginEnd="10dp"
-        android:layout_marginBottom="5dp"
-        android:visibility="gone"
-        android:layout_below="@+id/lblLevel3"
-        android:background="@drawable/custom_edittext"
-        android:hint="Select Region"
-        android:padding="9dp" />
-    <TextView
-        android:id="@+id/lblLevel4"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="5dp"
-        android:layout_marginTop="5dp"
-        android:layout_marginEnd="5dp"
-        android:fontFamily="@font/roboto_condensed_bold"
-        android:gravity="center"
-        android:padding="5dp"
-        android:text="Level 4"
-        android:layout_below="@+id/autoCompleteLevel3"
-        android:textColor="@color/purple_500"
-        android:textSize="18dp"
-        android:visibility="gone"/>
-    <AutoCompleteTextView
-        android:id="@+id/autoCompleteLevel4"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
-        android:layout_marginTop="5dp"
-        android:layout_marginEnd="10dp"
-        android:layout_marginBottom="5dp"
-        android:visibility="gone"
-        android:layout_below="@+id/lblLevel4"
-        android:background="@drawable/custom_edittext"
-        android:hint="Select Region"
-        android:padding="9dp" />
-    <TextView
-        android:id="@+id/lblLevel5"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="5dp"
-        android:layout_marginTop="5dp"
-        android:layout_marginEnd="5dp"
-        android:fontFamily="@font/roboto_condensed_bold"
-        android:gravity="center"
-        android:padding="5dp"
-        android:text="Level 5"
-        android:layout_below="@+id/autoCompleteLevel4"
-        android:textColor="@color/purple_500"
-        android:textSize="18dp"
-        android:visibility="gone"/>
-    <AutoCompleteTextView
-        android:id="@+id/autoCompleteLevel5"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
-        android:layout_marginTop="5dp"
-        android:layout_marginEnd="10dp"
-        android:layout_marginBottom="5dp"
-        android:visibility="gone"
-        android:layout_below="@+id/lblLevel5"
-        android:background="@drawable/custom_edittext"
-        android:hint="Select Region"
-        android:padding="9dp" />
-    <TextView
-        android:id="@+id/lblLevel6"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="5dp"
-        android:layout_marginTop="5dp"
-        android:layout_marginEnd="5dp"
-        android:fontFamily="@font/roboto_condensed_bold"
-        android:gravity="center"
-        android:padding="5dp"
-        android:text="Level 6"
-        android:layout_below="@+id/autoCompleteLevel5"
-        android:textColor="@color/purple_500"
-        android:textSize="18dp"
-        android:visibility="gone"/>
-    <AutoCompleteTextView
-        android:id="@+id/autoCompleteLevel6"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
-        android:layout_marginTop="5dp"
-        android:layout_marginEnd="10dp"
-        android:layout_marginBottom="5dp"
-        android:visibility="gone"
-        android:layout_below="@+id/lblLevel6"
-        android:background="@drawable/custom_edittext"
-        android:hint="Select Region"
-        android:padding="9dp" />
     <RelativeLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignParentRight="true"
-        android:layout_marginStart="10dp"
-        android:layout_marginTop="5dp"
-        android:layout_marginEnd="10dp"
-        android:layout_marginBottom="5dp"
-        android:layout_below="@+id/autoCompleteLevel6">
+        android:id="@+id/relativeLayout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@+id/toolbar">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnNext"
-            style="@style/Widget.MaterialComponents.Button.Icon"
+        <TextView
+            android:id="@+id/lblLevel1"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_centerInParent="true"
-            android:layout_marginTop="2dp"
+            android:layout_below="@+id/relativeLayout"
+            android:layout_marginStart="5dp"
+            android:layout_marginTop="5dp"
+            android:layout_marginEnd="5dp"
+            android:fontFamily="@font/roboto_condensed_bold"
+            android:gravity="center"
             android:padding="5dp"
-            android:text="Next"
-            android:textColor="#FFFFFF"
-            app:icon="@drawable/ic_arrow" />
+            android:text="Level 1"
+            android:textColor="@color/purple_500"
+            android:textSize="18dp"
+            android:visibility="gone"
+            tools:ignore="NotSibling" />
+
+        <AutoCompleteTextView
+            android:id="@+id/autoCompleteLevel1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/lblLevel1"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="5dp"
+            android:layout_marginEnd="10dp"
+            android:layout_marginBottom="5dp"
+            android:background="@drawable/custom_edittext"
+
+            android:hint="Select Region"
+            android:padding="9dp" />
+
+        <Spinner
+            android:id="@+id/spinner1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:layout_gravity="center"
+            android:background="@android:color/transparent"
+            android:gravity="center"
+            android:spinnerMode="dropdown" />
+
+
+        <TextView
+            android:id="@+id/lblLevel2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/autoCompleteLevel1"
+            android:layout_marginStart="5dp"
+            android:layout_marginTop="5dp"
+            android:layout_marginEnd="5dp"
+            android:fontFamily="@font/roboto_condensed_bold"
+            android:gravity="center"
+            android:padding="5dp"
+            android:text="Level 2"
+            android:textColor="@color/purple_500"
+            android:textSize="18dp"
+            android:visibility="gone" />
+
+        <AutoCompleteTextView
+            android:id="@+id/autoCompleteLevel2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/lblLevel2"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="5dp"
+            android:layout_marginEnd="10dp"
+            android:layout_marginBottom="5dp"
+            android:background="@drawable/custom_edittext"
+
+            android:hint="Select Region"
+            android:padding="9dp"
+            android:visibility="gone" />
+
+
+        <TextView
+            android:id="@+id/lblLevel3"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/autoCompleteLevel2"
+            android:layout_marginStart="5dp"
+            android:layout_marginTop="5dp"
+            android:layout_marginEnd="5dp"
+            android:fontFamily="@font/roboto_condensed_bold"
+            android:gravity="center"
+            android:padding="5dp"
+            android:text="Level 3"
+            android:textColor="@color/purple_500"
+            android:textSize="18dp"
+            android:visibility="gone" />
+
+        <AutoCompleteTextView
+            android:id="@+id/autoCompleteLevel3"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/lblLevel3"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="5dp"
+            android:layout_marginEnd="10dp"
+            android:layout_marginBottom="5dp"
+            android:background="@drawable/custom_edittext"
+
+
+            android:hint="Select Region"
+            android:padding="9dp"
+            android:visibility="gone" />
+
+
+        <TextView
+            android:id="@+id/lblLevel4"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/autoCompleteLevel3"
+            android:layout_marginStart="5dp"
+            android:layout_marginTop="5dp"
+            android:layout_marginEnd="5dp"
+            android:fontFamily="@font/roboto_condensed_bold"
+            android:gravity="center"
+            android:padding="5dp"
+            android:text="Level 4"
+            android:textColor="@color/purple_500"
+            android:textSize="18dp"
+            android:visibility="gone" />
+
+        <AutoCompleteTextView
+            android:id="@+id/autoCompleteLevel4"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/lblLevel4"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="5dp"
+            android:layout_marginEnd="10dp"
+            android:layout_marginBottom="5dp"
+            android:background="@drawable/custom_edittext"
+
+            android:hint="Select Region"
+            android:padding="9dp"
+            android:visibility="gone" />
+
+
+        <TextView
+            android:id="@+id/lblLevel5"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/autoCompleteLevel4"
+            android:layout_marginStart="5dp"
+            android:layout_marginTop="5dp"
+            android:layout_marginEnd="5dp"
+            android:fontFamily="@font/roboto_condensed_bold"
+            android:gravity="center"
+            android:padding="5dp"
+            android:text="Level 5"
+            android:textColor="@color/purple_500"
+            android:textSize="18dp"
+            android:visibility="gone" />
+
+        <AutoCompleteTextView
+            android:id="@+id/autoCompleteLevel5"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/lblLevel5"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="5dp"
+            android:layout_marginEnd="10dp"
+            android:layout_marginBottom="5dp"
+            android:background="@drawable/custom_edittext"
+
+            android:hint="Select Region"
+            android:padding="9dp"
+            android:visibility="gone" />
+
+
+        <TextView
+            android:id="@+id/lblLevel6"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/autoCompleteLevel5"
+            android:layout_marginStart="5dp"
+            android:layout_marginTop="5dp"
+            android:layout_marginEnd="5dp"
+            android:fontFamily="@font/roboto_condensed_bold"
+            android:gravity="center"
+            android:padding="5dp"
+            android:text="Level 6"
+            android:textColor="@color/purple_500"
+            android:textSize="18dp"
+            android:visibility="gone" />
+
+        <AutoCompleteTextView
+            android:id="@+id/autoCompleteLevel6"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/lblLevel6"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="5dp"
+            android:layout_marginEnd="10dp"
+            android:layout_marginBottom="5dp"
+
+            android:background="@drawable/custom_edittext"
+
+            android:hint="Select Region"
+            android:padding="9dp"
+            android:visibility="gone" />
+
+
+
+
+
+        <!--        <Spinner-->
+        <!--            android:id="@+id/spinnerSearchBy"-->
+        <!--            android:layout_width="match_parent"-->
+        <!--            android:layout_height="wrap_content"-->
+        <!--            android:layout_centerVertical="true"-->
+        <!--            android:layout_gravity="center"-->
+        <!--            android:background="@android:color/transparent"-->
+        <!--            android:gravity="center"-->
+        <!--            android:spinnerMode="dropdown" />-->
+
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/autoCompleteLevel6"
+            android:layout_alignParentRight="true">
+            <TextView
+                android:layout_width="match_parent"
+                android:id="@+id/txtNearBy"
+                android:textStyle="bold"
+                android:layout_height="wrap_content"
+                android:text="Near By Regions"
+                android:textColor="@color/purple_500"
+                android:padding="9dp"
+                android:textSize="18sp">
+
+            </TextView>
+            <AutoCompleteTextView
+                android:layout_width="match_parent"
+                android:layout_height="45dp"
+                android:layout_marginStart="10dp"
+                android:layout_marginTop="40dp"
+                android:layout_marginEnd="10dp"
+                android:layout_marginBottom="5dp"
+                android:completionThreshold="1"
+                android:hint="Search near By Areas"
+                android:padding="9dp"
+                android:background="@drawable/custom_edittext"
+                android:id="@+id/autoCompleteSearch"
+                android:drawableEnd="@drawable/ic_baseline_arrow_drop_down_24"></AutoCompleteTextView>
+
+
+
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnNext"
+                style="@style/Widget.MaterialComponents.Button.Icon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerInParent="true"
+                android:layout_marginTop="180dp"
+                android:layout_alignParentEnd="true"
+                android:layout_marginEnd="10dp"
+                android:padding="5dp"
+                android:text="Next"
+                android:textColor="#FFFFFF"
+                app:icon="@drawable/ic_arrow" />
+
+        </RelativeLayout>
+
     </RelativeLayout>
+
+
 
 </RelativeLayout>

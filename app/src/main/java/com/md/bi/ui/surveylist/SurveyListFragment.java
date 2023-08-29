@@ -67,6 +67,7 @@ public class SurveyListFragment extends Fragment {
     Survey survey;
     Context context;
     Bundle args;
+    int id;
 
     public SurveyListFragment(NewActivitySurveyList newActivitySurveyList){
         context = newActivitySurveyList;
@@ -181,13 +182,38 @@ public class SurveyListFragment extends Fragment {
         backCheckSurvey.setSubAreaName(region.getName());
         backCheckSurvey.setStartTime(Utility.getCurrentDateTime());
         backCheckSurvey.setVisitMonth(waveName);
-        return backCheckSurvey;}
+        return backCheckSurvey;
+    }
 
+
+    private void validateID(){
+        switch (region.getLevel()){
+            case 1:
+                this.id = region.getCountryId();
+                break;
+            case 2:
+                this.id = region.getStateId();
+                break;
+            case 3:
+                this.id = region.getCityId();
+                break;
+            case 4:
+                this.id = region.getSuperAreaId();
+                break;
+            case 5:
+                this.id = region.getAreaId();
+                break;
+            case 6:
+                this.id = region.getId();
+                break;
+        }
+    }
 
     public void getShopsFromServer() {
         String json = keyValueDB.getValue("user" + user.getId() + "_region" + region.getId() + "_surveys" + waveName, "");
         if (json.isEmpty()) {
             if (Utility.isNetworkAvailable(context)) {
+
                 String url = getString(R.string.baseURL_mobile) + getString(R.string.apiGetRetailAuditResponsesForBackCheck) + "/" + region.getId() + "/" + project.getId() + "/" + waveName;
                 Log.i("Url", url);
 
@@ -206,7 +232,8 @@ public class SurveyListFragment extends Fragment {
         String json = keyValueDB.getValue("user" + user.getId() + "_region" + region.getId() + "s_surveys" + waveName, "");
         if (json.isEmpty()) {
             if (Utility.isNetworkAvailable(context)) {
-                String url = getString(R.string.baseURL_mobile) + getString(R.string.apiGetSurveySimpleResponsesForBackCheck) + "/" + region.getId() + "/" + project.getId() + "/" + waveName;
+                validateID();
+                String url = getString(R.string.baseURL_mobile)+getString(R.string.apiGetSurveySimpleResponsesForBackCheck)+"/"+id+"/"+project.getId()+"/"+waveName+"/"+region.getLevel();
                 Log.i("Url", url);
 
                 new AsyncHandler(REQUEST_SURVEYS).execute(url);
