@@ -221,20 +221,43 @@
             android:hint="Select Region"
             android:padding="9dp"
             android:visibility="gone" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_below="@id/autoCompleteLevel6"
+            android:id="@+id/layoutradiobtn">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Select NearBy Regions"
+                android:textStyle="bold"
+                android:paddingTop="7dp"
+                android:paddingStart="20dp"
+                android:textSize="17sp"
+                android:textColor="@color/purple_500">
+
+            </TextView>
+            <CheckBox
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:id="@+id/check"
+                android:buttonTint="@color/purple_700"
+                android:layout_marginLeft="100dp">
+
+            </CheckBox>
 
 
 
 
 
-        <!--        <Spinner-->
-        <!--            android:id="@+id/spinnerSearchBy"-->
-        <!--            android:layout_width="match_parent"-->
-        <!--            android:layout_height="wrap_content"-->
-        <!--            android:layout_centerVertical="true"-->
-        <!--            android:layout_gravity="center"-->
-        <!--            android:background="@android:color/transparent"-->
-        <!--            android:gravity="center"-->
-        <!--            android:spinnerMode="dropdown" />-->
+
+        </LinearLayout>
+
+
+
+
+
 
 
         <RelativeLayout
@@ -242,17 +265,7 @@
             android:layout_height="wrap_content"
             android:layout_below="@+id/autoCompleteLevel6"
             android:layout_alignParentRight="true">
-            <TextView
-                android:layout_width="match_parent"
-                android:id="@+id/txtNearBy"
-                android:textStyle="bold"
-                android:layout_height="wrap_content"
-                android:text="Near By Regions"
-                android:textColor="@color/purple_500"
-                android:padding="9dp"
-                android:textSize="18sp">
 
-            </TextView>
             <AutoCompleteTextView
                 android:layout_width="match_parent"
                 android:layout_height="45dp"
@@ -287,6 +300,7 @@
         </RelativeLayout>
 
     </RelativeLayout>
+
 
 
 

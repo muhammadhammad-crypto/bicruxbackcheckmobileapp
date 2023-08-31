@@ -9,10 +9,18 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.os.AsyncTask;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.AutoCompleteTextView;
+import android.widget.CheckBox;
+import android.widget.CompoundButton;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
+import android.widget.RelativeLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -57,32 +65,37 @@ public class ActivityRegions extends AppCompatActivity {
     List<SubArea> nearbyRegionList = new ArrayList<>();
     AutoCompleteTextView autoCompleteLevel1,autoCompleteLevel2,autoCompleteLevel3,autoCompleteLevel4,autoCompleteLevel5,
     autoCompleteLevel6 , autoCompleteSearchBy;
+    RadioGroup radioGroup;
+    CheckBox checkBox;
+    RelativeLayout relativeLayout;
+    Boolean ischeckedNearBy  = false;
+    SubArea subArealevel1, subArealevel2, subArealevel3,subArealevel4, subArealevel5, subArealevel6;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_regions);
-        toolbar = (Toolbar)findViewById(R.id.toolbar);
+        toolbar = (Toolbar) findViewById(R.id.toolbar);
         keyValueDB = new KeyValueDB(getSharedPreferences(getResources().getString(R.string.keyValueDB), Context.MODE_PRIVATE));
-        project = (Project)getIntent().getSerializableExtra("project");
+        project = (Project) getIntent().getSerializableExtra("project");
         btnNext = (MaterialButton) findViewById(R.id.btnNext);
-     //   spinnerLevel1 = (Spinner)findViewById(R.id.spinnerLevel1);
-        autoCompleteSearchBy= findViewById(R.id.autoCompleteSearch);
-        autoCompleteSearchBy.setVisibility(View.INVISIBLE);
-        autoCompleteLevel1 = (AutoCompleteTextView)findViewById(R.id.autoCompleteLevel1);
-        autoCompleteLevel2 = (AutoCompleteTextView)findViewById(R.id.autoCompleteLevel2);
-        autoCompleteLevel3 = (AutoCompleteTextView)findViewById(R.id.autoCompleteLevel3);
-        autoCompleteLevel4 = (AutoCompleteTextView)findViewById(R.id.autoCompleteLevel4);
-        autoCompleteLevel5 = (AutoCompleteTextView)findViewById(R.id.autoCompleteLevel5);
-        autoCompleteLevel6 = (AutoCompleteTextView)findViewById(R.id.autoCompleteLevel6);
+        checkBox= findViewById(R.id.check);
 
-        lblLevel1 = (TextView)findViewById(R.id.lblLevel1);
-        lblLevel2 = (TextView)findViewById(R.id.lblLevel2);
-        lblLevel3 = (TextView)findViewById(R.id.lblLevel3);
-        lblLevel4 = (TextView)findViewById(R.id.lblLevel4);
-        lblLevel5 = (TextView)findViewById(R.id.lblLevel5);
-        lblLevel6 = (TextView)findViewById(R.id.lblLevel6);
-        lblSearch = findViewById(R.id.txtNearBy);
-        lblSearch.setVisibility(View.INVISIBLE);
+
+        autoCompleteSearchBy = findViewById(R.id.autoCompleteSearch);
+        autoCompleteSearchBy.setVisibility(View.INVISIBLE);
+        autoCompleteLevel1 = (AutoCompleteTextView) findViewById(R.id.autoCompleteLevel1);
+        autoCompleteLevel2 = (AutoCompleteTextView) findViewById(R.id.autoCompleteLevel2);
+        autoCompleteLevel3 = (AutoCompleteTextView) findViewById(R.id.autoCompleteLevel3);
+        autoCompleteLevel4 = (AutoCompleteTextView) findViewById(R.id.autoCompleteLevel4);
+        autoCompleteLevel5 = (AutoCompleteTextView) findViewById(R.id.autoCompleteLevel5);
+        autoCompleteLevel6 = (AutoCompleteTextView) findViewById(R.id.autoCompleteLevel6);
+
+        lblLevel1 = (TextView) findViewById(R.id.lblLevel1);
+        lblLevel2 = (TextView) findViewById(R.id.lblLevel2);
+        lblLevel3 = (TextView) findViewById(R.id.lblLevel3);
+        lblLevel4 = (TextView) findViewById(R.id.lblLevel4);
+        lblLevel5 = (TextView) findViewById(R.id.lblLevel5);
+        lblLevel6 = (TextView) findViewById(R.id.lblLevel6);
 
         toolbar.setTitle("Regions");
         toolbar.setSubtitle("Assigned Regions");
@@ -92,12 +105,176 @@ public class ActivityRegions extends AppCompatActivity {
         btnNext.setOnClickListener(btnNext_OnClickListener);
         getUser();
         getRegionsByUserByProject();
+
+
+        checkBox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                ischeckedNearBy = isChecked;
+                if (isChecked) {
+                   autoCompleteSearchBy.setVisibility(View.VISIBLE);
+
+                } else {
+                    autoCompleteSearchBy.setVisibility(View.INVISIBLE);
+                }
+            }
+        });
+
+
+
+        autoCompleteLevel1.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if(TextUtils.isEmpty(s)){
+                    if(subArealevel1!= null){
+                        int index = 0;
+                        index = nearbyRegionList.indexOf(subArealevel1);
+                        nearbyRegionList.remove(subArealevel1);
+                    }
+
+                    autoCompleteLevel2.setText("");
+                    autoCompleteLevel3.setText("");
+                    autoCompleteLevel4.setText("");
+                    autoCompleteLevel5.setText("");
+                    autoCompleteLevel6.setText("");
+                    nearbyRegionList.clear();
+
+
+                }
+
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+
+            }
+        });
+        autoCompleteLevel2.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+
+               if(TextUtils.isEmpty(s)){
+                    if(subArealevel2!= null){
+                        int index;
+                        index = nearbyRegionList.indexOf(subArealevel2);
+                        nearbyRegionList.remove(subArealevel2);
+                    }
+
+                    autoCompleteLevel3.setText("");
+                    autoCompleteLevel4.setText("");
+                    autoCompleteLevel5.setText("");
+                    autoCompleteLevel6.setText("");
+
+
+            }}
+
+            @Override
+            public void afterTextChanged(Editable s) {
+
+            }
+        });
+        autoCompleteLevel3.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if(TextUtils.isEmpty(s)){
+                    if(subArealevel3!= null){
+                        int index;
+                        index = nearbyRegionList.indexOf(subArealevel3);
+                        nearbyRegionList.remove(subArealevel3);
+                    }
+
+                    autoCompleteLevel4.setText("");
+                    autoCompleteLevel5.setText("");
+                    autoCompleteLevel6.setText("");
+                    //autoCompleteLevel5.setText("");
+
+            }}
+
+            @Override
+            public void afterTextChanged(Editable s) {
+
+            }
+        });
+        autoCompleteLevel4.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if(TextUtils.isEmpty(s)){
+                    if(subArealevel4!= null){
+                        int index;
+                        index = nearbyRegionList.indexOf(subArealevel4);
+                        nearbyRegionList.remove(subArealevel4);
+                    }
+
+                    //autoCompleteLevel2.setText("");
+                   // autoCompleteLevel3.setText("");
+                    autoCompleteLevel5.setText("");
+                    autoCompleteLevel6.setText("");
+
+            }
+        }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+
+            }
+        });
+        autoCompleteLevel5.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if(TextUtils.isEmpty(s)){
+                    if(subArealevel5!= null){
+                        int index;
+                        index = nearbyRegionList.indexOf(subArealevel5);
+                        nearbyRegionList.remove(subArealevel5);
+                    }
+
+
+                    autoCompleteLevel6.setText("");
+
+                    }
+
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+
+            }
+        });
+
         autoCompleteLevel1.setOnClickListener(new View.OnClickListener() {
 
             @Override
             public void onClick(View view) {
 
+
                 autoCompleteLevel1.showDropDown();
+//
+
 
             }
 
@@ -168,6 +345,7 @@ public class ActivityRegions extends AppCompatActivity {
 
                     SubArea subArea = (SubArea) parent.getItemAtPosition(position);
                     lastSelectedRegion = subArea;
+                    subArealevel1 = subArea;
                      nearbyRegionList.add(subArea);
 
                 if (maxLevel != subArea.getLevel()) {
@@ -184,6 +362,7 @@ public class ActivityRegions extends AppCompatActivity {
 
                 SubArea subArea = (SubArea) parent.getItemAtPosition(position);
                 lastSelectedRegion = subArea;
+                subArealevel2 = subArea;
                 nearbyRegionList.add(subArea);
 
                 if (maxLevel != subArea.getLevel()) {
@@ -200,13 +379,13 @@ public class ActivityRegions extends AppCompatActivity {
 
                 SubArea subArea = (SubArea) parent.getItemAtPosition(position);
                 lastSelectedRegion = subArea;
+                subArealevel3 = subArea;
                 nearbyRegionList.add(subArea);
 
                 if (maxLevel != subArea.getLevel()) {
                     level = 4;
                     getNextLevelRegion(subArea.getLevel() + 1, subArea.getCityId());
-                    autoCompleteSearchBy.setVisibility(View.VISIBLE);
-                    lblSearch.setVisibility(View.VISIBLE);
+
                 }
             }
 
@@ -217,12 +396,13 @@ public class ActivityRegions extends AppCompatActivity {
 
                 SubArea subArea = (SubArea) parent.getItemAtPosition(position);
                 lastSelectedRegion = subArea;
+                subArealevel4 = subArea;
                 nearbyRegionList.add(subArea);
 
                 if(maxLevel != subArea.getLevel()) {
                     level = 5;
                     getNextLevelRegion(subArea.getLevel() + 1, subArea.getSuperAreaId());
-                    autoCompleteSearchBy.setVisibility(View.VISIBLE);
+                    //autoCompleteSearchBy.setVisibility(View.VISIBLE);
                 }
             }
         });
@@ -232,6 +412,7 @@ public class ActivityRegions extends AppCompatActivity {
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
                 SubArea subArea = (SubArea) parent.getItemAtPosition(position);
                 lastSelectedRegion = subArea;
+                subArealevel5 = subArea;
                 nearbyRegionList.add(subArea);
 
                 if(maxLevel != subArea.getLevel()){
@@ -246,9 +427,27 @@ public class ActivityRegions extends AppCompatActivity {
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
                 SubArea subArea = (SubArea) parent.getItemAtPosition(position);
                 lastSelectedRegion = subArea;
+                subArealevel6 = subArea;
             }
         });
-        NearByAreaAdapter adapter = new NearByAreaAdapter(this, R.layout.activity_regions, R.id.lblName, nearbyRegionList);
+        autoCompleteSearchBy.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                    NearbyArea = null;
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+
+            }
+        });
+        NearByAreaAdapter adapter = new NearByAreaAdapter(this, R.layout.activity_regions,
+                R.id.lblName, nearbyRegionList);
 
 
 
@@ -256,11 +455,9 @@ public class ActivityRegions extends AppCompatActivity {
         autoCompleteSearchBy.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-
-                SubArea defaultSubArea = new SubArea("Default Area");
-                nearbyRegionList.add(defaultSubArea);
-
-
+//                String stringValue = "None";
+//                SubArea subArea = new SubArea(stringValue);
+//                nearbyRegionList.add(subArea);
                 autoCompleteSearchBy.showDropDown();
             }
         });
@@ -278,12 +475,25 @@ public class ActivityRegions extends AppCompatActivity {
     private View.OnClickListener btnNext_OnClickListener = new View.OnClickListener() {
         @Override
         public void onClick(View v) {
-            if (validate() && ValidateNearBy()) {
-                Intent i = new Intent(ActivityRegions.this, NewActivitySurveyList.class);
-                i.putExtra("project", project);
-                i.putExtra("region", NearbyArea);
-                startActivity(i);
+            if (validate() ) {
+                if(ischeckedNearBy ){
+                    if(ValidateNearBy()){
+                        Intent i = new Intent(ActivityRegions.this, NewActivitySurveyList.class);
+                        i.putExtra("project", project);
+                        i.putExtra("region", NearbyArea);
+                        startActivity(i);
+                    }
+                }
+                else{
+                    Intent i = new Intent(ActivityRegions.this, NewActivitySurveyList.class);
+                    i.putExtra("project", project);
+                    i.putExtra("region", lastSelectedRegion);
+                    startActivity(i);
+                }
             }
+
+
+
         }
     };
     private void getUser()
@@ -324,6 +534,7 @@ public class ActivityRegions extends AppCompatActivity {
             }
 
     }
+
 
     private void setLevel1Spinner(List<SubArea> subAreaList) {
         lblLevel1.setVisibility(View.VISIBLE);

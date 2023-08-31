@@ -39,16 +39,19 @@ public class SurveyListAdapter extends BaseAdapter {
 
     @Override
     public int getCount() {
+
         return surveyList.size();
     }
 
     @Override
     public Survey getItem(int position) {
+
         return surveyList.get(position);
     }
 
     @Override
     public long getItemId(int position) {
+
         return 0;
     }
 
