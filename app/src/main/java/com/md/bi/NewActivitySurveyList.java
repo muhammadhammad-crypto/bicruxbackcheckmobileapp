@@ -90,7 +90,6 @@ public class NewActivitySurveyList extends AppCompatActivity {
         project = (Project) getIntent().getSerializableExtra("project");
         region = (SubArea) getIntent().getSerializableExtra("region");
         getUser();
-
         if (project.getProjectClassificationType().equalsIgnoreCase("One-Off")) {
 //            layoutWave.setVisibility(View.GONE);
 //            lblWave.setVisibility(View.GONE);

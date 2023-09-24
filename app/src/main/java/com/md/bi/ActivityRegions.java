@@ -18,7 +18,6 @@ import android.widget.AdapterView;
 import android.widget.AutoCompleteTextView;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
-import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.RelativeLayout;
 import android.widget.Spinner;
@@ -70,6 +69,8 @@ public class ActivityRegions extends AppCompatActivity {
     RelativeLayout relativeLayout;
     Boolean ischeckedNearBy  = false;
     SubArea subArealevel1, subArealevel2, subArealevel3,subArealevel4, subArealevel5, subArealevel6;
+
+    String regionHierarchyString = null;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -142,7 +143,10 @@ public class ActivityRegions extends AppCompatActivity {
                     autoCompleteLevel4.setText("");
                     autoCompleteLevel5.setText("");
                     autoCompleteLevel6.setText("");
-                    nearbyRegionList.clear();
+//                    nearbyRegionList.clear();
+                    autoCompleteSearchBy.clearListSelection();
+                    autoCompleteSearchBy.clearFocus();
+                    autoCompleteSearchBy.setText("");
 
 
                 }
@@ -174,6 +178,9 @@ public class ActivityRegions extends AppCompatActivity {
                     autoCompleteLevel4.setText("");
                     autoCompleteLevel5.setText("");
                     autoCompleteLevel6.setText("");
+                    autoCompleteSearchBy.clearListSelection();
+                    autoCompleteSearchBy.clearFocus();
+                    autoCompleteSearchBy.setText("");
 
 
             }}
@@ -202,7 +209,9 @@ public class ActivityRegions extends AppCompatActivity {
                     autoCompleteLevel5.setText("");
                     autoCompleteLevel6.setText("");
                     //autoCompleteLevel5.setText("");
-
+                    autoCompleteSearchBy.clearListSelection();
+                    autoCompleteSearchBy.clearFocus();
+                    autoCompleteSearchBy.setText("");
             }}
 
             @Override
@@ -229,6 +238,9 @@ public class ActivityRegions extends AppCompatActivity {
                    // autoCompleteLevel3.setText("");
                     autoCompleteLevel5.setText("");
                     autoCompleteLevel6.setText("");
+                    autoCompleteSearchBy.clearListSelection();
+                    autoCompleteSearchBy.setText("");
+
 
             }
         }
@@ -255,9 +267,35 @@ public class ActivityRegions extends AppCompatActivity {
 
 
                     autoCompleteLevel6.setText("");
+                    autoCompleteSearchBy.clearListSelection();
+                    autoCompleteSearchBy.setText("");
+
 
                     }
 
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+
+            }
+        });
+
+        autoCompleteLevel6.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if(TextUtils.isEmpty(s)){
+                    if(subArealevel6 != null){
+                        nearbyRegionList.remove(subArealevel1);
+                    }
+                    autoCompleteSearchBy.setText("");
+                    autoCompleteSearchBy.clearListSelection();
+                }
             }
 
             @Override
@@ -475,12 +513,14 @@ public class ActivityRegions extends AppCompatActivity {
     private View.OnClickListener btnNext_OnClickListener = new View.OnClickListener() {
         @Override
         public void onClick(View v) {
+            getRegionHierarchyString();
             if (validate() ) {
                 if(ischeckedNearBy ){
                     if(ValidateNearBy()){
                         Intent i = new Intent(ActivityRegions.this, NewActivitySurveyList.class);
                         i.putExtra("project", project);
                         i.putExtra("region", NearbyArea);
+                        i.putExtra("regionString",regionHierarchyString);
                         startActivity(i);
                     }
                 }
@@ -488,6 +528,7 @@ public class ActivityRegions extends AppCompatActivity {
                     Intent i = new Intent(ActivityRegions.this, NewActivitySurveyList.class);
                     i.putExtra("project", project);
                     i.putExtra("region", lastSelectedRegion);
+                    i.putExtra("regionString", regionHierarchyString);
                     startActivity(i);
                 }
             }
@@ -496,6 +537,29 @@ public class ActivityRegions extends AppCompatActivity {
 
         }
     };
+
+
+
+    public void getRegionHierarchyString(){
+        if(subArealevel1 != null){
+            regionHierarchyString = subArealevel1.getName();
+            if(subArealevel2 != null){
+                regionHierarchyString = regionHierarchyString+"==>"+subArealevel2.getName();
+            }if(subArealevel3 != null){
+                regionHierarchyString = regionHierarchyString+"==>"+subArealevel3.getName();
+            }if(subArealevel4 != null){
+                regionHierarchyString = regionHierarchyString+"==>"+subArealevel4.getName();
+            }if(subArealevel5 != null){
+                regionHierarchyString = regionHierarchyString+"==>"+subArealevel5.getName();
+            }
+            if(subArealevel6 != null ){
+                regionHierarchyString = regionHierarchyString+"==>"+subArealevel6.getName();
+            }
+        }
+    }
+
+
+
     private void getUser()
     {
         user =  User.ConvertToUserEntityUser(keyValueDB.getValue("token",""));
