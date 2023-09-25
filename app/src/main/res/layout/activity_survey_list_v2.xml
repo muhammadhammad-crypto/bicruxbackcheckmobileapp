@@ -56,6 +56,7 @@
         android:layout_marginTop="60dp"
         android:src="@drawable/ic_baseline_add_24" />
 
+
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/simpleTabLayout"
         android:layout_width="match_parent"
@@ -73,11 +74,149 @@
         app:tabTextColor="#fff"
 
         tools:ignore="SpeakableTextPresentCheck" />
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:id="@+id/regionHeirarchy"
+        android:layout_below="@+id/simpleTabLayout"
+        android:textColor="@color/black"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:paddingBottom="5dp"
+        android:text="Regions Hirearchy"
+        android:gravity="center">
+
+    </TextView>
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:id="@+id/views"
+        android:paddingTop="10dp"
+        android:layout_below="@id/regionHeirarchy"
+        android:layout_height="wrap_content">
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:id="@+id/layoutnames"
+            android:scrollbarThumbHorizontal="@id/blue"
+
+            android:backgroundTint="@color/white">
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="30dp"
+                android:id="@+id/blue"
+                android:layout_alignParentLeft="true"
+                android:layout_marginLeft="0dp"
+                android:src="@drawable/blue_marker">
+
+            </ImageView>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Pending"
+                android:padding="1dp"
+                android:layout_toRightOf="@id/blue"
+                android:layout_marginRight="0dp">
+            </TextView>
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="30dp"
+                android:id="@+id/yellow"
+                android:layout_alignParentLeft="true"
+                android:layout_marginLeft="95dp"
+                android:src="@drawable/yellow_marker">
+
+            </ImageView>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Fail"
+                android:padding="1dp"
+                android:layout_toRightOf="@id/yellow"
+                android:layout_marginRight="0dp">
+            </TextView>
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="30dp"
+                android:id="@+id/Green"
+                android:layout_alignParentLeft="true"
+                android:layout_marginLeft="165dp"
+                android:src="@drawable/green_marker">
+
+            </ImageView>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Pass"
+                android:padding="1dp"
+                android:layout_toRightOf="@id/Green"
+                android:layout_marginRight="0dp"></TextView>
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="30dp"
+                android:id="@+id/black"
+                android:layout_alignParentLeft="true"
+                android:layout_marginLeft="240dp"
+                android:src="@drawable/black_marker">
+
+            </ImageView>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Redone"
+                android:padding="1dp"
+
+                android:layout_toRightOf="@id/black"
+                android:layout_marginRight="0dp"></TextView>
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="30dp"
+                android:id="@+id/red"
+                android:layout_alignParentLeft="true"
+                android:layout_marginLeft="325dp"
+                android:src="@drawable/red_marker">
+
+            </ImageView>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Reject"
+                android:padding="1dp"
+
+                android:layout_toRightOf="@id/red"
+                android:layout_marginRight="0dp"></TextView>
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="30dp"
+                android:id="@+id/purple"
+                android:layout_alignParentLeft="true"
+                android:layout_marginLeft="400dp"
+                android:src="@drawable/purple_marker">
+
+            </ImageView>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Undelete"
+                android:padding="1dp"
+
+                android:layout_toRightOf="@id/purple"
+                android:layout_marginRight="0dp"></TextView>
+
+
+
+
+
+
+        </RelativeLayout>
+
+    </HorizontalScrollView>
+
 
     <FrameLayout
         android:id="@+id/simpleFrameLayout"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_below="@id/simpleTabLayout" />
+        android:layout_below="@id/views" />
 
 </RelativeLayout>

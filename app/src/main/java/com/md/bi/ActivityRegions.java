@@ -61,6 +61,8 @@ public class ActivityRegions extends AppCompatActivity {
     TextView lblLevel1,lblLevel2,lblLevel3,lblLevel4,lblLevel5,lblLevel6, lblSearch;
 //    RelativeLayout layoutLevel1,layoutLevel2,layoutLevel3,layoutLevel4,layoutLevel5,layoutLevel6;
     SubArea lastSelectedRegion;
+
+    String regionHierarchyString = null;
     SubArea NearbyArea;
     List<SubArea> nearbyRegionList = new ArrayList<>();
     AutoCompleteTextView autoCompleteLevel1,autoCompleteLevel2,autoCompleteLevel3,autoCompleteLevel4,autoCompleteLevel5,
@@ -475,12 +477,14 @@ public class ActivityRegions extends AppCompatActivity {
     private View.OnClickListener btnNext_OnClickListener = new View.OnClickListener() {
         @Override
         public void onClick(View v) {
+            getRegionHierarchyString();
             if (validate() ) {
                 if(ischeckedNearBy ){
                     if(ValidateNearBy()){
                         Intent i = new Intent(ActivityRegions.this, NewActivitySurveyList.class);
                         i.putExtra("project", project);
                         i.putExtra("region", NearbyArea);
+                        i.putExtra("regionString",regionHierarchyString);
                         startActivity(i);
                     }
                 }
@@ -488,6 +492,7 @@ public class ActivityRegions extends AppCompatActivity {
                     Intent i = new Intent(ActivityRegions.this, NewActivitySurveyList.class);
                     i.putExtra("project", project);
                     i.putExtra("region", lastSelectedRegion);
+                    i.putExtra("regionString",regionHierarchyString);
                     startActivity(i);
                 }
             }
@@ -496,6 +501,23 @@ public class ActivityRegions extends AppCompatActivity {
 
         }
     };
+    public void getRegionHierarchyString(){
+        if(subArealevel1 != null){
+            regionHierarchyString = subArealevel1.getName();
+            if(subArealevel2 != null){
+                regionHierarchyString = regionHierarchyString+"==>"+subArealevel2.getName();
+            }if(subArealevel3 != null){
+                regionHierarchyString = regionHierarchyString+"==>"+subArealevel3.getName();
+            }if(subArealevel4 != null){
+                regionHierarchyString = regionHierarchyString+"==>"+subArealevel4.getName();
+            }if(subArealevel5 != null){
+                regionHierarchyString = regionHierarchyString+"==>"+subArealevel5.getName();
+            }
+            if(subArealevel6 != null ){
+                regionHierarchyString = regionHierarchyString+"==>"+subArealevel6.getName();
+            }
+        }
+    }
     private void getUser()
     {
         user =  User.ConvertToUserEntityUser(keyValueDB.getValue("token",""));

@@ -268,6 +268,7 @@ public class  SurveyGoogleMapFragment extends Fragment implements OnMapReadyCall
             Bitmap scaledIcon = Bitmap.createScaledBitmap(bitmapIcon, 84, 84, false);
             markerOptions = new MarkerOptions()
                     .position(new LatLng(lat,lng))
+                    .title("Pending")
                     .icon(BitmapDescriptorFactory.fromBitmap(scaledIcon));
         }
         else if(survey.getRecordStatus().equalsIgnoreCase("Fail")){
@@ -289,13 +290,13 @@ public class  SurveyGoogleMapFragment extends Fragment implements OnMapReadyCall
                     .position(new LatLng(lat,lng))
                     .icon(BitmapDescriptorFactory.fromBitmap(scaledIcon));
         } else if (survey.getRecordStatus().equalsIgnoreCase("Redone")) {
-            Bitmap bitmapIcon = BitmapFactory.decodeResource(getResources(), R.drawable.orange_marker);
+            Bitmap bitmapIcon = BitmapFactory.decodeResource(getResources(), R.drawable.black_marker);
             Bitmap scaledIcon = Bitmap.createScaledBitmap(bitmapIcon, 84, 84, false);
             markerOptions = new MarkerOptions()
                     .position(new LatLng(lat,lng))
                     .icon(BitmapDescriptorFactory.fromBitmap(scaledIcon));
         } else if (survey.getRecordStatus().equalsIgnoreCase("undelete")) {
-            Bitmap bitmapIcon = BitmapFactory.decodeResource(getResources(), R.drawable.pink_marker);
+            Bitmap bitmapIcon = BitmapFactory.decodeResource(getResources(), R.drawable.purple_marker);
             Bitmap scaledIcon = Bitmap.createScaledBitmap(bitmapIcon, 84, 84, false);
             markerOptions = new MarkerOptions()
                     .position(new LatLng(lat,lng))
@@ -314,7 +315,8 @@ public class  SurveyGoogleMapFragment extends Fragment implements OnMapReadyCall
 //                    String displayValue = displayMeta.getDispalyValue();
                     String alertMessage = "Survey Code:"+survey1.getResponseCode()+"\n"+
                             "Visit Date:"+Utility.DateFormatter(survey1.getStartDateTime())+"\n"+
-                            "Sub Area:"+survey1.getSubAreaName();
+                            "Sub Area:"+survey1.getSubAreaName()+"\n"+
+                             "Record status:"+survey1.getRecordStatus();
                     if(displayMetaList != null){
                         String dpMessage = "";
                         for (int i = 0;i<displayMetaList.size();i++ ){
@@ -395,6 +397,7 @@ public class  SurveyGoogleMapFragment extends Fragment implements OnMapReadyCall
                 String answerJson = jsonObject.getJSONObject("answerJson").toString();
                 String questionnaireJson = jsonObject.getJSONObject("questionnairJson").toString();
                 BackCheckSurvey backCheckSurvey = getSurveyParameters();
+
                 backCheckSurvey.setResponseCode(survey.getResponseCode());
                 backCheckSurvey.setAnswerJSON(answerJson);
                 backCheckSurvey.setQnrJSON(questionnaireJson);

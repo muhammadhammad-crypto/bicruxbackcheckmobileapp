@@ -12,7 +12,7 @@ public class SubArea implements Serializable {
 
     private int id;
    private String name;
-   private  String defaultName;
+
    private String cordinates;
    private String companyId;
    private int level;
@@ -21,16 +21,6 @@ public class SubArea implements Serializable {
    private int cityId;
    private int superAreaId;
    private int areaId;
-
-//    public SubArea(String defaultName) {
-//        this.defaultName = defaultName;
-//
-//    }
-//    @Override
-//    public String toString() {
-//        return defaultName;
-//    }
-
 
     public int getId() {
         return id;
@@ -142,4 +132,6 @@ public class SubArea implements Serializable {
         return subAreas;
 
     }
+
+
 }

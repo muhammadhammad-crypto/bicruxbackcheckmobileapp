@@ -61,6 +61,8 @@ public class NewActivitySurveyList extends AppCompatActivity {
     RelativeLayout layoutWave;
     Spinner spinnerWave;
     String waveName;
+    TextView RegionHirearchy;
+    String Hirearchy;
 
     //new Feature Variables
     ImageView btnAdd;
@@ -68,6 +70,7 @@ public class NewActivitySurveyList extends AppCompatActivity {
     TabLayout tabLayout;
     Project project;
     SubArea region;
+
     Wave _wave;
     BackCheckSurvey _backCheckSurvey;
 
@@ -85,10 +88,17 @@ public class NewActivitySurveyList extends AppCompatActivity {
         //toolbar.setSubtitle(region.getName());
         toolbar.setTitleTextColor(Color.WHITE);
         toolbar.setSubtitleTextColor(Color.WHITE);
+        RegionHirearchy = findViewById(R.id.regionHeirarchy);
+
         toolbar.setNavigationIcon(R.drawable.ic_arrow_back_black_24dp);
         _backCheckSurvey = new BackCheckSurvey();
         project = (Project) getIntent().getSerializableExtra("project");
         region = (SubArea) getIntent().getSerializableExtra("region");
+        Hirearchy = (String) getIntent().getSerializableExtra("regionString");
+        RegionHirearchy.setText(Hirearchy);
+
+
+
         getUser();
 
         if (project.getProjectClassificationType().equalsIgnoreCase("One-Off")) {

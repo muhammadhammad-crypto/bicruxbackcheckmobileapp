@@ -98,6 +98,7 @@
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:exported="false"
             android:label="@string/title_activity_main"
+            android:windowSoftInputMode="stateHidden|adjustPan"
             android:theme="@style/Theme.BackCheckBiCrux.NoActionBar" />
         <activity
             android:name="com.md.bi.ActivityLogin"
