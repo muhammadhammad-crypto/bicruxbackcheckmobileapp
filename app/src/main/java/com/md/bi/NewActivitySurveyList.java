@@ -100,7 +100,6 @@ public class NewActivitySurveyList extends AppCompatActivity {
 
 
         getUser();
-
         if (project.getProjectClassificationType().equalsIgnoreCase("One-Off")) {
 //            layoutWave.setVisibility(View.GONE);
 //            lblWave.setVisibility(View.GONE);
