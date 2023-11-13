@@ -75,8 +75,8 @@ public class JavaScriptInterface {
     @JavascriptInterface
     public boolean getIsViewMode(){
         return isViewMode;
-    }
 
+    }
     @JavascriptInterface
     public String getFromAndroid() {
 
@@ -179,15 +179,19 @@ public class JavaScriptInterface {
         return updateSurveyList;
     }
 
-    public void sendToStatusActivity(){
+
+
+    public void sendToStatusActivity() {
         Intent intent = new Intent(mContext, ActivityStatus.class);
-        intent.putExtra("project",_project);
-        intent.putExtra("survey",survey1);
-        intent.putExtra("region",_region);
+        intent.putExtra("project", _project);
+        intent.putExtra("survey", survey1);
+        intent.putExtra("region", _region);
         mContext.startActivity(intent);
         mContext.finish();
-
     }
+
+
+
 
     public void syncNewSurvey(BackCheckSurvey backCheckSurvey){
         if(Utility.isNetworkAvailable(mContext)){

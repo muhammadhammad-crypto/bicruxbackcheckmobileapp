@@ -298,7 +298,7 @@ public class ActivityShopProfile extends AppCompatActivity {
                     startActivityForResult(intent, CAMERA_PIC_REQUEST);
 
 
-                } else if (items[item].equals("Cancel")) {
+                } else if (items[item].equals("Cancel") ) {
                     dialog.dismiss();
                 }
 
@@ -515,7 +515,7 @@ public class ActivityShopProfile extends AppCompatActivity {
                 if (ContextCompat.checkSelfPermission(ActivityShopProfile.this,
                         Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
                     Toast.makeText(getApplicationContext(),
-                            "FlagUp Requires Access to Camara.", Toast.LENGTH_SHORT)
+                            "FlagUp Requires Access to Camera.", Toast.LENGTH_SHORT)
                             .show();
                     finish();
                 } else if (ContextCompat.checkSelfPermission(ActivityShopProfile.this,

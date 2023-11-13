@@ -179,6 +179,9 @@ public class ActivitySurvey extends AppCompatActivity {
         webView.getSettings().setAllowFileAccess(true);
         webView.getSettings().setJavaScriptCanOpenWindowsAutomatically(true);
         webView.getSettings().setDomStorageEnabled(true);
+        /// google location updates on web-view
+        webView.setVisibility(View.GONE);
+        progress_overlay.setVisibility(View.VISIBLE);
 
         initialize();
         if (Boolean.parseBoolean(keyValueDB.getValue("googleLocation", "").isEmpty()?"false":keyValueDB.getValue("googleLocation", "")))
@@ -258,8 +261,6 @@ public class ActivitySurvey extends AppCompatActivity {
 
 
             public boolean onShowFileChooser(
-
-
                     WebView webView, ValueCallback<Uri[]> filePathCallback,
                     FileChooserParams fileChooserParams) {
                 if (mUMA != null) {

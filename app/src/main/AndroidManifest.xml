@@ -104,7 +104,7 @@
             android:name="com.md.bi.ActivityLogin"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:exported="false"
-            android:screenOrientation="fullSensor"
+            android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden|adjustPan" />
         <activity
             android:name="com.md.bi.ActivitySplash"

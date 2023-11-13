@@ -49,12 +49,19 @@ import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.model.BitmapDescriptorFactory;
+import com.google.android.gms.maps.model.JointType;
 import com.google.android.gms.maps.model.LatLng;
+import com.google.android.gms.maps.model.LatLngBounds;
 import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
+import com.google.android.gms.maps.model.Polyline;
+import com.google.android.gms.maps.model.PolylineOptions;
+import com.google.android.gms.maps.model.RoundCap;
 import com.md.bi.ActivitySurvey;
 import com.md.bi.Model.BackCheckSurvey;
+import com.md.bi.Model.Coordinates;
 import com.md.bi.Model.DisplayMeta;
+import com.md.bi.Model.KML;
 import com.md.bi.Model.Project;
 import com.md.bi.Model.SubArea;
 import com.md.bi.Model.Survey;
@@ -68,6 +75,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class  SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallback {
@@ -87,6 +95,9 @@ public class  SurveyGoogleMapFragment extends Fragment implements OnMapReadyCall
     double lat;
     double lng;
     int id;
+    private static final int COLOR_BLACK_ARGB = 0xff000000;
+    private static final int POLYLINE_STROKE_WIDTH_PX = 12;
+
 
 
     public SurveyGoogleMapFragment(Context context) {
@@ -106,7 +117,8 @@ public class  SurveyGoogleMapFragment extends Fragment implements OnMapReadyCall
             waveName = args.getString("wave");
 //            getSurveysFromServer();
         }
-        return inflater.inflate(R.layout.fragment_google_map, container, false);
+        return inflater.inflate(R.layout.fragment_google_map,
+                container, false);
     }
 
     @Override
@@ -125,7 +137,7 @@ public class  SurveyGoogleMapFragment extends Fragment implements OnMapReadyCall
     @Override
     public void onMapReady(@NonNull GoogleMap map) {
         this.googleMap = map;
-        if(ActivityCompat.checkSelfPermission(requireContext(),Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED){
+        if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
             googleMap.setMyLocationEnabled(true);
             startLocationUpdates();
             getSurveysFromServer();
@@ -137,6 +149,24 @@ public class  SurveyGoogleMapFragment extends Fragment implements OnMapReadyCall
                     googleMap.moveCamera(cameraUpdate);
                 }
             });
+        }
+        if (region.getCordinates() != null) {
+            KML kml = KML.getKML(region.getCordinates());
+            List<LatLng> latLngList = new ArrayList<>();
+            LatLngBounds.Builder latLngBounds = LatLngBounds.builder();
+            for (int i = 0; i < kml.getBoundariesSet().get(0).getCoordinates().size(); i++) {
+                Coordinates coordinates = kml.getBoundariesSet().get(0).getCoordinates().get(i);
+                latLngList.add(new LatLng(coordinates.getLat(), coordinates.getLng()));
+
+                latLngBounds.include(new LatLng(coordinates.getLat(), coordinates.getLng()));
+                latLngBounds.build();
+            }
+            Polyline polyline = googleMap.addPolyline(new PolylineOptions()
+                    .addAll(latLngList));
+            polyline.setEndCap(new RoundCap());
+            polyline.setWidth(POLYLINE_STROKE_WIDTH_PX);
+            polyline.setColor(COLOR_BLACK_ARGB);
+            polyline.setJointType(JointType.ROUND);
         }
     }
 
@@ -369,7 +399,7 @@ public class  SurveyGoogleMapFragment extends Fragment implements OnMapReadyCall
             progressDialog.setCancelable(false);
             progressDialog.show();
             RequestQueue requestQueue = Volley.newRequestQueue(_context);
-            String url = getString(R.string.baseURL_mobile)+"getSimpleSurveyAnswerJSON/"+survey.getId();
+            String url = getString(R.string.baseURL_mobile)+"getSimpleSurvJsoneyAnswerJSON/"+survey.getId();
             Log.i("Url",url);
 
             StringRequest stringRequest = new StringRequest(Request.Method.GET, url, new Response.Listener<String>() {

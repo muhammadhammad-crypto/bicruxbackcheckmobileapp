@@ -24,7 +24,7 @@
     <string name="apiGetSurveySimpleResponsesForBackCheck">getSimpleSurveyResponsesForBackCheck</string>
     <string name="apiGetBackcheckQuestionnaireByProjectId">getBackcheckQuestionnaireByProjectId</string>
     <!--    Login Page -->
-    <string name="loginPageHeading">Here to Get \n Welcome</string>
+    <string name="loginPageHeading">Here to Get Welcome</string>
     <string name="title_activity_main">MainActivity</string>
     <string name="navigation_drawer_open">Open navigation drawer</string>
     <string name="navigation_drawer_close">Close navigation drawer</string>

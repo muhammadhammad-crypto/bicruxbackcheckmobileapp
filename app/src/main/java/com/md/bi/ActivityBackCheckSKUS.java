@@ -297,7 +297,7 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
                                 editTextQty.setEnabled(true);
                                 //    editTextMRP.setEnabled(true);
                                 editTextCP.setEnabled(true);
-                                  editTextPP.setEnabled(true);
+                                editTextPP.setEnabled(true);
                                 editTextStockBack.setBackgroundResource(R.drawable.custom_edittext);
                                 editTextStockFront.setBackgroundResource(R.drawable.custom_edittext);
                                 editTextFacing.setBackgroundResource(R.drawable.custom_edittext);

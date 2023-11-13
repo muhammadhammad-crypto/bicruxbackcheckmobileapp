@@ -306,7 +306,7 @@ public class ActivityCategories extends AppCompatActivity {
                 if (ContextCompat.checkSelfPermission(ActivityCategories.this,
                         Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
                     Toast.makeText(getApplicationContext(),
-                            "FlagUp Requires Access to Camara.", Toast.LENGTH_SHORT)
+                            "FlagUp Requires Access to Camera.", Toast.LENGTH_SHORT)
                             .show();
                     finish();
                 } else if (ContextCompat.checkSelfPermission(ActivityCategories.this,
