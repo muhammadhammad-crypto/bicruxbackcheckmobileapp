@@ -28,7 +28,6 @@ import com.google.gson.JsonParser;
 import com.md.bi.Model.BackCheckSurvey;
 import com.md.bi.Model.OneOffSetting;
 import com.md.bi.Model.Project;
-import com.md.bi.Model.Region;
 import com.md.bi.Model.SubArea;
 import com.md.bi.Model.User;
 import com.md.bi.Model.Wave;
@@ -39,7 +38,6 @@ import com.md.bi.helper.UIHelper;
 import com.md.bi.helper.Utility;
 import com.md.bi.ui.surveylist.SurveyGoogleMapFragment;
 import com.md.bi.ui.surveylist.SurveyListFragment;
-import com.md.bi.ui.surveylist.SurveyMapFragment;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -73,6 +71,9 @@ public class NewActivitySurveyList extends AppCompatActivity {
 
     Wave _wave;
     BackCheckSurvey _backCheckSurvey;
+    RelativeLayout mapKeyLayouts;
+    int roleGroupId;
+    String GETTING_ROLEGROUPID = "Getting RoleGroup";
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -84,6 +85,7 @@ public class NewActivitySurveyList extends AppCompatActivity {
 //        lblWave = (TextView) findViewById(R.id.lblWave);
         layoutWave = (RelativeLayout) findViewById(R.id.layoutWave);
         spinnerWave = (Spinner) findViewById(R.id.spinnerWave);
+        mapKeyLayouts = (RelativeLayout) findViewById(R.id.layoutnames);
         toolbar.setTitle("Surveys");
         //toolbar.setSubtitle(region.getName());
         toolbar.setTitleTextColor(Color.WHITE);
@@ -100,6 +102,8 @@ public class NewActivitySurveyList extends AppCompatActivity {
 
 
         getUser();
+        getRoleGroupId();
+//        checkRoleGroupId();
         if (project.getProjectClassificationType().equalsIgnoreCase("One-Off")) {
 //            layoutWave.setVisibility(View.GONE);
 //            lblWave.setVisibility(View.GONE);
@@ -316,6 +320,15 @@ public class NewActivitySurveyList extends AppCompatActivity {
     private void getUser() {
         user = User.ConvertToUserEntityUser(keyValueDB.getValue("token", ""));
     }
+    private void getRoleGroupId(){
+        String url = getString(R.string.baseURL_mobile)+"getRoleGroupIdOfUser/"+user.getId();
+        new AsyncHandler(GETTING_ROLEGROUPID).execute(url);
+    }
+    private void checkRoleGroupId(){
+        if (roleGroupId == 7){
+            mapKeyLayouts.setVisibility(View.GONE);
+        }
+    }
 
     private void getOnOffWave() {
         if (Utility.isNetworkAvailable(NewActivitySurveyList.this)) {
@@ -485,6 +498,24 @@ public class NewActivitySurveyList extends AppCompatActivity {
                                 }
                             } catch (JSONException jsonException) {
                                 jsonException.printStackTrace();
+                            }
+                        }
+                    });
+                } else if (_request.equalsIgnoreCase(GETTING_ROLEGROUPID)) {
+                    responseObject = new HttpHandler(url, NewActivitySurveyList.this).getResponse();
+                    JsonParser parser = new JsonParser();
+                    String retVal = parser.parse(responseObject).toString();
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                JSONObject jsonObject = new JSONObject(retVal);
+                                if (jsonObject.has("data")){
+                                    roleGroupId = jsonObject.getJSONObject("data").getInt("roleGroupId");
+                                    checkRoleGroupId();
+                                }
+                            }catch (Exception e){
+                                e.printStackTrace();
                             }
                         }
                     });

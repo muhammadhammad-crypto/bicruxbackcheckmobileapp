@@ -1,6 +1,7 @@
 package com.md.bi;
 
 import android.app.ProgressDialog;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -31,7 +32,9 @@ import com.md.bi.Model.Project;
 import com.md.bi.Model.Region;
 import com.md.bi.Model.SubArea;
 import com.md.bi.Model.Survey;
+import com.md.bi.Model.User;
 import com.md.bi.dataaccess.HttpHandler;
+import com.md.bi.helper.KeyValueDB;
 import com.md.bi.helper.UIHelper;
 import com.md.bi.helper.Utility;
 import com.md.bi.ui.surveylist.SurveyMapFragment;
@@ -54,12 +57,16 @@ public class ActivityStatus extends AppCompatActivity {
     Button submitButton;
     String UPDATE_STATUS = "Uploading Status";
     String GETTING_STATUS = "Getting Status";
+    static String GETTING_ROLEGROUP = "Getting RoleGroup";
     RadioGroup radioGroup;
     Map<String, String> descriptionStatusMap;
     FusedLocationProviderClient fusedLocationProviderClient;
     LocationCallback locationCallback;
     double latitude;
     double longitude;
+    int roleGroup;
+    User user;
+    KeyValueDB keyValueDB;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -68,10 +75,13 @@ public class ActivityStatus extends AppCompatActivity {
         survey = (Survey) getIntent().getSerializableExtra("survey");
         project = (Project) getIntent().getSerializableExtra("project");
         region = (SubArea) getIntent().getSerializableExtra("region");
+        keyValueDB = new KeyValueDB(getSharedPreferences(getString(R.string.keyValueDB), Context.MODE_PRIVATE));
+        getUser();
         submitButton = findViewById(R.id.submit);
         descriptionStatusMap = new HashMap<>();
         radioGroup = findViewById(R.id.radioGroup);
         statusComment = findViewById(R.id.statusComment);
+        getRoleGroup();
         getStatusByProjectId();
 
         fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(this);
@@ -124,6 +134,10 @@ public class ActivityStatus extends AppCompatActivity {
                 }
             }
         });
+    }
+    private void getUser()
+    {
+        user =  User.ConvertToUserEntityUser(keyValueDB.getValue("token",""));
     }
 
     private void startLocationUpdates() {
@@ -225,21 +239,45 @@ public class ActivityStatus extends AppCompatActivity {
             return true;
         }
     }
+    private void getRoleGroup(){
+        if (Utility.isNetworkAvailable(ActivityStatus.this)){
+            String url = getString(R.string.baseURL_mobile)+"getRoleGroupIdOfUser/"+user.getId();
+            new AsyncHandler(GETTING_ROLEGROUP).execute(url);
+        }
+    }
     public void syncStatus(){
         JSONObject parameters = new JSONObject();
         try{
-            parameters.put("projectId",project.getId());
-            parameters.put("surveyId",survey.getId());
-            parameters.put("recordStatus", status);
-            parameters.put("QAedComment",statusComment.getText().toString());
-            parameters.put("BClat", String.valueOf(latitude));
-            parameters.put("BClng", String.valueOf(longitude));
+
+
+            if (roleGroup == 7){
+                parameters.put("userId", user.getId());
+                parameters.put("simpleSurveyResponseId",survey.getId());
+                parameters.put("clientReviewComment",statusComment.getText().toString());
+                parameters.put("clientReviewDescription",selectedRadioButton.getText().toString());
+                parameters.put("clientReviewStatus",status);
+                parameters.put("lat", String.valueOf(latitude));
+                parameters.put("lng", String.valueOf(longitude));
+            } else {
+                parameters.put("surveyId",survey.getId());
+                parameters.put("recordStatus", status);
+                parameters.put("projectId",project.getId());
+                parameters.put("QAedComment", statusComment.getText().toString());
+                parameters.put("BClat", String.valueOf(latitude));
+                parameters.put("BClng", String.valueOf(longitude));
+            }
+
 
         }catch (JSONException e){
             e.printStackTrace();
         }
 //        String url = "http://167.71.76.48:6660/simpleSurvey_responses_V1_2/updateRecordStatus";
-        String url = getString(R.string.R3baseURL)+"simpleSurvey_responses_V1_2/updateRecordStatus";
+        String url;
+        if (roleGroup == 7) {
+            url = getString(R.string.R3baseURL)+"clientReviewSimpleSurveyResponses";
+        }else {
+            url = getString(R.string.R3baseURL) + "simpleSurvey_responses_V1_2/updateRecordStatus";
+        }
         Log.i("URL", url);
         new ActivityStatus.AsyncHandler(UPDATE_STATUS).execute(url,parameters);
 
@@ -305,20 +343,35 @@ public class ActivityStatus extends AppCompatActivity {
                         public void run() {
                             try {
                                 JSONObject jsonObject1 = new JSONObject(retVal);
-                                if (jsonObject1.getInt("status") == 200) {
-                                    Toast.makeText(ActivityStatus.this, "Sync Successfully", Toast.LENGTH_SHORT);
+                                if (roleGroup == 7){
+                                    if (jsonObject1.has("message")) {
+                                        Toast.makeText(ActivityStatus.this, jsonObject1.getString("message"), Toast.LENGTH_SHORT).show();
+                                        Intent intent = new Intent(ActivityStatus.this, NewActivitySurveyList.class);
+//                                    intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                                        intent.putExtra("project", project);
+                                        intent.putExtra("region", region);
+                                        startActivity(intent);
+                                        finish();
+                                    } else {
+                                        UIHelper.showError("Error", "Not synced", ActivityStatus.this);
+                                    }
+                                }else {
+                                    if (jsonObject1.getInt("status") == 200) {
+                                        Toast.makeText(ActivityStatus.this, "Sync Successfully", Toast.LENGTH_SHORT);
 //                                String message = jsonObject1.getJSONObject("data").getJSONObject("message").toString();
 //                                System.out.println(message);
-                                    Intent intent = new Intent(ActivityStatus.this, NewActivitySurveyList.class);
+                                        Intent intent = new Intent(ActivityStatus.this, NewActivitySurveyList.class);
 //                                    intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                                    intent.putExtra("project", project);
-                                    intent.putExtra("region", region);
-                                    startActivity(intent);
-                                    finish();
-                                    //Toast.makeText(ActivityStatus.this, message, Toast.LENGTH_SHORT);
-                                } else {
-                                    UIHelper.showError("Error", "Not synced", ActivityStatus.this);
+                                        intent.putExtra("project", project);
+                                        intent.putExtra("region", region);
+                                        startActivity(intent);
+                                        finish();
+                                        //Toast.makeText(ActivityStatus.this, message, Toast.LENGTH_SHORT);
+                                    } else {
+                                        UIHelper.showError("Error", "Not synced", ActivityStatus.this);
+                                    }
                                 }
+
                             } catch (JSONException jsonException) {
                                 jsonException.printStackTrace();
                                 UIHelper.showError("Error","Not Synced",ActivityStatus.this);
@@ -341,9 +394,15 @@ public class ActivityStatus extends AppCompatActivity {
                             try{
                                 if(!json.getJSONObject("backCheckQuestionnaireSettings").toString().isEmpty()){
                                     JSONObject jsonObject = json.getJSONObject("backCheckQuestionnaireSettings");
-                                    String statusJson = jsonObject.getString("surveyStatusJson");
-                                    renderRadioButton(statusJson);
-                                    System.out.println(statusJson);
+                                    if (roleGroup == 7){
+                                        String clientStatusJson = jsonObject.getString("clientReviewStatusJSON");
+                                        renderRadioButton(clientStatusJson);
+                                    } else {
+
+                                        String statusJson = jsonObject.getString("surveyStatusJson");
+                                        renderRadioButton(statusJson);
+                                        System.out.println(statusJson);
+                                    }
 
                                 }
                             } catch (JSONException jsonException) {
@@ -354,6 +413,30 @@ public class ActivityStatus extends AppCompatActivity {
                 } catch (JSONException jsonException) {
                     jsonException.printStackTrace();
                 }
+            } else if (_request.equalsIgnoreCase(GETTING_ROLEGROUP)){
+                try {
+                    responseObject = new HttpHandler(url,ActivityStatus.this).getResponse();
+                    JsonParser parser = new JsonParser();
+                    String retVal = parser.parse(responseObject).toString();
+                    final JSONObject jsonObject = new JSONObject(retVal);
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                if (jsonObject.has("data")){
+                                    JSONObject data = jsonObject.getJSONObject("data");
+                                    roleGroup = data.getInt("roleGroupId");
+                                }
+                            } catch (Exception e){
+                                e.printStackTrace();
+                            }
+                        }
+                    });
+                } catch (Exception e){
+                    e.printStackTrace();
+                }
+
+
             }
 
 

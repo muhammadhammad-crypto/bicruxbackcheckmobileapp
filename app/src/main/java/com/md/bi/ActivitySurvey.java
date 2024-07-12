@@ -41,6 +41,8 @@ import com.google.android.gms.location.LocationCallback;
 import com.google.android.gms.location.LocationRequest;
 import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import com.md.bi.JavaScriptInterface.JavaScriptInterface;
 import com.md.bi.Model.BackCheckSurvey;
 import com.md.bi.Model.Project;
@@ -54,6 +56,7 @@ import com.md.bi.logger.AppLogger;
 
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Type;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -155,7 +158,17 @@ public class ActivitySurvey extends AppCompatActivity {
         project = (Project)getIntent().getSerializableExtra("project");
         survey = (Survey) getIntent().getSerializableExtra("survey");
         region = (SubArea) getIntent().getSerializableExtra("region");
-        backCheckSurvey = (BackCheckSurvey) getIntent().getSerializableExtra("backCheckSurvey");
+//        backCheckSurvey = (BackCheckSurvey) getIntent().getSerializableExtra("backCheckSurvey");
+        String backCheckSurveyObject = keyValueDB.getValue("backCheckSurveyObject","");
+        if (!backCheckSurveyObject.isEmpty()){
+            try {
+                Gson gson = new Gson();
+                Type type = new TypeToken<BackCheckSurvey>(){}.getType();
+                backCheckSurvey = gson.fromJson(backCheckSurveyObject, type);
+            } catch (Exception e){
+                e.printStackTrace();
+            }
+        }
         keyValueDB.save("comingFromActivity", activityState);
         keyValueDB.clearValue("qnrlat");
         keyValueDB.clearValue("qnrlng");

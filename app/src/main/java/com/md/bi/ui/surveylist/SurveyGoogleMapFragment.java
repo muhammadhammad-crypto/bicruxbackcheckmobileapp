@@ -18,8 +18,10 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorSpace;
+import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.os.Bundle;
 import android.util.Log;
@@ -29,6 +31,7 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 
@@ -48,6 +51,7 @@ import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.SupportMapFragment;
+import com.google.android.gms.maps.model.BitmapDescriptor;
 import com.google.android.gms.maps.model.BitmapDescriptorFactory;
 import com.google.android.gms.maps.model.JointType;
 import com.google.android.gms.maps.model.LatLng;
@@ -57,6 +61,7 @@ import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.gms.maps.model.Polyline;
 import com.google.android.gms.maps.model.PolylineOptions;
 import com.google.android.gms.maps.model.RoundCap;
+import com.google.gson.Gson;
 import com.md.bi.ActivitySurvey;
 import com.md.bi.Model.BackCheckSurvey;
 import com.md.bi.Model.Coordinates;
@@ -70,6 +75,7 @@ import com.md.bi.R;
 import com.md.bi.helper.KeyValueDB;
 import com.md.bi.helper.UIHelper;
 import com.md.bi.helper.Utility;
+import com.md.bi.logger.AppLogger;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -245,8 +251,9 @@ public class  SurveyGoogleMapFragment extends Fragment implements OnMapReadyCall
             progressDialog.show();
             RequestQueue requestQueue = Volley.newRequestQueue(requireContext());
             validateID();
-            String url = getString(R.string.baseURL_mobile)+getString(R.string.apiGetSurveySimpleResponsesForBackCheck)+"/"+id+"/"+project.getId()+"/"+waveName+"/"+region.getLevel();
+            String url = getString(R.string.baseURL_mobile)+getString(R.string.apiGetSurveySimpleResponsesForBackCheck)+"/"+id+"/"+project.getId()+"/"+waveName+"/"+region.getLevel()+"/"+user.getId();
             Log.i("Url", url);
+            AppLogger.i("Getting Surveys",url);
 
             StringRequest stringRequest = new StringRequest(Request.Method.GET, url, new Response.Listener<String>() {
                 @Override
@@ -258,7 +265,8 @@ public class  SurveyGoogleMapFragment extends Fragment implements OnMapReadyCall
                 @Override
                 public void onErrorResponse(VolleyError error) {
                     progressDialog.dismiss();
-                    UIHelper.showError("Alert!", "No Survey Available", _context);
+                    UIHelper.showError("Alert!", "No Survey Available"+error.getMessage(), _context);
+                    AppLogger.i("Exception Getting Surveys",error.getMessage());
                 }
             });
             requestQueue.add(stringRequest);
@@ -268,6 +276,11 @@ public class  SurveyGoogleMapFragment extends Fragment implements OnMapReadyCall
     }
 
     private void renderSurveyList(String json){
+        ProgressDialog progressDialog = new ProgressDialog(_context);
+        progressDialog.setMessage("Please Wait");
+        progressDialog.setIndeterminate(true);
+        progressDialog.setCancelable(false);
+        progressDialog.show();
         try{
             if(!json.isEmpty()) {
                 JSONObject jsonObject = new JSONObject(json);
@@ -287,51 +300,127 @@ public class  SurveyGoogleMapFragment extends Fragment implements OnMapReadyCall
             }
         } catch (JSONException e) {
             UIHelper.showError("Alert!", e.getMessage(), _context);
+            AppLogger.i("Exception Rendering Surveys:",e.getMessage());
             e.printStackTrace();
+        }
+        if (progressDialog.isShowing()){
+            progressDialog.dismiss();
         }
     }
 
     private void addMarkers(double lat, double lng, Survey survey){
         MarkerOptions markerOptions = null;
-        if(survey.getRecordStatus().equalsIgnoreCase("pending")){
-            Bitmap bitmapIcon = BitmapFactory.decodeResource(getResources(), R.drawable.blue_marker);
-            Bitmap scaledIcon = Bitmap.createScaledBitmap(bitmapIcon, 84, 84, false);
+        Drawable vectorDrawable;
+        if (survey.getRecordStatus().equalsIgnoreCase("pending")) {
+            ;
+
+//            vectorDrawable = getResources().getDrawable(R.drawable.baseline_pin_drop_24);
+//            BitmapDescriptor vectorMarker = getBitmapDescriptorFromVector(vectorDrawable);
+
+            //  Bitmap bitmapIcon = BitmapFactory.decodeResource(getResources(), R.drawable.baseline_pin_drop_24);
+            // Bitmap scaledIcon = Bitmap.createScaledBitmap(bitmapIcon, 32, 32, false);
             markerOptions = new MarkerOptions()
-                    .position(new LatLng(lat,lng))
+                    .position(new LatLng(lat, lng))
                     .title("Pending")
-                    .icon(BitmapDescriptorFactory.fromBitmap(scaledIcon));
-        }
-        else if(survey.getRecordStatus().equalsIgnoreCase("Fail")){
-            Bitmap bitmapIcon = BitmapFactory.decodeResource(getResources(), R.drawable.yellow_marker);
-            Bitmap scaledIcon = Bitmap.createScaledBitmap(bitmapIcon, 84, 84, false);
+                    // .icon(vectorMarker);
+                    .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_BLUE));
+            // .icon(BitmapDescriptorFactory.fromBitmap(vectorMarker));
+        } else if (survey.getRecordStatus().equalsIgnoreCase("Fail")) {
+//            vectorDrawable = getResources().getDrawable(R.drawable.baseline_pin_drop_24);
+//            BitmapDescriptor vectorMarker = getBitmapDescriptorFromVector(vectorDrawable);
+
+            // Bitmap bitmapIcon = BitmapFactory.decodeResource(getResources(), R.drawable.baseline_pin_drop_24);
+            // Bitmap scaledIcon = Bitmap.createScaledBitmap(bitmapIcon, 32, 32, false);
             markerOptions = new MarkerOptions()
-                    .position(new LatLng(lat,lng))
-                    .icon(BitmapDescriptorFactory.fromBitmap(scaledIcon));
+                    .position(new LatLng(lat, lng))
+                    .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_YELLOW));
+
+            //.icon(BitmapDescriptorFactory.fromBitmap(scaledIcon));
         } else if (survey.getRecordStatus().equalsIgnoreCase("Pass")) {
-            Bitmap bitmapIcon = BitmapFactory.decodeResource(getResources(), R.drawable.green_marker);
-            Bitmap scaledIcon = Bitmap.createScaledBitmap(bitmapIcon, 84, 84, false);
+            // BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_GREEN);
+//            vectorDrawable = getResources().getDrawable(R.drawable.baseline_pin_drop_24);
+//            BitmapDescriptor vectorMarker = getBitmapDescriptorFromVector(vectorDrawable);
+
+
+            //  Bitmap bitmapIcon = BitmapFactory.decodeResource(getResources(), R.drawable.baseline_pin_drop_24);
+            // Bitmap scaledIcon = Bitmap.createScaledBitmap(bitmapIcon, 32, 32, false);
             markerOptions = new MarkerOptions()
-                    .position(new LatLng(lat,lng))
-                    .icon(BitmapDescriptorFactory.fromBitmap(scaledIcon));
+                    .position(new LatLng(lat, lng))
+                    .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_GREEN));
+            // .icon(BitmapDescriptorFactory.fromBitmap(scaledIcon));
         } else if (survey.getRecordStatus().equalsIgnoreCase("Reject")) {
-            Bitmap bitmapIcon = BitmapFactory.decodeResource(getResources(), R.drawable.red_marker);
-            Bitmap scaledIcon = Bitmap.createScaledBitmap(bitmapIcon, 84, 84, false);
+            // BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_RED);
+//            vectorDrawable = getResources().getDrawable(R.drawable.baseline_pin_drop_24);
+//            BitmapDescriptor vectorMarker = getBitmapDescriptorFromVector(vectorDrawable);
+
+            // Bitmap bitmapIcon = BitmapFactory.decodeResource(getResources(), R.drawable.baseline_pin_drop_24);
+            //Bitmap scaledIcon = Bitmap.createScaledBitmap(bitmapIcon, 32, 32, false);
             markerOptions = new MarkerOptions()
-                    .position(new LatLng(lat,lng))
-                    .icon(BitmapDescriptorFactory.fromBitmap(scaledIcon));
+                    .position(new LatLng(lat, lng))
+                    .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_RED));
+            //.icon(BitmapDescriptorFactory.fromBitmap(scaledIcon));
         } else if (survey.getRecordStatus().equalsIgnoreCase("Redone")) {
-            Bitmap bitmapIcon = BitmapFactory.decodeResource(getResources(), R.drawable.black_marker);
-            Bitmap scaledIcon = Bitmap.createScaledBitmap(bitmapIcon, 84, 84, false);
+            //BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_);
+            vectorDrawable = getResources().getDrawable(R.drawable.baseline_pin_drop_24);
+            BitmapDescriptor vectorMarker = getBitmapDescriptorFromVector(vectorDrawable);
+
+            //    Bitmap bitmapIcon = BitmapFactory.decodeResource(getResources(), R.drawable.baseline_pin_drop_24);
+            //  Bitmap scaledIcon = Bitmap.createScaledBitmap(bitmapIcon, 32, 32, false);
             markerOptions = new MarkerOptions()
-                    .position(new LatLng(lat,lng))
-                    .icon(BitmapDescriptorFactory.fromBitmap(scaledIcon));
+                    .position(new LatLng(lat, lng))
+                    .icon(vectorMarker);
+            // .icon(BitmapDescriptorFactory.fromBitmap(scaledIcon));
         } else if (survey.getRecordStatus().equalsIgnoreCase("undelete")) {
-            Bitmap bitmapIcon = BitmapFactory.decodeResource(getResources(), R.drawable.purple_marker);
-            Bitmap scaledIcon = Bitmap.createScaledBitmap(bitmapIcon, 84, 84, false);
+            //vectorDrawable = getResources().getDrawable(R.drawable.baseline_pin_drop_24);
+            // BitmapDescriptor vectorMarker = getBitmapDescriptorFromVector(vectorDrawable);
+
+            //Bitmap bitmapIcon = BitmapFactory.decodeResource(getResources(), R.drawable.baseline_pin_drop_24);
+            // Bitmap scaledIcon = Bitmap.createScaledBitmap(bitmapIcon, 32, 32, false);
             markerOptions = new MarkerOptions()
-                    .position(new LatLng(lat,lng))
-                    .icon(BitmapDescriptorFactory.fromBitmap(scaledIcon));
+                    .position(new LatLng(lat, lng))
+                    .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_VIOLET));
+            //.icon(BitmapDescriptorFactory.fromBitmap(scaledIcon));
         }
+
+//        if(survey.getRecordStatus().equalsIgnoreCase("pending")){
+//            Bitmap bitmapIcon = BitmapFactory.decodeResource(getResources(), R.drawable.blue_marker);
+//            Bitmap scaledIcon = Bitmap.createScaledBitmap(bitmapIcon, 84, 84, false);
+//            markerOptions = new MarkerOptions()
+//                    .position(new LatLng(lat,lng))
+//                    .title("Pending")
+//                    .icon(BitmapDescriptorFactory.fromBitmap(scaledIcon));
+//        }
+//        else if(survey.getRecordStatus().equalsIgnoreCase("Fail")){
+//            Bitmap bitmapIcon = BitmapFactory.decodeResource(getResources(), R.drawable.yellow_marker);
+//            Bitmap scaledIcon = Bitmap.createScaledBitmap(bitmapIcon, 84, 84, false);
+//            markerOptions = new MarkerOptions()
+//                    .position(new LatLng(lat,lng))
+//                    .icon(BitmapDescriptorFactory.fromBitmap(scaledIcon));
+//        } else if (survey.getRecordStatus().equalsIgnoreCase("Pass")) {
+//            Bitmap bitmapIcon = BitmapFactory.decodeResource(getResources(), R.drawable.green_marker);
+//            Bitmap scaledIcon = Bitmap.createScaledBitmap(bitmapIcon, 84, 84, false);
+//            markerOptions = new MarkerOptions()
+//                    .position(new LatLng(lat,lng))
+//                    .icon(BitmapDescriptorFactory.fromBitmap(scaledIcon));
+//        } else if (survey.getRecordStatus().equalsIgnoreCase("Reject")) {
+//            Bitmap bitmapIcon = BitmapFactory.decodeResource(getResources(), R.drawable.red_marker);
+//            Bitmap scaledIcon = Bitmap.createScaledBitmap(bitmapIcon, 84, 84, false);
+//            markerOptions = new MarkerOptions()
+//                    .position(new LatLng(lat,lng))
+//                    .icon(BitmapDescriptorFactory.fromBitmap(scaledIcon));
+//        } else if (survey.getRecordStatus().equalsIgnoreCase("Redone")) {
+//            Bitmap bitmapIcon = BitmapFactory.decodeResource(getResources(), R.drawable.black_marker);
+//            Bitmap scaledIcon = Bitmap.createScaledBitmap(bitmapIcon, 84, 84, false);
+//            markerOptions = new MarkerOptions()
+//                    .position(new LatLng(lat,lng))
+//                    .icon(BitmapDescriptorFactory.fromBitmap(scaledIcon));
+//        } else if (survey.getRecordStatus().equalsIgnoreCase("undelete")) {
+//            Bitmap bitmapIcon = BitmapFactory.decodeResource(getResources(), R.drawable.purple_marker);
+//            Bitmap scaledIcon = Bitmap.createScaledBitmap(bitmapIcon, 84, 84, false);
+//            markerOptions = new MarkerOptions()
+//                    .position(new LatLng(lat,lng))
+//                    .icon(BitmapDescriptorFactory.fromBitmap(scaledIcon));
+//        }
         Marker marker1 = googleMap.addMarker(markerOptions);
         marker1.setTag(survey);
         googleMap.setOnMarkerClickListener(new GoogleMap.OnMarkerClickListener() {
@@ -368,6 +457,17 @@ public class  SurveyGoogleMapFragment extends Fragment implements OnMapReadyCall
         });
 
     }
+    private BitmapDescriptor getBitmapDescriptorFromVector(Drawable vectorDrawable){
+        int width = vectorDrawable.getIntrinsicWidth();
+        int height = vectorDrawable.getIntrinsicHeight();
+        vectorDrawable.setBounds(0, 0, width, height);
+
+        Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        vectorDrawable.draw(canvas);
+
+        return BitmapDescriptorFactory.fromBitmap(bitmap);
+    }
     private void showAlert(String title, String message, Survey survey) {
         AlertDialog.Builder builder = new AlertDialog.Builder(_context);
         builder.setTitle(title)
@@ -399,8 +499,10 @@ public class  SurveyGoogleMapFragment extends Fragment implements OnMapReadyCall
             progressDialog.setCancelable(false);
             progressDialog.show();
             RequestQueue requestQueue = Volley.newRequestQueue(_context);
-            String url = getString(R.string.baseURL_mobile)+"getSimpleSurvJsoneyAnswerJSON/"+survey.getId();
+            String url = getString(R.string.baseURL_mobile)+"getSimpleSurveyAnswerJSON/"+survey.getId();
             Log.i("Url",url);
+            AppLogger.i("Get Questionnaire:",url);
+
 
             StringRequest stringRequest = new StringRequest(Request.Method.GET, url, new Response.Listener<String>() {
                 @Override
@@ -413,12 +515,14 @@ public class  SurveyGoogleMapFragment extends Fragment implements OnMapReadyCall
                 public void onErrorResponse(VolleyError error) {
                     progressDialog.dismiss();
                     UIHelper.showError("Alert!", "No Back Check Questionnaire Available", _context);
+                    AppLogger.i("Exception getting Questionnaire:",error.getMessage());
                 }
             });
             requestQueue.add(stringRequest);
         }
     }
 
+    //Parcel size Exception while sending intent
     private void sendDataToWebview(String json, Survey survey){
         this._survey = survey;
         try{
@@ -436,7 +540,10 @@ public class  SurveyGoogleMapFragment extends Fragment implements OnMapReadyCall
                 i.putExtra("project", project);
                 i.putExtra("survey", _survey);
                 i.putExtra("region", region);
-                i.putExtra("backCheckSurvey", backCheckSurvey);
+//                i.putExtra("backCheckSurvey", backCheckSurvey);
+                //saving backCheckSurvey in keyValueDB to stop parcel exception
+                Gson gson = new Gson();
+                keyValueDB.save("backCheckSurveyObject", gson.toJson(backCheckSurvey));
                 startActivity(i);
             }
         } catch (JSONException e) {
