@@ -23,11 +23,13 @@ import android.graphics.Color;
 import android.graphics.ColorSpace;
 import android.graphics.drawable.Drawable;
 import android.location.Location;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -62,6 +64,7 @@ import com.google.android.gms.maps.model.Polyline;
 import com.google.android.gms.maps.model.PolylineOptions;
 import com.google.android.gms.maps.model.RoundCap;
 import com.google.gson.Gson;
+import com.md.bi.ActivityAddSurvey;
 import com.md.bi.ActivitySurvey;
 import com.md.bi.Model.BackCheckSurvey;
 import com.md.bi.Model.Coordinates;
@@ -71,6 +74,7 @@ import com.md.bi.Model.Project;
 import com.md.bi.Model.SubArea;
 import com.md.bi.Model.Survey;
 import com.md.bi.Model.User;
+import com.md.bi.Model.Wave;
 import com.md.bi.R;
 import com.md.bi.helper.KeyValueDB;
 import com.md.bi.helper.UIHelper;
@@ -83,6 +87,7 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class  SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallback {
 
@@ -103,6 +108,8 @@ public class  SurveyGoogleMapFragment extends Fragment implements OnMapReadyCall
     int id;
     private static final int COLOR_BLACK_ARGB = 0xff000000;
     private static final int POLYLINE_STROKE_WIDTH_PX = 12;
+    private Wave _wave;
+    private Boolean runByBackCheckQuestionnaire = false;
 
 
 
@@ -121,6 +128,8 @@ public class  SurveyGoogleMapFragment extends Fragment implements OnMapReadyCall
             project = (Project) args.getSerializable("project");
             region = (SubArea) args.getSerializable("region");
             waveName = args.getString("wave");
+            _wave = (Wave) args.getSerializable("_wave");
+
 //            getSurveysFromServer();
         }
         return inflater.inflate(R.layout.fragment_google_map,
@@ -136,6 +145,11 @@ public class  SurveyGoogleMapFragment extends Fragment implements OnMapReadyCall
         SupportMapFragment mapFragment = (SupportMapFragment) getChildFragmentManager().findFragmentById(R.id.google_map_fragment);
         if (mapFragment != null) {
             mapFragment.getMapAsync(this);
+        }
+        if (keyValueDB.getValue("backCheckQuestionnaireFlag","").equalsIgnoreCase("true")){
+            runByBackCheckQuestionnaire = true;
+        } else {
+            runByBackCheckQuestionnaire = false;
         }
 
     }
@@ -476,7 +490,14 @@ public class  SurveyGoogleMapFragment extends Fragment implements OnMapReadyCall
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         dialog.dismiss();
-                        getQuestionnaire(survey);
+//                        getQuestionnaire(survey);
+                        if (runByBackCheckQuestionnaire){
+                            getBackCheckQuestionnaire(survey);
+                        } else {
+                            getQuestionnaire(survey);
+                        }
+
+//                        getBackCheckQuestionnaire(survey);
                     }
                 })
                 .setNegativeButton("No", new DialogInterface.OnClickListener() {
@@ -484,10 +505,79 @@ public class  SurveyGoogleMapFragment extends Fragment implements OnMapReadyCall
                     public void onClick(DialogInterface dialog, int which) {
 
                     }
+                })
+                .setNeutralButton("Open Map", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialogInterface, int i) {
+                        openLocation(survey.getLat(), survey.getLng());
+                    }
                 });
 
         AlertDialog dialog = builder.create();
         dialog.show();
+    }
+
+    private void openLocation(double latitude, double longitude) {
+        // Format coordinates into Google Maps URI
+        String uri = String.format(Locale.ENGLISH, "geo:%f,%f?q=%f,%f", latitude, longitude, latitude, longitude);
+        Uri gmmIntentUri = Uri.parse(uri);
+
+        Intent mapIntent = new Intent(Intent.ACTION_VIEW, gmmIntentUri);
+        mapIntent.setPackage("com.google.android.apps.maps");
+
+        // Check if Google Maps is installed
+        if (mapIntent.resolveActivity(_context.getPackageManager()) != null) {
+            _context.startActivity(mapIntent);
+        } else {
+            Toast.makeText(_context, "Google Maps not installed.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void getBackCheckQuestionnaire(Survey survey){
+        if (Utility.isNetworkAvailable(_context)){
+            ProgressDialog progressDialog = new ProgressDialog(_context);
+            progressDialog.setMessage("Getting Back Check Questionnaire");
+            progressDialog.setIndeterminate(true);
+            progressDialog.setCancelable(false);
+            progressDialog.show();
+            RequestQueue requestQueue = Volley.newRequestQueue(_context);
+            String url = getString(R.string.baseURL_mobile)+getString(R.string.apiGetBackcheckQuestionnaireByProjectId) + "/" + project.getId();
+            Log.d("Url", url);
+            AppLogger.i("URL", url);
+            StringRequest stringRequest = new StringRequest(Request.Method.GET, url, new Response.Listener<String>() {
+                @Override
+                public void onResponse(String response) {
+                    progressDialog.dismiss();
+                    Log.d("Response:", response);
+                    try {
+                        JSONObject jsonObject = new JSONObject(response);
+                        JSONObject questionnaireObject = jsonObject.getJSONObject("backCheckQuestionnaire");
+                        Intent intent = new Intent(_context, ActivitySurvey.class);
+
+                        BackCheckSurvey backCheckSurvey = getSurveyParameters();
+                        backCheckSurvey.setQnrJSON(questionnaireObject.getJSONObject("questionnaireJSON").toString());
+                        intent.putExtra("project", project);
+                        intent.putExtra("survey", survey);
+                        intent.putExtra("region", region);
+                        backCheckSurvey.setResponseCode(survey.getResponseCode());
+//                i.putExtra("backCheckSurvey", backCheckSurvey);
+                        //saving backCheckSurvey in keyValueDB to stop parcel exception
+                        Gson gson = new Gson();
+                        keyValueDB.save("backCheckSurveyObject", gson.toJson(backCheckSurvey));
+                        _context.startActivity(intent);
+                    } catch (Exception e){
+                        e.printStackTrace();
+                    }
+                }
+            }, new Response.ErrorListener() {
+                @Override
+                public void onErrorResponse(VolleyError error) {
+                    progressDialog.dismiss();
+                    Log.e("Error:", error.getMessage());
+                }
+            });
+            requestQueue.add(stringRequest);
+        }
     }
 
     private void getQuestionnaire(Survey survey){

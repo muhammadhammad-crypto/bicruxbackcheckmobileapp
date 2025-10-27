@@ -292,6 +292,7 @@ public class NewActivitySurveyList extends AppCompatActivity {
                 args.putSerializable("project", project);
                 args.putSerializable("region", region);
                 args.putString("wave",waveName);
+                args.putSerializable("_wave", _wave);
                 fragment.setArguments(args);
                 break;
 

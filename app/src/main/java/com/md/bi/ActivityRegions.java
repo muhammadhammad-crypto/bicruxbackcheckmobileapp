@@ -25,6 +25,12 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.android.volley.Request;
+import com.android.volley.RequestQueue;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.StringRequest;
+import com.android.volley.toolbox.Volley;
 import com.google.android.material.button.MaterialButton;
 import com.google.gson.Gson;
 import com.google.gson.JsonParser;
@@ -38,6 +44,7 @@ import com.md.bi.dataaccess.HttpHandler;
 import com.md.bi.helper.KeyValueDB;
 import com.md.bi.helper.UIHelper;
 import com.md.bi.helper.Utility;
+import com.md.bi.logger.AppLogger;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -107,7 +114,7 @@ public class ActivityRegions extends AppCompatActivity {
         btnNext.setOnClickListener(btnNext_OnClickListener);
         getUser();
         getRegionsByUserByProject();
-
+        getBackCheckSettings();
 
         checkBox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
@@ -555,6 +562,53 @@ public class ActivityRegions extends AppCompatActivity {
                 UIHelper.showError("Alert!", "Please check Internet connection", ActivityRegions.this);
             }
 
+    }
+
+    private void getBackCheckSettings(){
+        if (Utility.isNetworkAvailable(ActivityRegions.this)){
+            ProgressDialog progressDialog = new ProgressDialog(ActivityRegions.this);
+            progressDialog.setIndeterminate(true);
+            progressDialog.setCancelable(false);
+            progressDialog.setMessage("Getting Back Check Settings");
+            progressDialog.show();
+            RequestQueue requestQueue = Volley.newRequestQueue(ActivityRegions.this);
+            String url = getString(R.string.baseURL_mobile)+"getBackCheckSettingsByProjectId/"+project.getId();
+            Log.d("Url", url);
+            AppLogger.i("URL", url);
+            StringRequest stringRequest = new StringRequest(Request.Method.GET, url, new Response.Listener<String>() {
+                @Override
+                public void onResponse(String response) {
+                    if (progressDialog.isShowing()){
+                        progressDialog.dismiss();
+                    }
+                    try {
+                        JSONObject jsonObject = new JSONObject(response);
+                        JSONObject settingsObject = jsonObject.getJSONObject("backCheckQuestionnaireSettings");
+                        if (settingsObject.has("runByOption")){
+                            String runByOption = settingsObject.getString("runByOption");
+                            if (runByOption.equalsIgnoreCase("RUN_BY_BACKCHECK_QUESTIONNAIRE")){
+                                keyValueDB.save("backCheckQuestionnaireFlag","true");
+                            } else {
+                                keyValueDB.save("backCheckQuestionnaireFlag","false");
+                            }
+                        }
+                    } catch (Exception e){
+                        Log.e("Exception:", e.getMessage());
+                        AppLogger.e(e.getMessage());
+                    }
+                }
+            }, new Response.ErrorListener() {
+                @Override
+                public void onErrorResponse(VolleyError error) {
+                    if (progressDialog.isShowing()){
+                        progressDialog.dismiss();
+                    }
+                }
+            });
+            requestQueue.add(stringRequest);
+        } else {
+            UIHelper.showError("Alert!", "Please check Internet connection", ActivityRegions.this);
+        }
     }
 
 

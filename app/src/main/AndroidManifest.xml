@@ -3,7 +3,6 @@
     xmlns:tools="http://schemas.android.com/tools"
     package="com.md.bi">
 
-
     <permission
         android:name="android.permission.SET_TIME"
         android:protectionLevel="signature|system" />
@@ -16,6 +15,7 @@
     <uses-feature android:name="android.hardware.audio.pro" />
     <uses-feature android:name="android.hardware.microphone" />
 
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -31,7 +31,6 @@
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         tools:ignore="ScopedStorage" />
-    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.MICROPHONE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
@@ -39,10 +38,12 @@
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
-    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+    <uses-permission
+        android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
         tools:ignore="ScopedStorage" />
+
     <application
-        android:name="com.md.bi.MyApplication"
+        android:name=".MyApplication"
         android:allowBackup="false"
         android:hardwareAccelerated="true"
         android:icon="@mipmap/ic_launcher"
@@ -56,58 +57,64 @@
         tools:ignore="GoogleAppIndexingWarning,UnusedAttribute"
         tools:replace="allowBackup,supportsRtl">
         <activity
-            android:name="com.md.bi.ActivitySurvey"
+            android:name=".ActivityResult"
+            android:exported="false" />
+        <activity
+            android:name=".ActivityBackCheckSurvey"
+            android:exported="false" />
+        <activity
+            android:name=".ActivitySurvey"
             android:configChanges="orientation|keyboard|keyboardHidden|screenLayout|screenSize"
             android:hardwareAccelerated="true"
-            android:windowSoftInputMode="stateHidden|adjustResize"/>
+            android:windowSoftInputMode="stateHidden|adjustResize" />
         <activity
-            android:name="com.md.bi.ActivityBackCheckSKUS"
+            android:name=".ActivityBackCheckSKUS"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:exported="false"
             android:screenOrientation="landscape"
             android:windowSoftInputMode="stateHidden|adjustPan" />
         <activity
-            android:name="com.md.bi.ActivityCategories"
+            android:name=".ActivityCategories"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:exported="false"
             android:screenOrientation="fullSensor"
             android:windowSoftInputMode="stateHidden|adjustPan" />
         <activity
-            android:name="com.md.bi.ActivitySurveyList"
+            android:name=".ActivitySurveyList"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:exported="false"
             android:screenOrientation="fullSensor"
             android:windowSoftInputMode="stateHidden|adjustPan" />
         <activity
-            android:name="com.md.bi.ActivityShopProfile"
+            android:name=".ActivityShopProfile"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:exported="false"
             android:screenOrientation="fullSensor"
             android:windowSoftInputMode="stateHidden|adjustPan" />
         <activity
-            android:name="com.md.bi.ActivityRegions"
+            android:name=".ActivityRegions"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:exported="false"
             android:screenOrientation="fullSensor"
             android:windowSoftInputMode="stateHidden|adjustPan" />
 
-        <service android:name="com.md.bi.backgroundService.FetchAddressService" />
+        <service android:name=".backgroundService.FetchAddressService" />
 
         <activity
-            android:name="com.md.bi.MainActivity"
+            android:name=".MainActivity"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:exported="false"
             android:label="@string/title_activity_main"
-            android:windowSoftInputMode="stateHidden|adjustPan"
-            android:theme="@style/Theme.BackCheckBiCrux.NoActionBar" />
+            android:theme="@style/Theme.BackCheckBiCrux.NoActionBar"
+            android:windowSoftInputMode="stateHidden|adjustPan" />
         <activity
-            android:name="com.md.bi.ActivityLogin"
+            android:name=".ActivityLogin"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden|adjustPan" />
         <activity
-            android:name="com.md.bi.ActivitySplash"
+            android:name=".ActivitySplash"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:exported="true"
             android:screenOrientation="fullSensor"
@@ -118,21 +125,24 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".NewActivitySurveyList"
+        <activity
+            android:name=".NewActivitySurveyList"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:exported="false"
             android:screenOrientation="fullSensor"
-            android:windowSoftInputMode="stateHidden|adjustPan"/>
-        <activity android:name=".ActivityStatus"
+            android:windowSoftInputMode="stateHidden|adjustPan" />
+        <activity
+            android:name=".ActivityStatus"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:exported="false"
             android:screenOrientation="fullSensor"
-            android:windowSoftInputMode="stateHidden|adjustPan"/>
-        <activity android:name=".ActivityAddSurvey"
+            android:windowSoftInputMode="stateHidden|adjustPan" />
+        <activity
+            android:name=".ActivityAddSurvey"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:exported="false"
             android:screenOrientation="fullSensor"
-            android:windowSoftInputMode="stateHidden|adjustPan"/>
+            android:windowSoftInputMode="stateHidden|adjustPan" />
 
         <meta-data
             android:name="com.google.android.geo.API_KEY"

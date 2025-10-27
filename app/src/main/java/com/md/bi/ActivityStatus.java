@@ -67,6 +67,7 @@ public class ActivityStatus extends AppCompatActivity {
     int roleGroup;
     User user;
     KeyValueDB keyValueDB;
+    boolean runByBackCheckQuestionnaire;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -83,6 +84,7 @@ public class ActivityStatus extends AppCompatActivity {
         statusComment = findViewById(R.id.statusComment);
         getRoleGroup();
         getStatusByProjectId();
+        runByBackCheckQuestionnaire = keyValueDB.getValue("backCheckQuestionnaireFlag", "").equalsIgnoreCase("true");
 
         fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(this);
 
@@ -258,6 +260,14 @@ public class ActivityStatus extends AppCompatActivity {
                 parameters.put("clientReviewStatus",status);
                 parameters.put("lat", String.valueOf(latitude));
                 parameters.put("lng", String.valueOf(longitude));
+            } else if (runByBackCheckQuestionnaire) {
+                parameters.put("surveyId",survey.getId());
+                parameters.put("BCSystemStatus", survey.getRecordStatus());
+                parameters.put("projectId",project.getId());
+                parameters.put("BCSupervisiorStatus", status);
+                parameters.put("QAedComment", statusComment.getText().toString());
+                parameters.put("BClat", String.valueOf(latitude));
+                parameters.put("BClng", String.valueOf(longitude));
             } else {
                 parameters.put("surveyId",survey.getId());
                 parameters.put("recordStatus", status);

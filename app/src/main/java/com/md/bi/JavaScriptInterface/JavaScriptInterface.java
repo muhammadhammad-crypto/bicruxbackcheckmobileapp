@@ -20,6 +20,7 @@ import com.md.bi.ActivityAddSurvey;
 import com.md.bi.ActivityBackCheckSKUS;
 import com.md.bi.ActivityCategories;
 import com.md.bi.ActivityRegions;
+import com.md.bi.ActivityResult;
 import com.md.bi.ActivityStatus;
 import com.md.bi.ActivitySurvey;
 import com.md.bi.ActivitySurveyList;
@@ -74,7 +75,15 @@ public class JavaScriptInterface {
 
     @JavascriptInterface
     public boolean getIsViewMode(){
-        return isViewMode;
+        if (isViewMode){
+            if (keyValueDB.getValue("backCheckQuestionnaireFlag","").equalsIgnoreCase("true")){
+                return false;
+            } else {
+                return true;
+            }
+        } else {
+            return false;
+        }
 
     }
     @JavascriptInterface
@@ -113,12 +122,18 @@ public class JavaScriptInterface {
             keyValueDB.clearValue("qnrlng");
             AppLogger.i("Survey", "Complete");
             //uploadImage();
-            if(!isViewMode){
+            if (keyValueDB.getValue("backCheckQuestionnaireFlag","").equalsIgnoreCase("true")){
+                sendToResultActivity();
+            } else {
+                if(!isViewMode){
 //                uploadImage();
-                syncNewSurvey(_backCheckSurvey);
-            }else {
-                sendToStatusActivity();
+                    syncNewSurvey(_backCheckSurvey);
+                }else {
+                    sendToStatusActivity();
+                }
             }
+
+
 
 
 
@@ -180,6 +195,16 @@ public class JavaScriptInterface {
     }
 
 
+    private void sendToResultActivity(){
+        Intent intent = new Intent(mContext, ActivityResult.class);
+        intent.putExtra("project",_project);
+        intent.putExtra("survey",survey1);
+        intent.putExtra("region",_region);
+        Gson gson = new Gson();
+        keyValueDB.save("BACKCHECKSURVEYOBJECT",gson.toJson(_backCheckSurvey));
+        mContext.startActivity(intent);
+        mContext.finish();
+    }
 
     public void sendToStatusActivity() {
         Intent intent = new Intent(mContext, ActivityStatus.class);
