@@ -53,6 +53,7 @@ public class ActivityStatus extends AppCompatActivity {
     String status;
     Survey survey;
     SubArea region;
+    String backCheckResult;
     Project project;
     Button submitButton;
     String UPDATE_STATUS = "Uploading Status";
@@ -73,10 +74,11 @@ public class ActivityStatus extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_status);
+        keyValueDB = new KeyValueDB(getSharedPreferences(getString(R.string.keyValueDB), Context.MODE_PRIVATE));
         survey = (Survey) getIntent().getSerializableExtra("survey");
+        backCheckResult = keyValueDB.getValue("backCheckResult","");
         project = (Project) getIntent().getSerializableExtra("project");
         region = (SubArea) getIntent().getSerializableExtra("region");
-        keyValueDB = new KeyValueDB(getSharedPreferences(getString(R.string.keyValueDB), Context.MODE_PRIVATE));
         getUser();
         submitButton = findViewById(R.id.submit);
         descriptionStatusMap = new HashMap<>();
@@ -262,10 +264,10 @@ public class ActivityStatus extends AppCompatActivity {
                 parameters.put("lng", String.valueOf(longitude));
             } else if (runByBackCheckQuestionnaire) {
                 parameters.put("surveyId",survey.getId());
-                parameters.put("BCSystemStatus", survey.getRecordStatus());
+                parameters.put("BCSystemStatus", backCheckResult);
                 parameters.put("projectId",project.getId());
                 parameters.put("BCSupervisiorStatus", status);
-                parameters.put("QAedComment", statusComment.getText().toString());
+                parameters.put("backCheckerComment", statusComment.getText().toString());
                 parameters.put("BClat", String.valueOf(latitude));
                 parameters.put("BClng", String.valueOf(longitude));
             } else {

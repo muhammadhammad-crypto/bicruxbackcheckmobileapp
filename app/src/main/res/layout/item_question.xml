@@ -3,57 +3,101 @@
     xmlns:card_view="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="8dp"
-    card_view:cardCornerRadius="12dp"
-    card_view:cardElevation="4dp"
-    android:padding="8dp">
+    android:layout_marginStart="12dp"
+    android:layout_marginEnd="12dp"
+    android:layout_marginTop="6dp"
+    android:layout_marginBottom="6dp"
+    card_view:cardCornerRadius="8dp"
+    card_view:cardElevation="2dp"
+    card_view:cardBackgroundColor="#FFFFFF">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="12dp">
+        android:padding="16dp">
 
-        <!-- Title Text -->
+        <!-- Question Title -->
         <TextView
             android:id="@+id/tvTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="کیا آپ مجھے کیچپ اور ساس میں جو سب سے زیادہ استعمال کرتی ہیں اس کا پیک ابھی دیکھا سکتی ہیں؟"
-            android:textSize="16sp"
-            android:textColor="@android:color/black"
-            android:layout_marginBottom="8dp"
-            android:textAlignment="viewStart"
-            android:fontFamily="sans-serif-medium" />
+            android:text="Question Title"
+            android:textSize="15sp"
+            android:textColor="#1A1A1A"
+            android:lineSpacingExtra="2dp"
+            android:fontFamily="sans-serif-medium"
+            android:layout_marginBottom="16dp" />
 
-        <!-- Expected / Actual Row -->
+        <!-- Divider -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#E0E0E0"
+            android:layout_marginBottom="12dp" />
+
+        <!-- Interviewer's Response Section -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:weightSum="2">
+            android:orientation="vertical"
+            android:background="#F0F7FF"
+            android:padding="12dp"
+            android:layout_marginBottom="8dp"
+            android:elevation="0dp">
 
-            <!-- Expected Value -->
+            <TextView
+                android:id="@+id/tvExpectedLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Interviewer's Response"
+                android:textSize="11sp"
+                android:textColor="#1976D2"
+                android:fontFamily="sans-serif-medium"
+                android:textAllCaps="true"
+                android:letterSpacing="0.05"
+                android:layout_marginBottom="6dp" />
+
             <TextView
                 android:id="@+id/tvExpected"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Expected: 1"
+                android:text="Expected Response"
                 android:textSize="14sp"
-                android:textColor="#444"
-                android:fontFamily="sans-serif"
-                android:layout_marginEnd="8dp" />
+                android:textColor="#2C2C2C"
+                android:lineSpacingExtra="2dp"
+                android:fontFamily="sans-serif" />
+        </LinearLayout>
 
-            <!-- Actual Value -->
+        <!-- BackChecker's Response Section -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#FFF4E6"
+            android:padding="12dp"
+            android:elevation="0dp">
+
+            <TextView
+                android:id="@+id/tvActualLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="BackChecker's Response"
+                android:textSize="11sp"
+                android:textColor="#F57C00"
+                android:fontFamily="sans-serif-medium"
+                android:textAllCaps="true"
+                android:letterSpacing="0.05"
+                android:layout_marginBottom="6dp" />
+
             <TextView
                 android:id="@+id/tvActual"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Actual: 1"
+                android:text="Actual Response"
                 android:textSize="14sp"
-                android:textColor="#444"
+                android:textColor="#2C2C2C"
+                android:lineSpacingExtra="2dp"
                 android:fontFamily="sans-serif" />
         </LinearLayout>
 

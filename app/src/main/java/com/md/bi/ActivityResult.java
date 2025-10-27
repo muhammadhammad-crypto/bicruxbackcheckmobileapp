@@ -51,6 +51,7 @@ public class ActivityResult extends AppCompatActivity {
     TextView resultText;
     Button nextButton;
     ListView listView;
+    String backCheckResult;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -77,13 +78,12 @@ public class ActivityResult extends AppCompatActivity {
             }
         }
         syncSurvey();
-
     }
 
-    private void getUser()
-    {
-        user =  User.ConvertToUserEntityUser(keyValueDB.getValue("token",""));
+    private void getUser() {
+        user = User.ConvertToUserEntityUser(keyValueDB.getValue("token",""));
     }
+
     private void syncSurvey(){
         if (Utility.isNetworkAvailable(ActivityResult.this)){
             ProgressDialog progressDialog = new ProgressDialog(ActivityResult.this);
@@ -127,11 +127,9 @@ public class ActivityResult extends AppCompatActivity {
                         JSONObject dataObject = response.getJSONObject("data");
                         JSONObject backCheckObject = dataObject.getJSONObject("backCheck");
                         renderScreen(backCheckObject);
-
                     } catch (Exception e){
                         e.printStackTrace();
                     }
-
                 }
             }, new Response.ErrorListener() {
                 @Override
@@ -146,7 +144,10 @@ public class ActivityResult extends AppCompatActivity {
     private void renderScreen(JSONObject backCheckObject){
         mainLayout.setVisibility(View.VISIBLE);
         try {
-            resultText.setText("RESULT: "+backCheckObject.getString("result"));
+            backCheckResult = backCheckObject.getString("result");
+            resultText.setText("RESULT: "+backCheckResult);
+            keyValueDB.save("backCheckResult",backCheckResult);
+
             List<Question> questionList = Question.convertToList(backCheckObject.getJSONArray("comparisons").toString());
             QuestionAdapter questionAdapter = new QuestionAdapter(ActivityResult.this, questionList);
             listView.setAdapter(questionAdapter);
@@ -157,7 +158,9 @@ public class ActivityResult extends AppCompatActivity {
             @Override
             public void onClick(View view) {
                 Intent intent = new Intent(ActivityResult.this, ActivityStatus.class);
+                backCheckResult = keyValueDB.getValue("backCheckResult","");
                 intent.putExtra("project", project);
+                intent.putExtra("BCResult", backCheckResult);
                 intent.putExtra("survey", survey);
                 intent.putExtra("region", region);
                 startActivity(intent);
