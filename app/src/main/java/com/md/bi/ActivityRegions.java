@@ -351,16 +351,15 @@ public class ActivityRegions extends AppCompatActivity {
         autoCompleteLevel1.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-
-                    SubArea subArea = (SubArea) parent.getItemAtPosition(position);
-                    lastSelectedRegion = subArea;
-                    subArealevel1 = subArea;
-                     nearbyRegionList.add(subArea);
+                SubArea subArea = (SubArea) parent.getItemAtPosition(position);
+                lastSelectedRegion = subArea;
+                subArealevel1 = subArea;
+                nearbyRegionList.add(subArea);
 
                 if (maxLevel != subArea.getLevel()) {
-                        level = 2;
-                        getNextLevelRegion(subArea.getLevel() + 1, subArea.getCountryId());
-
+                    level = subArea.getLevel() + 1; // Calculate next level
+                    int nextRegionId = getRegionIdForNextLevel(subArea); // Get correct ID
+                    getNextLevelRegion(level, nextRegionId);
                 }
             }
         });
@@ -368,50 +367,47 @@ public class ActivityRegions extends AppCompatActivity {
         autoCompleteLevel2.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-
                 SubArea subArea = (SubArea) parent.getItemAtPosition(position);
                 lastSelectedRegion = subArea;
                 subArealevel2 = subArea;
                 nearbyRegionList.add(subArea);
 
                 if (maxLevel != subArea.getLevel()) {
-                    level = 3;
-                    getNextLevelRegion(subArea.getLevel() + 1, subArea.getStateId());
+                    level = subArea.getLevel() + 1;
+                    int nextRegionId = getRegionIdForNextLevel(subArea);
+                    getNextLevelRegion(level, nextRegionId);
                 }
             }
         });
 
-
         autoCompleteLevel3.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-
                 SubArea subArea = (SubArea) parent.getItemAtPosition(position);
                 lastSelectedRegion = subArea;
                 subArealevel3 = subArea;
                 nearbyRegionList.add(subArea);
 
                 if (maxLevel != subArea.getLevel()) {
-                    level = 4;
-                    getNextLevelRegion(subArea.getLevel() + 1, subArea.getCityId());
-
+                    level = subArea.getLevel() + 1;
+                    int nextRegionId = getRegionIdForNextLevel(subArea);
+                    getNextLevelRegion(level, nextRegionId);
                 }
             }
-
         });
+
         autoCompleteLevel4.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-
                 SubArea subArea = (SubArea) parent.getItemAtPosition(position);
                 lastSelectedRegion = subArea;
                 subArealevel4 = subArea;
                 nearbyRegionList.add(subArea);
 
-                if(maxLevel != subArea.getLevel()) {
-                    level = 5;
-                    getNextLevelRegion(subArea.getLevel() + 1, subArea.getSuperAreaId());
-                    //autoCompleteSearchBy.setVisibility(View.VISIBLE);
+                if (maxLevel != subArea.getLevel()) {
+                    level = subArea.getLevel() + 1;
+                    int nextRegionId = getRegionIdForNextLevel(subArea);
+                    getNextLevelRegion(level, nextRegionId);
                 }
             }
         });
@@ -424,9 +420,10 @@ public class ActivityRegions extends AppCompatActivity {
                 subArealevel5 = subArea;
                 nearbyRegionList.add(subArea);
 
-                if(maxLevel != subArea.getLevel()){
-                    level = 6;
-                    getNextLevelRegion(subArea.getLevel() + 1,subArea.getAreaId());
+                if (maxLevel != subArea.getLevel()) {
+                    level = subArea.getLevel() + 1;
+                    int nextRegionId = getRegionIdForNextLevel(subArea);
+                    getNextLevelRegion(level, nextRegionId);
                 }
             }
         });
@@ -439,6 +436,8 @@ public class ActivityRegions extends AppCompatActivity {
                 subArealevel6 = subArea;
             }
         });
+
+
         autoCompleteSearchBy.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -479,6 +478,24 @@ public class ActivityRegions extends AppCompatActivity {
 
             }
         });
+    }
+
+    private int getRegionIdForNextLevel(SubArea subArea) {
+        int currentLevel = subArea.getLevel();
+        switch (currentLevel) {
+            case 1:
+                return subArea.getCountryId(); // Level 1 uses Country ID
+            case 2:
+                return subArea.getStateId();   // Level 2 uses State ID (Fixes your bug)
+            case 3:
+                return subArea.getCityId();    // Level 3 uses City ID
+            case 4:
+                return subArea.getSuperAreaId();
+            case 5:
+                return subArea.getAreaId();
+            default:
+                return 0;
+        }
     }
 
     private View.OnClickListener btnNext_OnClickListener = new View.OnClickListener() {
