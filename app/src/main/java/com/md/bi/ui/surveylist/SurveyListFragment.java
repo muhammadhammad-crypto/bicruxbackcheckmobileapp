@@ -20,6 +20,7 @@ import android.widget.AdapterView;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.ListView;
+import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -64,6 +65,7 @@ public class SurveyListFragment extends Fragment {
     String REQUEST_BACK_CHECK_QUESTIONNAIRE = "questionnaire";
     String waveName;
     SwipeRefreshLayout pullToRefresh;
+    ProgressBar progressBar;
     Survey survey;
     Context context;
     Bundle args;
@@ -73,12 +75,25 @@ public class SurveyListFragment extends Fragment {
         context = newActivitySurveyList;
     }
     @Override
+    public void onResume() {
+        super.onResume();
+        // This ensures that whenever the user comes back to this screen (via Back button),
+        // the loading state is cleared and the list is clickable again.
+        if (progressBar != null) {
+            progressBar.setVisibility(View.GONE);
+        }
+        if (listviewSurveys != null) {
+            listviewSurveys.setEnabled(true);
+        }
+    }
+    @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,Bundle savedInstanceState) {
 
         View view = inflater.inflate(R.layout.fragment_list, container, false);
         keyValueDB = new KeyValueDB(context.getSharedPreferences(getResources().getString(R.string.keyValueDB), Context.MODE_PRIVATE));
 
         listviewSurveys = view.findViewById(R.id.listviewSurveys);
+        progressBar = view.findViewById(R.id.progressBar);
 
         // getSurveysFromServer();
         pullToRefresh = view.findViewById(R.id.pullToRefresh);
@@ -97,6 +112,10 @@ public class SurveyListFragment extends Fragment {
         listviewSurveys.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                // 2. DISABLE UI AND SHOW LOADER ON CLICK
+                listviewSurveys.setEnabled(false);
+                progressBar.setVisibility(View.VISIBLE);
+
                 if (project.getStudyType().equalsIgnoreCase(getString(R.string.studyTypeRetailAudit))) {
                     Shop shop = (Shop) parent.getItemAtPosition(position);
                     BackCheckRetailAudit backCheckRetailAudit = getShopsParameters();
@@ -107,8 +126,16 @@ public class SurveyListFragment extends Fragment {
                     i.putExtra("region", region);
                     i.putExtra("backCheckRetailAudit", backCheckRetailAudit);
                     startActivity(i);
+
+                    // Since ActivityShopProfile is launched, we can hide the loader and re-enable the list here,
+                    // assuming the current fragment won't resume quickly.
+                    listviewSurveys.setEnabled(true);
+                    progressBar.setVisibility(View.GONE);
                 } else if (project.getStudyType().equalsIgnoreCase(getString(R.string.studyTypeSimpleSurvey))) {
                     survey = (Survey) parent.getItemAtPosition(position);
+
+                    // 3. START ASYNC TASK FOR SIMPLE SURVEY
+                    // Note: The UI control will be handled inside the AsyncTask now, as the new Activity launch is delayed.
                     getBackCheckQuestionnaire(survey.getId());
 
                 }
@@ -263,6 +290,8 @@ public class SurveyListFragment extends Fragment {
 
         } else {
             UIHelper.showError("Alert!", "Please check Internet connection", context);
+            listviewSurveys.setEnabled(true);
+            progressBar.setVisibility(View.GONE);
         }
 //        } else {
 //            //List<Shop> surveyListFromServer = Shop.ConvertToShopList(json);
@@ -302,6 +331,14 @@ public class SurveyListFragment extends Fragment {
             _request = request;
         }
 
+        @Override
+        protected void onPostExecute(String s) {
+            super.onPostExecute(s);
+            if (!_request.equalsIgnoreCase(REQUEST_BACK_CHECK_QUESTIONNAIRE)) {
+                listviewSurveys.setEnabled(true);
+                progressBar.setVisibility(View.GONE);
+            }
+        }
 
         @Override
         protected String doInBackground(Object... params) {
@@ -337,7 +374,14 @@ public class SurveyListFragment extends Fragment {
 
                                 }
                             } catch (Exception e) {
-                                UIHelper.showError("Alert!", e.getMessage(), context);
+                                getActivity().runOnUiThread(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        UIHelper.showError("Alert!", e.getMessage(), context);
+                                        listviewSurveys.setEnabled(true); // 👈 RE-ENABLE
+                                        progressBar.setVisibility(View.GONE); // 👈 HIDE LOADER
+                                    }
+                                });
                                 e.printStackTrace();
                             }
                         }
@@ -398,11 +442,18 @@ public class SurveyListFragment extends Fragment {
                                         backCheckSurvey.setResponseCode(survey.getResponseCode());
                                         backCheckSurvey.setQnrJSON(QNR);
                                         backCheckSurvey.setAnswerJSON(ANSR);
+
+                                        // 2. [NEW] Serialize and save the large object to KeyValueDB
+                                        Gson gson = new Gson();
+                                        String backCheckSurveyObjectJson = gson.toJson(backCheckSurvey);
+                                        // Use a consistent key to retrieve it later
+                                        keyValueDB.save("backCheckSurveyObject", backCheckSurveyObjectJson);
+
                                         Intent i = new Intent(context, ActivitySurvey.class);
                                         i.putExtra("project", project);
                                         i.putExtra("survey", survey);
                                         i.putExtra("region", region);
-                                        i.putExtra("backCheckSurvey", backCheckSurvey);
+//                                        i.putExtra("backCheckSurvey", backCheckSurvey);
                                         startActivity(i);
                                     }
 

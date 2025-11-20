@@ -159,12 +159,18 @@ public class ActivitySurvey extends AppCompatActivity {
         survey = (Survey) getIntent().getSerializableExtra("survey");
         region = (SubArea) getIntent().getSerializableExtra("region");
 //        backCheckSurvey = (BackCheckSurvey) getIntent().getSerializableExtra("backCheckSurvey");
-        String backCheckSurveyObject = keyValueDB.getValue("backCheckSurveyObject","");
-        if (!backCheckSurveyObject.isEmpty()){
+        // [NEW] Read the serialized JSON string from temp storage
+        String backCheckSurveyObjectJson = keyValueDB.getValue("backCheckSurveyObject", "");
+
+        if (!backCheckSurveyObjectJson.isEmpty()){ // Check if the JSON was successfully saved
             try {
                 Gson gson = new Gson();
                 Type type = new TypeToken<BackCheckSurvey>(){}.getType();
-                backCheckSurvey = gson.fromJson(backCheckSurveyObject, type);
+                // [NEW] Deserialize the object from the JSON string
+                backCheckSurvey = gson.fromJson(backCheckSurveyObjectJson, type);
+
+                // [NEW] Clear the temporary storage immediately after use
+                keyValueDB.clearValue("backCheckSurveyObject");
             } catch (Exception e){
                 e.printStackTrace();
             }
