@@ -1,9 +1,13 @@
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="app_name">backCheckBiCrux</string>
     <string name="keyValueDB">biCruxBackCheck</string>
+    <string name="applicationId">6</string>
+    <string name="applicationVersion">1.7</string>
+    <string name="applicationVersionId">75</string>
 
     <!--    URLS -->
     <string name="baseURL_mobile">http://54.179.225.22:6050/api/v1/</string>
+    <string name="baseURL_version">http://52.221.243.180:6100/api/v1/</string>
     <!--        <string name="baseURL_mobile">http://167.71.76.48:6050/api/v1/</string>-->
     <!--    <string name="baseURL">http://54.179.225.22:6150/api/v1/</string>-->
     <!--        <string name="baseURL">http://167.71.76.48:6150/api/v1/</string>-->
@@ -23,6 +27,7 @@
     <string name="apiGetBackCheckSkusByProjectId">getBackCheckSkusByProjectId/</string>
     <string name="apiGetSurveySimpleResponsesForBackCheck">getSimpleSurveyResponsesForBackCheck</string>
     <string name="apiGetBackcheckQuestionnaireByProjectId">getBackcheckQuestionnaireByProjectId</string>
+    <string name="apiGetActiveVersion">applicationVersion/getActiveVersionV1/</string>
     <!--    Login Page -->
     <string name="loginPageHeading">Here to Get Welcome</string>
     <string name="title_activity_main">MainActivity</string>

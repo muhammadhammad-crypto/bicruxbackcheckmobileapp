@@ -589,7 +589,7 @@ public class  SurveyGoogleMapFragment extends Fragment implements OnMapReadyCall
             progressDialog.setCancelable(false);
             progressDialog.show();
             RequestQueue requestQueue = Volley.newRequestQueue(_context);
-            String url = getString(R.string.baseURL_mobile)+"getSimpleSurveyAnswerJSON/"+survey.getId();
+            String url = getString(R.string.baseURL_mobile)+"getSimpleSurveyAnswerJSONV2/"+survey.getId();
             Log.i("Url",url);
             AppLogger.i("Get Questionnaire:",url);
 

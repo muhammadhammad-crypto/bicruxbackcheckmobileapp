@@ -63,6 +63,7 @@ public class SurveyListFragment extends Fragment {
     String Request_Simple_Survey = "Simple_Survey";
     String REQUEST_SURVEYS = "survey";
     String REQUEST_BACK_CHECK_QUESTIONNAIRE = "questionnaire";
+    String REQUEST_BACK_CHECK_TEMPLATE = "back_check_template";
     String waveName;
     SwipeRefreshLayout pullToRefresh;
     ProgressBar progressBar;
@@ -70,6 +71,7 @@ public class SurveyListFragment extends Fragment {
     Context context;
     Bundle args;
     int id;
+    private Boolean runByBackCheckQuestionnaire = false;
 
     public SurveyListFragment(NewActivitySurveyList newActivitySurveyList){
         context = newActivitySurveyList;
@@ -97,6 +99,12 @@ public class SurveyListFragment extends Fragment {
 
         // getSurveysFromServer();
         pullToRefresh = view.findViewById(R.id.pullToRefresh);
+
+        if (keyValueDB.getValue("backCheckQuestionnaireFlag", "").equalsIgnoreCase("true")) {
+            runByBackCheckQuestionnaire = true;
+        } else {
+            runByBackCheckQuestionnaire = false;
+        }
 
         Bundle args = getArguments();
         if (args != null) {
@@ -127,16 +135,16 @@ public class SurveyListFragment extends Fragment {
                     i.putExtra("backCheckRetailAudit", backCheckRetailAudit);
                     startActivity(i);
 
-                    // Since ActivityShopProfile is launched, we can hide the loader and re-enable the list here,
-                    // assuming the current fragment won't resume quickly.
                     listviewSurveys.setEnabled(true);
                     progressBar.setVisibility(View.GONE);
                 } else if (project.getStudyType().equalsIgnoreCase(getString(R.string.studyTypeSimpleSurvey))) {
                     survey = (Survey) parent.getItemAtPosition(position);
 
-                    // 3. START ASYNC TASK FOR SIMPLE SURVEY
-                    // Note: The UI control will be handled inside the AsyncTask now, as the new Activity launch is delayed.
-                    getBackCheckQuestionnaire(survey.getId());
+                    if (runByBackCheckQuestionnaire) {
+                        getBackCheckTemplate();
+                    } else {
+                        getBackCheckQuestionnaire(survey.getId());
+                    }
 
                 }
 
@@ -178,6 +186,21 @@ public class SurveyListFragment extends Fragment {
 //             }
 //         });
         return view;
+    }
+
+    private void getBackCheckTemplate() {
+        if (Utility.isNetworkAvailable(context)) {
+            // This URL matches the one used in SurveyGoogleMapFragment for the "True" case
+            String url = getString(R.string.baseURL_mobile) + getString(R.string.apiGetBackcheckQuestionnaireByProjectId) + "/" + project.getId();
+            Log.i("Url", url);
+
+            // Execute with the new Request ID
+            new AsyncHandler(REQUEST_BACK_CHECK_TEMPLATE).execute(url);
+        } else {
+            UIHelper.showError("Alert!", "Please check Internet connection", context);
+            listviewSurveys.setEnabled(true);
+            progressBar.setVisibility(View.GONE);
+        }
     }
 
     private BackCheckRetailAudit getShopsParameters() {
@@ -283,7 +306,7 @@ public class SurveyListFragment extends Fragment {
             //String url = getString(R.string.baseURL_mobile) + getString(R.string.apiGetBackcheckQuestionnaireByProjectId) + "/" + project.getId();
 //            String url = "http://167.71.76.48:6050/api/v1/getSimpleSurveyAnswerJSON/103815";
             //"http://54.179.225.22:6050/api/v1/getSimpleSurveyAnswerJSON/"+id;
-            String url = getString(R.string.baseURL_mobile)+"getSimpleSurveyAnswerJSON/"+surveyId;
+            String url = getString(R.string.baseURL_mobile)+"getSimpleSurveyAnswerJSONV2/"+surveyId;
             Log.i("Url", url);
 
             new AsyncHandler(REQUEST_BACK_CHECK_QUESTIONNAIRE).execute(url);
@@ -322,22 +345,10 @@ public class SurveyListFragment extends Fragment {
     }
 
     public class AsyncHandler extends AsyncTask<Object, Void, String> {
-        //ProgressDialog pDialog;
-
         String _request;
+
         AsyncHandler(String request) {
-
-
             _request = request;
-        }
-
-        @Override
-        protected void onPostExecute(String s) {
-            super.onPostExecute(s);
-            if (!_request.equalsIgnoreCase(REQUEST_BACK_CHECK_QUESTIONNAIRE)) {
-                listviewSurveys.setEnabled(true);
-                progressBar.setVisibility(View.GONE);
-            }
         }
 
         @Override
@@ -345,16 +356,16 @@ public class SurveyListFragment extends Fragment {
             String responseObject = null;
             String url = (String) params[0];
             try {
-
+                responseObject = new HttpHandler(url, context).getResponse();
+                final String finalResponse = responseObject; // Final string for inner classes
                 if (_request.equalsIgnoreCase(REQUEST_SHOPS)) {
-                    responseObject = new HttpHandler(url, context).getResponse();
                     JsonParser parser = new JsonParser();
-                    String retVal = parser.parse(responseObject).toString();
+                    final String retVal = parser.parse(responseObject).toString();
+
                     getActivity().runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
                             try {
-
                                 if (!retVal.equalsIgnoreCase("null") && !retVal.equalsIgnoreCase("[]")) {
                                     JSONObject jsonObject = new JSONObject(retVal);
                                     if (jsonObject.has("status") && jsonObject.getInt("status") != 500) {
@@ -362,41 +373,34 @@ public class SurveyListFragment extends Fragment {
                                     } else {
                                         if (!jsonObject.isNull("BackCheckSurveys")) {
                                             final JSONArray json = jsonObject.getJSONArray("BackCheckSurveys");
-                                            //listFragment.keyValueDB.save("user" + listFragment.user.getId() + "_region" + listFragment.region.getId() + "_surveys" + listFragment.waveName, json.toString());
-                                            final Gson gson = new Gson();
                                             List<Shop> surveyListFromServer = Shop.ConvertToShopList(json.toString());
                                             renderShopList(surveyListFromServer);
                                         } else {
                                             Toast.makeText(context, "No shop available for back check", Toast.LENGTH_SHORT).show();
                                         }
                                     }
-                                } else {
-
                                 }
                             } catch (Exception e) {
-                                getActivity().runOnUiThread(new Runnable() {
-                                    @Override
-                                    public void run() {
-                                        UIHelper.showError("Alert!", e.getMessage(), context);
-                                        listviewSurveys.setEnabled(true); // 👈 RE-ENABLE
-                                        progressBar.setVisibility(View.GONE); // 👈 HIDE LOADER
-                                    }
-                                });
+                                UIHelper.showError("Alert!", e.getMessage(), context);
                                 e.printStackTrace();
+                            } finally {
+                                listviewSurveys.setEnabled(true);
+                                progressBar.setVisibility(View.GONE);
                             }
                         }
                     });
-
-                } else if (_request.equalsIgnoreCase(REQUEST_SURVEYS)) {
-                    responseObject = new HttpHandler(url, context).getResponse();
+                }
+                // ----------------------------------------------------------
+                // CASE 2: FETCH SURVEY LIST
+                // ----------------------------------------------------------
+                else if (_request.equalsIgnoreCase(REQUEST_SURVEYS)) {
                     JsonParser parser = new JsonParser();
-                    String retVal = parser.parse(responseObject).toString();
+                    final String retVal = parser.parse(responseObject).toString();
+
                     getActivity().runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
                             try {
-                                //pullToRefresh.setRefreshing(false);
-
                                 if (!retVal.equalsIgnoreCase("null") && !retVal.equalsIgnoreCase("BackCheckS")) {
                                     JSONObject jsonObject = new JSONObject(retVal);
                                     if (jsonObject.has("status") && jsonObject.getInt("status") != 500) {
@@ -404,78 +408,127 @@ public class SurveyListFragment extends Fragment {
                                     } else {
                                         if (!jsonObject.isNull("BackCheckSurveys")) {
                                             final JSONArray json = jsonObject.getJSONArray("BackCheckSurveys");
-                                            //listFragment.keyValueDB.save("user" + listFragment.user.getId() + "_region" + listFragment.region.getId() + "_surveys" + listFragment.waveName, json.toString());
-                                            final Gson gson = new Gson();
                                             List<Survey> surveyListFromServer = Survey.ConvertToSurveyList(json.toString());
                                             renderSurveyList(surveyListFromServer);
                                         } else {
-                                            Toast.makeText(context, "No shop available for back check", Toast.LENGTH_SHORT).show();
+                                            Toast.makeText(context, "No surveys available", Toast.LENGTH_SHORT).show();
                                         }
                                     }
-                                } else {
-
                                 }
                             } catch (Exception e) {
                                 UIHelper.showError("Alert!", e.getMessage(), context);
                                 e.printStackTrace();
+                            } finally {
+                                listviewSurveys.setEnabled(true);
+                                progressBar.setVisibility(View.GONE);
                             }
                         }
                     });
-
-                } else if (_request.equalsIgnoreCase(REQUEST_BACK_CHECK_QUESTIONNAIRE)) {
-                    responseObject = new HttpHandler(url, context).getResponse();
-                    JsonParser parser = new JsonParser();
-                    String retVal = parser.parse(responseObject).toString();
+                }
+                // ----------------------------------------------------------
+                // CASE 3: BACK CHECK TEMPLATE (Project ID Based)
+                // ----------------------------------------------------------
+                else if (_request.equalsIgnoreCase(REQUEST_BACK_CHECK_TEMPLATE)) {
                     getActivity().runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
                             try {
+                                JSONObject jsonObject = new JSONObject(finalResponse);
 
+                                if (jsonObject.has("backCheckQuestionnaire") && !jsonObject.isNull("backCheckQuestionnaire")) {
+                                    JSONObject questionnaireObject = jsonObject.getJSONObject("backCheckQuestionnaire");
+
+                                    Intent intent = new Intent(context, ActivitySurvey.class);
+                                    BackCheckSurvey backCheckSurvey = getSurveyParameters();
+
+                                    // Load ONLY Questionnaire JSON (No Answers)
+                                    backCheckSurvey.setQnrJSON(questionnaireObject.getJSONObject("questionnaireJSON").toString());
+                                    backCheckSurvey.setResponseCode(survey.getResponseCode());
+
+                                    intent.putExtra("project", project);
+                                    intent.putExtra("survey", survey);
+                                    intent.putExtra("region", region);
+
+                                    // Save to DB
+                                    Gson gson = new Gson();
+                                    keyValueDB.save("backCheckSurveyObject", gson.toJson(backCheckSurvey));
+
+                                    context.startActivity(intent);
+                                } else {
+                                    UIHelper.showError("Error", "No Back Check Questionnaire Available", context);
+                                }
+                            } catch (Exception e) {
+                                UIHelper.showError("Alert!", "Template Error: " + e.getMessage(), context);
+                                e.printStackTrace();
+                            } finally {
+                                listviewSurveys.setEnabled(true);
+                                progressBar.setVisibility(View.GONE);
+                            }
+                        }
+                    });
+                }
+                // ----------------------------------------------------------
+                // CASE 4: EXISTING SURVEY DATA (Survey ID Based)
+                // ----------------------------------------------------------
+                else if (_request.equalsIgnoreCase(REQUEST_BACK_CHECK_QUESTIONNAIRE)) {
+                    JsonParser parser = new JsonParser();
+                    final String retVal = parser.parse(responseObject).toString();
+
+                    getActivity().runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
                                 JSONObject jsonObject = new JSONObject(retVal);
                                 if (jsonObject.has("status") && jsonObject.getInt("status") == 400) {
                                     UIHelper.showError("Error", "No Back Check Questionnaire Available", context);
                                 } else {
-                                    if (!jsonObject.isNull("answerJson")) {
+                                    if (!jsonObject.isNull("answerJson") && !jsonObject.isNull("questionnairJson")) {
                                         String QNR = jsonObject.getJSONObject("questionnairJson").toString();
                                         String ANSR = jsonObject.getJSONObject("answerJson").toString();
+
                                         BackCheckSurvey backCheckSurvey = getSurveyParameters();
                                         backCheckSurvey.setResponseCode(survey.getResponseCode());
                                         backCheckSurvey.setQnrJSON(QNR);
-                                        backCheckSurvey.setAnswerJSON(ANSR);
+                                        backCheckSurvey.setAnswerJSON(ANSR); // Load Answers
 
-                                        // 2. [NEW] Serialize and save the large object to KeyValueDB
+                                        // Save to DB
                                         Gson gson = new Gson();
-                                        String backCheckSurveyObjectJson = gson.toJson(backCheckSurvey);
-                                        // Use a consistent key to retrieve it later
-                                        keyValueDB.save("backCheckSurveyObject", backCheckSurveyObjectJson);
+                                        keyValueDB.save("backCheckSurveyObject", gson.toJson(backCheckSurvey));
 
                                         Intent i = new Intent(context, ActivitySurvey.class);
                                         i.putExtra("project", project);
                                         i.putExtra("survey", survey);
                                         i.putExtra("region", region);
-//                                        i.putExtra("backCheckSurvey", backCheckSurvey);
                                         startActivity(i);
                                     }
-
                                 }
-
                             } catch (Exception e) {
                                 UIHelper.showError("Alert!", e.getMessage(), context);
                                 e.printStackTrace();
+                            } finally {
+                                listviewSurveys.setEnabled(true);
+                                progressBar.setVisibility(View.GONE);
                             }
                         }
                     });
-
                 }
 
             } catch (Exception e) {
-                UIHelper.showError("Alert!", e.getMessage(), context);
+                final String errMsg = e.getMessage();
+                if(getActivity() != null) {
+                    getActivity().runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            UIHelper.showError("Alert!", errMsg, context);
+                            listviewSurveys.setEnabled(true);
+                            progressBar.setVisibility(View.GONE);
+                        }
+                    });
+                }
                 e.printStackTrace();
             }
             return responseObject;
         }
-
-
     }
 }
 

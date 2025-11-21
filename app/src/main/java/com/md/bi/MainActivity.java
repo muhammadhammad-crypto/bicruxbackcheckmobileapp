@@ -2,6 +2,7 @@ package com.md.bi;
 
 import android.Manifest;
 import android.content.Context;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.os.Build;
@@ -83,6 +84,17 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         View headerView = navigationView.getHeaderView(0);
         TextView navUsername = (TextView) headerView.findViewById(R.id.lblUserName);
         TextView navEmail = (TextView) headerView.findViewById(R.id.lblUserEmail);
+        TextView tvNavVersion = navigationView.findViewById(R.id.tvNavVersion);
+
+        if (tvNavVersion != null) {
+            try {
+                PackageInfo pInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
+                String version = pInfo.versionName;
+                tvNavVersion.setText("Version: " + version);
+            } catch (PackageManager.NameNotFoundException e) {
+                e.printStackTrace();
+            }
+        }
 
         String token =  keyValueDB.getValue("token","");
         User user = User.ConvertToUserEntityUser(token);

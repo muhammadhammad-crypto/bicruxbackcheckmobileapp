@@ -11,6 +11,7 @@ import android.app.ProgressDialog;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.location.Location;
@@ -26,6 +27,7 @@ import android.os.ResultReceiver;
 import android.provider.Settings;
 import android.view.View;
 import android.widget.Button;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.bosphere.filelogger.FL;
@@ -59,6 +61,7 @@ import java.io.File;
 public class ActivityLogin extends AppCompatActivity {
     private static final int REQUEST_CODE_PERMISSIONS = 0x1;
     TextInputEditText textInputEditTextUserName, textInputEditTextPassword;
+    TextView tvVersion;
     TextInputLayout textInputLayoutUserName, textInputLayoutPassword;
     KeyValueDB keyValueDB;
     LocationManager locationManager;
@@ -82,6 +85,7 @@ public class ActivityLogin extends AppCompatActivity {
         setContentView(R.layout.activity_login);
         textInputEditTextUserName = (TextInputEditText) findViewById(R.id.username_edit_text);
         textInputEditTextPassword = (TextInputEditText) findViewById(R.id.password_edit_text);
+        tvVersion = findViewById(R.id.tvVersion);
         textInputLayoutUserName = (TextInputLayout) findViewById(R.id.username_text_input);
         textInputLayoutPassword = (TextInputLayout) findViewById(R.id.password_text_input);
         btnLogin = (Button)findViewById(R.id.btnLogin);
@@ -89,6 +93,14 @@ public class ActivityLogin extends AppCompatActivity {
         keyValueDB = new KeyValueDB(getSharedPreferences(getResources().getString(R.string.keyValueDB), Context.MODE_PRIVATE));
         pDialog = new ProgressDialog(ActivityLogin.this);
         resultReceiver = new AddressResultReceiver(new Handler());
+        try {
+            PackageInfo pInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
+            String version = pInfo.versionName;
+            tvVersion.setText("Version: " + version);
+        } catch (PackageManager.NameNotFoundException e) {
+            e.printStackTrace();
+            tvVersion.setText("Version: N/A");
+        }
         setPermissions();
         initialize();
         isLocationPermissionGranted();

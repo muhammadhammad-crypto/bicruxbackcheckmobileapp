@@ -148,6 +148,18 @@
             android:padding="3dp"
             android:textColor="#FFFFFF" />
 
+        <TextView
+            android:id="@+id/tvVersion"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:layout_centerHorizontal="true"
+            android:layout_marginBottom="10dp"
+            android:fontFamily="@font/roboto_condensed_bold"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp"
+            android:text="Version: " />
+
     </RelativeLayout>
 
 </LinearLayout>
