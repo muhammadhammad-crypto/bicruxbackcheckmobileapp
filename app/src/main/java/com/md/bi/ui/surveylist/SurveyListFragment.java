@@ -1,14 +1,19 @@
 package com.md.bi.ui.surveylist;
 
 
+import android.Manifest;
 import android.app.ProgressDialog;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 
+import android.content.pm.PackageManager;
 import android.os.AsyncTask;
 import android.os.Bundle;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
@@ -26,6 +31,9 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.maps.model.LatLng;
 import com.google.android.material.tabs.TabLayout;
 import com.google.gson.Gson;
 import com.google.gson.JsonParser;
@@ -33,6 +41,8 @@ import com.md.bi.ActivityShopProfile;
 import com.md.bi.ActivitySurvey;
 import com.md.bi.Model.BackCheckRetailAudit;
 import com.md.bi.Model.BackCheckSurvey;
+import com.md.bi.Model.Coordinates;
+import com.md.bi.Model.KML;
 import com.md.bi.Model.Project;
 import com.md.bi.Model.Shop;
 import com.md.bi.Model.SubArea;
@@ -51,6 +61,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class SurveyListFragment extends Fragment {
@@ -72,10 +83,15 @@ public class SurveyListFragment extends Fragment {
     Bundle args;
     int id;
     private Boolean runByBackCheckQuestionnaire = false;
+    private FusedLocationProviderClient fusedLocationClient;
+    private List<LatLng> polygonBoundary = new ArrayList<>();
 
     public SurveyListFragment(NewActivitySurveyList newActivitySurveyList){
         context = newActivitySurveyList;
     }
+
+    public SurveyListFragment() {}
+
     @Override
     public void onResume() {
         super.onResume();
@@ -99,6 +115,7 @@ public class SurveyListFragment extends Fragment {
 
         // getSurveysFromServer();
         pullToRefresh = view.findViewById(R.id.pullToRefresh);
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(context);
 
         if (keyValueDB.getValue("backCheckQuestionnaireFlag", "").equalsIgnoreCase("true")) {
             runByBackCheckQuestionnaire = true;
@@ -113,88 +130,164 @@ public class SurveyListFragment extends Fragment {
             region = (SubArea) args.getSerializable("region");
             waveName = args.getString("wave");
 
-            System.out.println(project.getId());
-            System.out.println(region.getAreaId());
-            System.out.println(waveName);
+            if (region.getCordinates() != null) {
+                KML kml = KML.getKML(region.getCordinates());
+                if(kml.getBoundariesSet() != null && !kml.getBoundariesSet().isEmpty()) {
+                    for (int i = 0; i < kml.getBoundariesSet().get(0).getCoordinates().size(); i++) {
+                        Coordinates coordinates = kml.getBoundariesSet().get(0).getCoordinates().get(i);
+                        polygonBoundary.add(new LatLng(coordinates.getLat(), coordinates.getLng()));
+                    }
+                }
+            }
         }
+
         listviewSurveys.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-                // 2. DISABLE UI AND SHOW LOADER ON CLICK
+                if (ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                    UIHelper.showError("Permission", "Location permission is required to verify boundary.", context);
+                    return;
+                }
+
                 listviewSurveys.setEnabled(false);
                 progressBar.setVisibility(View.VISIBLE);
 
-                if (project.getStudyType().equalsIgnoreCase(getString(R.string.studyTypeRetailAudit))) {
-                    Shop shop = (Shop) parent.getItemAtPosition(position);
-                    BackCheckRetailAudit backCheckRetailAudit = getShopsParameters();
-                    backCheckRetailAudit.setShopCode(shop.getShopCode());
-                    Intent i = new Intent(context, ActivityShopProfile.class);
-                    i.putExtra("project", project);
-                    i.putExtra("shop", shop);
-                    i.putExtra("region", region);
-                    i.putExtra("backCheckRetailAudit", backCheckRetailAudit);
-                    startActivity(i);
-
-                    listviewSurveys.setEnabled(true);
-                    progressBar.setVisibility(View.GONE);
-                } else if (project.getStudyType().equalsIgnoreCase(getString(R.string.studyTypeSimpleSurvey))) {
-                    survey = (Survey) parent.getItemAtPosition(position);
-
-                    if (runByBackCheckQuestionnaire) {
-                        getBackCheckTemplate();
+                fusedLocationClient.getLastLocation().addOnSuccessListener(location -> {
+                    if (location != null) {
+                        double currentLat = location.getLatitude();
+                        double currentLng = location.getLongitude();
+                        if (!isLocationInsidePolygon(currentLat, currentLng, polygonBoundary)) {
+                            progressBar.setVisibility(View.GONE);
+                            listviewSurveys.setEnabled(true);
+                            showBoundaryAlert();
+                        } else {
+                            proceedWithSelection(parent, position);
+                        }
                     } else {
-                        getBackCheckQuestionnaire(survey.getId());
+                        Toast.makeText(context, "Unable to get current location. Please ensure GPS is enabled.", Toast.LENGTH_LONG).show();
+                        progressBar.setVisibility(View.GONE);
+                        listviewSurveys.setEnabled(true);
                     }
-
-                }
-
+                }).addOnFailureListener(e -> {
+                    Toast.makeText(context, "Location Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    progressBar.setVisibility(View.GONE);
+                    listviewSurveys.setEnabled(true);
+                });
             }
         });
-//         pullToRefresh.setOnRefreshListener(new SwipeRefreshLayout.OnRefreshListener() {
-//             @Override
-//             public void onRefresh() {
+
         if (Utility.isNetworkAvailable(context)) {
             keyValueDB.clearValue("user" + user.getId() + "_region" + region.getId() + "_surveys" + waveName);
             if (project.getStudyType().equalsIgnoreCase(getString(R.string.studyTypeRetailAudit))) {
                 getShopsFromServer();
             } else if (project.getStudyType().equalsIgnoreCase(getString(R.string.studyTypeSimpleSurvey))) {
                 getSurveysFromServer();
-
-
             }
             pullToRefresh.setOnRefreshListener(new SwipeRefreshLayout.OnRefreshListener() {
                 @Override
                 public void onRefresh() {
                     pullToRefresh.setRefreshing(false);
-
                 }
             });
-
         } else {
             UIHelper.showError("Alert!", "Please check Internet connection", context);
         }
 
-//
-//                 //Scheme colors for animation
-//                 pullToRefresh.setColorSchemeColors(
-//                         getResources().getColor(android.R.color.holo_blue_bright),
-//                         getResources().getColor(android.R.color.holo_green_light),
-//                         getResources().getColor(android.R.color.holo_orange_light),
-//                         getResources().getColor(android.R.color.holo_red_light)
-//                 );
-//
-//             }
-//         });
         return view;
     }
 
+    private void proceedWithSelection(AdapterView<?> parent, int position) {
+        if (project.getStudyType().equalsIgnoreCase(getString(R.string.studyTypeRetailAudit))) {
+            Shop shop = (Shop) parent.getItemAtPosition(position);
+            BackCheckRetailAudit backCheckRetailAudit = getShopsParameters();
+            backCheckRetailAudit.setShopCode(shop.getShopCode());
+            Intent i = new Intent(context, ActivityShopProfile.class);
+            i.putExtra("project", project);
+            i.putExtra("shop", shop);
+            i.putExtra("region", region);
+            i.putExtra("backCheckRetailAudit", backCheckRetailAudit);
+            startActivity(i);
+
+            listviewSurveys.setEnabled(true);
+            progressBar.setVisibility(View.GONE);
+
+        } else if (project.getStudyType().equalsIgnoreCase(getString(R.string.studyTypeSimpleSurvey))) {
+            survey = (Survey) parent.getItemAtPosition(position);
+
+            if (runByBackCheckQuestionnaire) {
+                getBackCheckTemplate();
+            } else {
+                getBackCheckQuestionnaire(survey.getId());
+            }
+        }
+    }
+
+    private boolean isLocationInsidePolygon(double latitude, double longitude, List<LatLng> polygon) {
+        if (polygon == null || polygon.isEmpty()) {
+            return true;
+        }
+
+        int intersectCount = 0;
+        for (int i = 0; i < polygon.size() - 1; i++) {
+            LatLng vertex1 = polygon.get(i);
+            LatLng vertex2 = polygon.get(i + 1);
+
+            if (rayCastIntersect(latitude, longitude, vertex1, vertex2)) {
+                intersectCount++;
+            }
+        }
+
+        // Check closing segment (last point to first point)
+        if (polygon.size() > 2) {
+            LatLng vertex1 = polygon.get(polygon.size() - 1);
+            LatLng vertex2 = polygon.get(0);
+            if (rayCastIntersect(latitude, longitude, vertex1, vertex2)) {
+                intersectCount++;
+            }
+        }
+
+        return (intersectCount % 2) == 1; // Odd = Inside, Even = Outside
+    }
+
+    private boolean rayCastIntersect(double pointLat, double pointLng, LatLng vertex1, LatLng vertex2) {
+        double lat1 = vertex1.latitude;
+        double lng1 = vertex1.longitude;
+        double lat2 = vertex2.latitude;
+        double lng2 = vertex2.longitude;
+
+        if ((lng1 > pointLng) == (lng2 > pointLng)) {
+            return false;
+        }
+
+        double slope = (pointLat - lat1) * (lng2 - lng1) - (lat2 - lat1) * (pointLng - lng1);
+        return (lng2 > lng1) ? (slope > 0) : (slope < 0);
+    }
+
+    // --- UI HELPER: Show Out of Boundary Alert ---
+    private void showBoundaryAlert() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(context);
+        builder.setTitle("Out of Boundary")
+                .setMessage("Sorry, you are out of boundary. You must be inside the designated area to proceed.")
+                .setPositiveButton("Back", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        dialog.dismiss();
+                    }
+                })
+                .setCancelable(false); // Prevent clicking outside
+
+        AlertDialog dialog = builder.create();
+        dialog.show();
+    }
+
+    // ==========================================================
+    // EXISTING METHODS BELOW (Unchanged logic, just structure)
+    // ==========================================================
+
     private void getBackCheckTemplate() {
         if (Utility.isNetworkAvailable(context)) {
-            // This URL matches the one used in SurveyGoogleMapFragment for the "True" case
             String url = getString(R.string.baseURL_mobile) + getString(R.string.apiGetBackcheckQuestionnaireByProjectId) + "/" + project.getId();
             Log.i("Url", url);
-
-            // Execute with the new Request ID
             new AsyncHandler(REQUEST_BACK_CHECK_TEMPLATE).execute(url);
         } else {
             UIHelper.showError("Alert!", "Please check Internet connection", context);
@@ -238,24 +331,12 @@ public class SurveyListFragment extends Fragment {
 
     private void validateID(){
         switch (region.getLevel()){
-            case 1:
-                this.id = region.getCountryId();
-                break;
-            case 2:
-                this.id = region.getStateId();
-                break;
-            case 3:
-                this.id = region.getCityId();
-                break;
-            case 4:
-                this.id = region.getSuperAreaId();
-                break;
-            case 5:
-                this.id = region.getAreaId();
-                break;
-            case 6:
-                this.id = region.getId();
-                break;
+            case 1: this.id = region.getCountryId(); break;
+            case 2: this.id = region.getStateId(); break;
+            case 3: this.id = region.getCityId(); break;
+            case 4: this.id = region.getSuperAreaId(); break;
+            case 5: this.id = region.getAreaId(); break;
+            case 6: this.id = region.getId(); break;
         }
     }
 
@@ -263,12 +344,9 @@ public class SurveyListFragment extends Fragment {
         String json = keyValueDB.getValue("user" + user.getId() + "_region" + region.getId() + "_surveys" + waveName, "");
         if (json.isEmpty()) {
             if (Utility.isNetworkAvailable(context)) {
-
                 String url = getString(R.string.baseURL_mobile) + getString(R.string.apiGetRetailAuditResponsesForBackCheck) + "/" + region.getId() + "/" + project.getId() + "/" + waveName;
                 Log.i("Url", url);
-
                 new AsyncHandler(REQUEST_SHOPS).execute(url);
-
             } else {
                 UIHelper.showError("Alert!", "Please check Internet connection", context);
             }
@@ -285,11 +363,8 @@ public class SurveyListFragment extends Fragment {
                 validateID();
                 String url = getString(R.string.baseURL_mobile)+getString(R.string.apiGetSurveySimpleResponsesForBackCheck)+"/"+id+"/"+project.getId()+"/"+waveName+"/"+region.getLevel();
                 Log.i("Url", url);
-
                 new AsyncHandler(REQUEST_SURVEYS).execute(url);
-
             } else {
-
                 UIHelper.showError("Alert!", "Please check Internet connection", context);
             }
         } else {
@@ -299,27 +374,15 @@ public class SurveyListFragment extends Fragment {
     }
 
     private void getBackCheckQuestionnaire(long surveyId) {
-//        String json = keyValueDB.getValue("user" + user.getId() + "_region" + region.getId() + "_surveys" + waveName, "");
-//        json = "";
-        //if (json.isEmpty()) {
         if (Utility.isNetworkAvailable(context)) {
-            //String url = getString(R.string.baseURL_mobile) + getString(R.string.apiGetBackcheckQuestionnaireByProjectId) + "/" + project.getId();
-//            String url = "http://167.71.76.48:6050/api/v1/getSimpleSurveyAnswerJSON/103815";
-            //"http://54.179.225.22:6050/api/v1/getSimpleSurveyAnswerJSON/"+id;
             String url = getString(R.string.baseURL_mobile)+"getSimpleSurveyAnswerJSONV2/"+surveyId;
             Log.i("Url", url);
-
             new AsyncHandler(REQUEST_BACK_CHECK_QUESTIONNAIRE).execute(url);
-
         } else {
             UIHelper.showError("Alert!", "Please check Internet connection", context);
             listviewSurveys.setEnabled(true);
             progressBar.setVisibility(View.GONE);
         }
-//        } else {
-//            //List<Shop> surveyListFromServer = Shop.ConvertToShopList(json);
-//            //renderSurveyList(surveyListFromServer);
-//        }
     }
 
     public void renderShopList(List<Shop> surveyList) {
@@ -330,18 +393,6 @@ public class SurveyListFragment extends Fragment {
     public void renderSurveyList(List<Survey> surveyList) {
         SurveyListAdapter surveyListAdapter = new SurveyListAdapter(context, surveyList);
         listviewSurveys.setAdapter(surveyListAdapter);
-    }
-
-
-
-
-
-
-
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-
     }
 
     public class AsyncHandler extends AsyncTask<Object, Void, String> {
@@ -358,6 +409,7 @@ public class SurveyListFragment extends Fragment {
             try {
                 responseObject = new HttpHandler(url, context).getResponse();
                 final String finalResponse = responseObject; // Final string for inner classes
+
                 if (_request.equalsIgnoreCase(REQUEST_SHOPS)) {
                     JsonParser parser = new JsonParser();
                     final String retVal = parser.parse(responseObject).toString();
@@ -390,9 +442,6 @@ public class SurveyListFragment extends Fragment {
                         }
                     });
                 }
-                // ----------------------------------------------------------
-                // CASE 2: FETCH SURVEY LIST
-                // ----------------------------------------------------------
                 else if (_request.equalsIgnoreCase(REQUEST_SURVEYS)) {
                     JsonParser parser = new JsonParser();
                     final String retVal = parser.parse(responseObject).toString();
@@ -425,9 +474,6 @@ public class SurveyListFragment extends Fragment {
                         }
                     });
                 }
-                // ----------------------------------------------------------
-                // CASE 3: BACK CHECK TEMPLATE (Project ID Based)
-                // ----------------------------------------------------------
                 else if (_request.equalsIgnoreCase(REQUEST_BACK_CHECK_TEMPLATE)) {
                     getActivity().runOnUiThread(new Runnable() {
                         @Override
@@ -467,9 +513,6 @@ public class SurveyListFragment extends Fragment {
                         }
                     });
                 }
-                // ----------------------------------------------------------
-                // CASE 4: EXISTING SURVEY DATA (Survey ID Based)
-                // ----------------------------------------------------------
                 else if (_request.equalsIgnoreCase(REQUEST_BACK_CHECK_QUESTIONNAIRE)) {
                     JsonParser parser = new JsonParser();
                     final String retVal = parser.parse(responseObject).toString();
