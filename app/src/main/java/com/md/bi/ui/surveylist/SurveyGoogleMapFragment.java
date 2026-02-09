@@ -41,6 +41,7 @@ import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 import com.google.android.gms.location.FusedLocationProviderClient;
@@ -113,6 +114,8 @@ public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallb
 
     // Store polygon coordinates for boundary checking
     private List<LatLng> polygonBoundary = new ArrayList<>();
+    int interviewerId;
+    String selectedDate;
 
     public SurveyGoogleMapFragment(Context context) {
         this._context = context;
@@ -130,6 +133,9 @@ public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallb
             region = (SubArea) args.getSerializable("region");
             waveName = args.getString("wave");
             _wave = (Wave) args.getSerializable("_wave");
+            interviewerId = (Integer) args.getSerializable("interviewerId");
+            selectedDate = (String) args.getSerializable("date");
+
         }
         return inflater.inflate(R.layout.fragment_google_map, container, false);
     }
@@ -157,7 +163,8 @@ public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallb
         if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
             googleMap.setMyLocationEnabled(true);
             startLocationUpdates();
-            getSurveysFromServer();
+//            getSurveysFromServer();
+            getSurveysFromServerPOST();
             FusedLocationProviderClient fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(requireContext());
             fusedLocationProviderClient.getLastLocation().addOnSuccessListener(location -> {
                 if (location != null) {
@@ -334,6 +341,49 @@ public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallb
                 }
             });
             requestQueue.add(stringRequest);
+        }else{
+            UIHelper.showError("Alert","Please Check Internet Connection",_context);
+        }
+    }
+
+    private void getSurveysFromServerPOST(){
+        if(Utility.isNetworkAvailable(_context)){
+            ProgressDialog progressDialog = new ProgressDialog(_context);
+            progressDialog.setMessage("Getting Surveys");
+            progressDialog.setIndeterminate(true);
+            progressDialog.setCancelable(false);
+            progressDialog.show();
+            RequestQueue requestQueue = Volley.newRequestQueue(requireContext());
+            validateID();
+            String url = getString(R.string.baseURL_mobile)+ "getSimpleSurveyResponsesForBackCheckV2";
+            Log.i("Url", url);
+            AppLogger.i("Getting Surveys",url);
+            JSONObject parameters = new JSONObject();
+            try {
+                parameters.put("regionId", id);
+                parameters.put("projectId", project.getId());
+                parameters.put("visitMonth", waveName);
+                parameters.put("level", region.getLevel());
+                parameters.put("surveyDate", selectedDate);
+                parameters.put("userId", interviewerId);
+            } catch (JSONException e){
+
+            }
+            JsonObjectRequest jsonObjectRequest = new JsonObjectRequest(Request.Method.POST, url, parameters, new Response.Listener<JSONObject>() {
+                @Override
+                public void onResponse(JSONObject response) {
+                    progressDialog.dismiss();
+                    renderSurveyList(response.toString());
+                }
+            }, new Response.ErrorListener() {
+                @Override
+                public void onErrorResponse(VolleyError error) {
+                    progressDialog.dismiss();
+                    UIHelper.showError("Alert!", "No Survey Available"+error.getMessage(), _context);
+                    AppLogger.i("Exception Getting Surveys",error.getMessage());
+                }
+            });
+            requestQueue.add(jsonObjectRequest);
         }else{
             UIHelper.showError("Alert","Please Check Internet Connection",_context);
         }

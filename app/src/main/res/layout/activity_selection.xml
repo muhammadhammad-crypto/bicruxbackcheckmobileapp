@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".ActivitySelection"
+    android:background="@drawable/ic_bg_03__1_">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/purple_700"
+        app:title="Selection"
+        app:titleTextColor="@color/white"/>
+
+    <TextView
+        android:id="@+id/wave_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/toolbar"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="8dp"
+        android:text="Wave"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:textColor="@color/purple_700" />
+
+    <Spinner
+        android:id="@+id/spinner_wave"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_below="@id/wave_label"
+        android:layout_marginTop="8dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="8dp"
+        android:background="@android:drawable/btn_dropdown"
+        android:spinnerMode="dropdown"/>
+
+    <TextView
+        android:id="@+id/interviewer_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/spinner_wave"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="8dp"
+        android:text="Interviewer"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:textColor="@color/purple_700" />
+
+    <Spinner
+        android:id="@+id/spinner_interviewer"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_below="@id/interviewer_label"
+        android:layout_marginTop="8dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="8dp"
+        android:background="@android:drawable/btn_dropdown"
+        android:spinnerMode="dropdown"/>
+
+    <!-- 3. DATES SECTION -->
+    <TextView
+        android:id="@+id/dates_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/spinner_interviewer"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="8dp"
+        android:text="Dates"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:textColor="@color/purple_700" />
+
+    <Spinner
+        android:id="@+id/spinner_dates"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_below="@id/dates_label"
+        android:layout_marginTop="8dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="8dp"
+        android:background="@android:drawable/btn_dropdown"
+        android:spinnerMode="dropdown"/>
+    <Button
+        android:id="@+id/btn_next"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentEnd="true"
+        android:layout_alignParentBottom="true"
+        android:layout_margin="16dp"
+        android:text="Next"
+        android:textColor="@color/white"
+        android:backgroundTint="@color/purple_700" />
+
+</RelativeLayout>

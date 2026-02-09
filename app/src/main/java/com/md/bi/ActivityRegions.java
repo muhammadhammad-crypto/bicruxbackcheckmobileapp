@@ -513,7 +513,7 @@ public class ActivityRegions extends AppCompatActivity {
                     }
                 }
                 else{
-                    Intent i = new Intent(ActivityRegions.this, NewActivitySurveyList.class);
+                    Intent i = new Intent(ActivityRegions.this, ActivitySelection.class);
                     i.putExtra("project", project);
                     i.putExtra("region", lastSelectedRegion);
                     i.putExtra("regionString",regionHierarchyString);

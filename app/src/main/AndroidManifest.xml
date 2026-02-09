@@ -60,9 +60,6 @@
             android:name=".ActivityResult"
             android:exported="false" />
         <activity
-            android:name=".ActivityBackCheckSurvey"
-            android:exported="false" />
-        <activity
             android:name=".ActivitySurvey"
             android:configChanges="orientation|keyboard|keyboardHidden|screenLayout|screenSize"
             android:hardwareAccelerated="true"
@@ -139,6 +136,12 @@
             android:windowSoftInputMode="stateHidden|adjustPan" />
         <activity
             android:name=".ActivityAddSurvey"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:exported="false"
+            android:screenOrientation="fullSensor"
+            android:windowSoftInputMode="stateHidden|adjustPan" />
+        <activity
+            android:name=".ActivitySelection"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:exported="false"
             android:screenOrientation="fullSensor"

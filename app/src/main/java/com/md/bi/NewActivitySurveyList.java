@@ -74,6 +74,8 @@ public class NewActivitySurveyList extends AppCompatActivity {
     RelativeLayout mapKeyLayouts;
     int roleGroupId;
     String GETTING_ROLEGROUPID = "Getting RoleGroup";
+    int interviewerId;
+    String finalDate;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -97,6 +99,8 @@ public class NewActivitySurveyList extends AppCompatActivity {
         project = (Project) getIntent().getSerializableExtra("project");
         region = (SubArea) getIntent().getSerializableExtra("region");
         Hirearchy = (String) getIntent().getSerializableExtra("regionString");
+        interviewerId = (Integer) getIntent().getSerializableExtra("interviewerId");
+        finalDate = (String) getIntent().getSerializableExtra("date");
         RegionHirearchy.setText(Hirearchy);
 
 
@@ -293,6 +297,8 @@ public class NewActivitySurveyList extends AppCompatActivity {
                 args.putSerializable("region", region);
                 args.putString("wave",waveName);
                 args.putSerializable("_wave", _wave);
+                args.putSerializable("interviewerId", interviewerId);
+                args.putString("date", finalDate);
                 fragment.setArguments(args);
                 break;
 
