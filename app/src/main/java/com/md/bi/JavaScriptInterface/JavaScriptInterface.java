@@ -24,6 +24,9 @@ import com.md.bi.ActivityResult;
 import com.md.bi.ActivityStatus;
 import com.md.bi.ActivitySurvey;
 import com.md.bi.ActivitySurveyList;
+import com.md.bi.Database.AppDatabase;
+import com.md.bi.Database.DBEntity.AssetEntity;
+import com.md.bi.Model.AudioData;
 import com.md.bi.Model.BackCheckSurvey;
 import com.md.bi.Model.Project;
 import com.md.bi.Model.SubArea;
@@ -46,6 +49,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.Executors;
 
 
 public class JavaScriptInterface {
@@ -59,7 +63,8 @@ public class JavaScriptInterface {
     List<String> _updatedAssets;
     boolean isViewMode;
     Survey survey1;
-
+    AppDatabase roomDb;
+    List<AudioData> audioDataList;
 
     public JavaScriptInterface(AppCompatActivity c, String questionnaire, BackCheckSurvey survey, SubArea region,Project project, Boolean isViewMode, Survey survey1) {
         mContext = c;
@@ -71,6 +76,8 @@ public class JavaScriptInterface {
         keyValueDB = new KeyValueDB(c.getSharedPreferences(c.getResources().getString(R.string.keyValueDB), Context.MODE_PRIVATE));
         this.isViewMode = isViewMode;
         this.survey1 = survey1;
+        roomDb = AppDatabase.getDatabase(mContext);
+        audioDataList = new ArrayList<>();
     }
 
     @JavascriptInterface
@@ -96,6 +103,106 @@ public class JavaScriptInterface {
     public String getAnswerJSON() {
 
         return _backCheckSurvey.getAnswerJSON() == null ? new Gson().toJson("") : _backCheckSurvey.getAnswerJSON();
+    }
+
+    @JavascriptInterface
+    public void sendAudioData(String data, String name, String valName, String audioStates) {
+        try {
+            AudioData audioData = null;
+            boolean audioFound = false;
+
+            String projectName = _project.getProjectName();
+
+            Log.i("audioStates", audioStates);
+
+            for (int i = 0; i < audioDataList.size(); i++) {
+                if (valName.equalsIgnoreCase(audioDataList.get(i).getValName())) {
+                    audioFound = true;
+                    File file = new File(audioDataList.get(i).getValue());
+                    if (file.exists()){
+                        file.delete();
+                    }
+                    JSONObject jsonObject = new JSONObject(audioStates);
+                    audioData = new AudioData();
+                    audioData.setName(name);
+                    audioData.setValName(valName);
+                    audioData.setValue(data); // In a real scenario, you might append bytes here
+                    audioData.setLOI(jsonObject.getString("LOI"));
+
+                    File newFile = Utility.convertToAudio(mContext, audioData, projectName);
+                    audioData.setValue(newFile.getAbsolutePath());
+                    audioDataList.set(i, audioData);
+
+                    addAudioInAssets(_backCheckSurvey, audioData, Utility.getFilesize(newFile.getAbsolutePath()));
+                }
+            }
+
+            if (!audioFound) {
+                JSONObject jsonObject = new JSONObject(audioStates);
+                audioData = new AudioData();
+                audioData.setName(name);
+                audioData.setValue(data);
+                audioData.setValName(valName);
+                audioData.setLOI(jsonObject.getString("LOI"));
+
+                File file = Utility.convertToAudio(mContext, audioData, projectName);
+                audioData.setValue(file.getAbsolutePath());
+                audioDataList.add(audioData);
+
+                addAudioInAssets(_backCheckSurvey, audioData, Utility.getFilesize(file.getAbsolutePath()));
+            }
+
+        } catch (Exception e) {
+            AppLogger.i("Exception", e.getMessage());
+        }
+    }
+
+    private void addAudioInAssets(BackCheckSurvey survey, AudioData audioData, long size) {
+        Executors.newSingleThreadExecutor().execute(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    AssetEntity asset = new AssetEntity(
+                            survey.getUserId(),
+                            survey.getProjectId(),
+                            String.valueOf(survey.getResponseCode()),
+                            audioData.getName(),
+                            audioData.getValue(),
+                            "Audio",
+                            Utility.getCurrentDateTime()
+                    );
+
+                    roomDb.assetDao().insert(asset);
+                    AppLogger.i("RoomDB", "Audio Saved: " + audioData.getName());
+                } catch (Exception e) {
+                    AppLogger.i("RoomDB Audio Error", e.toString());
+                }
+            }
+        });
+    }
+
+    private void addImageInAssets(BackCheckSurvey survey, File file, long size) {
+        Executors.newSingleThreadExecutor().execute(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    AssetEntity asset = new AssetEntity(
+                            survey.getUserId(),
+                            survey.getProjectId(),
+                            String.valueOf(survey.getResponseCode()),
+                            file.getName(),
+                            file.getAbsolutePath(),
+                            "Image",
+                            Utility.getCurrentDateTime()
+                    );
+
+                    roomDb.assetDao().insert(asset);
+                    AppLogger.i("RoomDB", "Image Saved: " + file.getName());
+                } catch (Exception e) {
+                    AppLogger.i("RoomDB Image Error", e.toString());
+                }
+            }
+        });
     }
 
     @JavascriptInterface
@@ -132,10 +239,6 @@ public class JavaScriptInterface {
                     sendToStatusActivity();
                 }
             }
-
-
-
-
 
         } catch (Exception e) {
             AppLogger.i("Exception", e.getMessage());
@@ -215,46 +318,43 @@ public class JavaScriptInterface {
         mContext.finish();
     }
 
-
-
-
     public void syncNewSurvey(BackCheckSurvey backCheckSurvey){
         if(Utility.isNetworkAvailable(mContext)){
-        JSONObject parameters = new JSONObject();
-        try{
-            parameters.put("userId", backCheckSurvey.getUserId());
-            parameters.put("projectId", backCheckSurvey.getProjectId());
-            parameters.put("sectionId", -1);
-            parameters.put("questionnaireId", 0);
-            parameters.put("lat", backCheckSurvey.getLat());
-            parameters.put("lng", backCheckSurvey.getLng());
-            Object answerJSON = new JSONObject(backCheckSurvey.getAnswerJSON());
-            parameters.put("answerJSON", answerJSON);
+            JSONObject parameters = new JSONObject();
+            try{
+                parameters.put("userId", backCheckSurvey.getUserId());
+                parameters.put("projectId", backCheckSurvey.getProjectId());
+                parameters.put("sectionId", -1);
+                parameters.put("questionnaireId", 0);
+                parameters.put("lat", backCheckSurvey.getLat());
+                parameters.put("lng", backCheckSurvey.getLng());
+                Object answerJSON = new JSONObject(backCheckSurvey.getAnswerJSON());
+                parameters.put("answerJSON", answerJSON);
 //                Object answerResult = new JSONArray(survey.getParseJSON());
 //                parameters.put("answerResult",answerResult );
-            parameters.put("startDateTime", backCheckSurvey.getStartTime());
-            parameters.put("endDateTime", backCheckSurvey.getEndTime());
-            parameters.put("subAreaName", backCheckSurvey.getSubAreaName());
-            parameters.put("subAreaId", backCheckSurvey.getSubAreaId());
-            parameters.put("countryId", backCheckSurvey.getCountryId());
-            parameters.put("stateId", backCheckSurvey.getStateId());
-            parameters.put("cityId", backCheckSurvey.getCityId());
-            parameters.put("superAreaId", backCheckSurvey.getSuperAreaId());
-            parameters.put("areaId", backCheckSurvey.getAreaId());
-            parameters.put("level", backCheckSurvey.getLevel());
-            parameters.put("gpsPoints", 0);
-            parameters.put("LOI", backCheckSurvey.getLOI());
+                parameters.put("startDateTime", backCheckSurvey.getStartTime());
+                parameters.put("endDateTime", backCheckSurvey.getEndTime());
+                parameters.put("subAreaName", backCheckSurvey.getSubAreaName());
+                parameters.put("subAreaId", backCheckSurvey.getSubAreaId());
+                parameters.put("countryId", backCheckSurvey.getCountryId());
+                parameters.put("stateId", backCheckSurvey.getStateId());
+                parameters.put("cityId", backCheckSurvey.getCityId());
+                parameters.put("superAreaId", backCheckSurvey.getSuperAreaId());
+                parameters.put("areaId", backCheckSurvey.getAreaId());
+                parameters.put("level", backCheckSurvey.getLevel());
+                parameters.put("gpsPoints", 0);
+                parameters.put("LOI", backCheckSurvey.getLOI());
 
-            parameters.put("surveyNature", "BCAPP_PENDING");
+                parameters.put("surveyNature", "BCAPP_PENDING");
 //            String id = Utility.createTransactionID();
-            parameters.put("guid", backCheckSurvey.getGUID());
-            parameters.put("visitMonth",  backCheckSurvey.getVisitMonth());
-            parameters.put("fieldStartDate",  backCheckSurvey.getFieldStartDate());
-            parameters.put("fieldEndDate",  backCheckSurvey.getFieldEndDate());
+                parameters.put("guid", backCheckSurvey.getGUID());
+                parameters.put("visitMonth",  backCheckSurvey.getVisitMonth());
+                parameters.put("fieldStartDate",  backCheckSurvey.getFieldStartDate());
+                parameters.put("fieldEndDate",  backCheckSurvey.getFieldEndDate());
                 parameters.put("questionnaireVersion",  "1.0");
 //            parameters.put("recordStatus",  survey.getRecordStatus());
-            parameters.put("applicationVersion",  "1.0");
-            parameters.put("surveyQuotaResponse", "");
+                parameters.put("applicationVersion",  "1.0");
+                parameters.put("surveyQuotaResponse", "");
 //            if (survey.getQuotaItem() == null){
 //                parameters.put("surveyQuotaResponse",  "");
 //            }else {
@@ -269,27 +369,27 @@ public class JavaScriptInterface {
 //            {
 //                parameters.put("quotaStatus",  "fixedQuota");
 //            }
-            parameters.put("quotaStatus",  "fixedQuota");
-            parameters.put("roleGroup",  "Mobile");
-            parameters.put("noOfExpectedQuestions",  0);
-            parameters.put("noOfExpectedImages",  0);
-            parameters.put("noOfExpectedAudios",  0);
-            parameters.put("noOfPages",  0);
-            parameters.put("receivedNoOfQuestions",  0);
-            parameters.put("receivedNoOfMicrophones",  0);
-            parameters.put("receivedNoOfImages",  0);
-            parameters.put("physicalNoOfImages",  0);
-            parameters.put("physicalNoOfMicrophones",  0);
-        } catch (JSONException jsonException) {
-            jsonException.printStackTrace();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        String url =  mContext.getString(R.string.R3baseURL)+"simpleSurvey_responses_V1_2";
-        Log.i("Url", url);
-        Log.i("params", String.valueOf(parameters));
-        new AsyncHandler().execute(url, parameters);
-    }else {
+                parameters.put("quotaStatus",  "fixedQuota");
+                parameters.put("roleGroup",  "Mobile");
+                parameters.put("noOfExpectedQuestions",  0);
+                parameters.put("noOfExpectedImages",  0);
+                parameters.put("noOfExpectedAudios",  0);
+                parameters.put("noOfPages",  0);
+                parameters.put("receivedNoOfQuestions",  0);
+                parameters.put("receivedNoOfMicrophones",  0);
+                parameters.put("receivedNoOfImages",  0);
+                parameters.put("physicalNoOfImages",  0);
+                parameters.put("physicalNoOfMicrophones",  0);
+            } catch (JSONException jsonException) {
+                jsonException.printStackTrace();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+            String url =  mContext.getString(R.string.R3baseURL)+"simpleSurvey_responses_V1_2";
+            Log.i("Url", url);
+            Log.i("params", String.valueOf(parameters));
+            new AsyncHandler().execute(url, parameters);
+        }else {
             UIHelper.showError("Alert!", "Please check Internet connection", mContext);
         }
     }
@@ -453,6 +553,7 @@ public class JavaScriptInterface {
                     @Override
                     public void run() {
                         try {
+                            Log.d("SurveySyncResponse", "Full JSON: " + json.toString());
                             if (json.getInt("status") == 200) {
 //                                String message = json.getJSONObject("data").getString("message");
 //                                Toast.makeText(mContext, message, Toast.LENGTH_SHORT).show();

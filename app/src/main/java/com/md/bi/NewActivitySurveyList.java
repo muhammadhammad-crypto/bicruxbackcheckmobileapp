@@ -99,7 +99,13 @@ public class NewActivitySurveyList extends AppCompatActivity {
         project = (Project) getIntent().getSerializableExtra("project");
         region = (SubArea) getIntent().getSerializableExtra("region");
         Hirearchy = (String) getIntent().getSerializableExtra("regionString");
-        interviewerId = (Integer) getIntent().getSerializableExtra("interviewerId");
+        Integer interviewerIdExtra = (Integer) getIntent().getSerializableExtra("interviewerId");
+        if (interviewerIdExtra != null) {
+            interviewerId = interviewerIdExtra;
+        } else {
+            interviewerId = 0;
+            Log.e("NewActivitySurveyList", "Warning: interviewerId was missing in Intent");
+        }
         finalDate = (String) getIntent().getSerializableExtra("date");
         RegionHirearchy.setText(Hirearchy);
 

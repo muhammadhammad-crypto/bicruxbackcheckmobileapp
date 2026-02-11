@@ -108,14 +108,14 @@ public class SurveyListFragment extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container,Bundle savedInstanceState) {
 
         View view = inflater.inflate(R.layout.fragment_list, container, false);
-        keyValueDB = new KeyValueDB(context.getSharedPreferences(getResources().getString(R.string.keyValueDB), Context.MODE_PRIVATE));
+        keyValueDB = new KeyValueDB(requireContext().getSharedPreferences(getResources().getString(R.string.keyValueDB), Context.MODE_PRIVATE));
 
         listviewSurveys = view.findViewById(R.id.listviewSurveys);
         progressBar = view.findViewById(R.id.progressBar);
 
         // getSurveysFromServer();
         pullToRefresh = view.findViewById(R.id.pullToRefresh);
-        fusedLocationClient = LocationServices.getFusedLocationProviderClient(context);
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(requireContext());
 
         if (keyValueDB.getValue("backCheckQuestionnaireFlag", "").equalsIgnoreCase("true")) {
             runByBackCheckQuestionnaire = true;
@@ -144,8 +144,8 @@ public class SurveyListFragment extends Fragment {
         listviewSurveys.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-                if (ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-                    UIHelper.showError("Permission", "Location permission is required to verify boundary.", context);
+                if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                    UIHelper.showError("Permission", "Location permission is required to verify boundary.", requireContext());
                     return;
                 }
 
@@ -164,19 +164,19 @@ public class SurveyListFragment extends Fragment {
                             proceedWithSelection(parent, position);
                         }
                     } else {
-                        Toast.makeText(context, "Unable to get current location. Please ensure GPS is enabled.", Toast.LENGTH_LONG).show();
+                        Toast.makeText(requireContext(), "Unable to get current location. Please ensure GPS is enabled.", Toast.LENGTH_LONG).show();
                         progressBar.setVisibility(View.GONE);
                         listviewSurveys.setEnabled(true);
                     }
                 }).addOnFailureListener(e -> {
-                    Toast.makeText(context, "Location Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(requireContext(), "Location Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                     progressBar.setVisibility(View.GONE);
                     listviewSurveys.setEnabled(true);
                 });
             }
         });
 
-        if (Utility.isNetworkAvailable(context)) {
+        if (Utility.isNetworkAvailable(requireContext())) {
             keyValueDB.clearValue("user" + user.getId() + "_region" + region.getId() + "_surveys" + waveName);
             if (project.getStudyType().equalsIgnoreCase(getString(R.string.studyTypeRetailAudit))) {
                 getShopsFromServer();
@@ -190,7 +190,7 @@ public class SurveyListFragment extends Fragment {
                 }
             });
         } else {
-            UIHelper.showError("Alert!", "Please check Internet connection", context);
+            UIHelper.showError("Alert!", "Please check Internet connection", requireContext());
         }
 
         return view;
@@ -201,7 +201,7 @@ public class SurveyListFragment extends Fragment {
             Shop shop = (Shop) parent.getItemAtPosition(position);
             BackCheckRetailAudit backCheckRetailAudit = getShopsParameters();
             backCheckRetailAudit.setShopCode(shop.getShopCode());
-            Intent i = new Intent(context, ActivityShopProfile.class);
+            Intent i = new Intent(requireContext(), ActivityShopProfile.class);
             i.putExtra("project", project);
             i.putExtra("shop", shop);
             i.putExtra("region", region);
@@ -265,7 +265,7 @@ public class SurveyListFragment extends Fragment {
 
     // --- UI HELPER: Show Out of Boundary Alert ---
     private void showBoundaryAlert() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(context);
+        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
         builder.setTitle("Out of Boundary")
                 .setMessage("Sorry, you are out of boundary. You must be inside the designated area to proceed.")
                 .setPositiveButton("Back", new DialogInterface.OnClickListener() {
@@ -285,12 +285,12 @@ public class SurveyListFragment extends Fragment {
     // ==========================================================
 
     private void getBackCheckTemplate() {
-        if (Utility.isNetworkAvailable(context)) {
+        if (Utility.isNetworkAvailable(requireContext())) {
             String url = getString(R.string.baseURL_mobile) + getString(R.string.apiGetBackcheckQuestionnaireByProjectId) + "/" + project.getId();
             Log.i("Url", url);
             new AsyncHandler(REQUEST_BACK_CHECK_TEMPLATE).execute(url);
         } else {
-            UIHelper.showError("Alert!", "Please check Internet connection", context);
+            UIHelper.showError("Alert!", "Please check Internet connection", requireContext());
             listviewSurveys.setEnabled(true);
             progressBar.setVisibility(View.GONE);
         }
@@ -343,12 +343,12 @@ public class SurveyListFragment extends Fragment {
     public void getShopsFromServer() {
         String json = keyValueDB.getValue("user" + user.getId() + "_region" + region.getId() + "_surveys" + waveName, "");
         if (json.isEmpty()) {
-            if (Utility.isNetworkAvailable(context)) {
+            if (Utility.isNetworkAvailable(requireContext())) {
                 String url = getString(R.string.baseURL_mobile) + getString(R.string.apiGetRetailAuditResponsesForBackCheck) + "/" + region.getId() + "/" + project.getId() + "/" + waveName;
                 Log.i("Url", url);
                 new AsyncHandler(REQUEST_SHOPS).execute(url);
             } else {
-                UIHelper.showError("Alert!", "Please check Internet connection", context);
+                UIHelper.showError("Alert!", "Please check Internet connection", requireContext());
             }
         } else {
             List<Shop> surveyListFromServer = Shop.ConvertToShopList(json);
@@ -359,13 +359,13 @@ public class SurveyListFragment extends Fragment {
     public void getSurveysFromServer() {
         String json = keyValueDB.getValue("user" + user.getId() + "_region" + region.getId() + "s_surveys" + waveName, "");
         if (json.isEmpty()) {
-            if (Utility.isNetworkAvailable(context)) {
+            if (Utility.isNetworkAvailable(requireContext())) {
                 validateID();
                 String url = getString(R.string.baseURL_mobile)+getString(R.string.apiGetSurveySimpleResponsesForBackCheck)+"/"+id+"/"+project.getId()+"/"+waveName+"/"+region.getLevel();
                 Log.i("Url", url);
                 new AsyncHandler(REQUEST_SURVEYS).execute(url);
             } else {
-                UIHelper.showError("Alert!", "Please check Internet connection", context);
+                UIHelper.showError("Alert!", "Please check Internet connection", requireContext());
             }
         } else {
             List<Survey> surveyListFromServer = Survey.ConvertToSurveyList(json);
@@ -374,24 +374,24 @@ public class SurveyListFragment extends Fragment {
     }
 
     private void getBackCheckQuestionnaire(long surveyId) {
-        if (Utility.isNetworkAvailable(context)) {
+        if (Utility.isNetworkAvailable(requireContext())) {
             String url = getString(R.string.baseURL_mobile)+"getSimpleSurveyAnswerJSONV2/"+surveyId;
             Log.i("Url", url);
             new AsyncHandler(REQUEST_BACK_CHECK_QUESTIONNAIRE).execute(url);
         } else {
-            UIHelper.showError("Alert!", "Please check Internet connection", context);
+            UIHelper.showError("Alert!", "Please check Internet connection", requireContext());
             listviewSurveys.setEnabled(true);
             progressBar.setVisibility(View.GONE);
         }
     }
 
     public void renderShopList(List<Shop> surveyList) {
-        ShopListAdapter surveyListAdapter = new ShopListAdapter(context, surveyList);
+        ShopListAdapter surveyListAdapter = new ShopListAdapter(requireContext(), surveyList);
         listviewSurveys.setAdapter(surveyListAdapter);
     }
 
     public void renderSurveyList(List<Survey> surveyList) {
-        SurveyListAdapter surveyListAdapter = new SurveyListAdapter(context, surveyList);
+        SurveyListAdapter surveyListAdapter = new SurveyListAdapter(requireContext(), surveyList);
         listviewSurveys.setAdapter(surveyListAdapter);
     }
 
@@ -407,7 +407,7 @@ public class SurveyListFragment extends Fragment {
             String responseObject = null;
             String url = (String) params[0];
             try {
-                responseObject = new HttpHandler(url, context).getResponse();
+                responseObject = new HttpHandler(url, requireContext()).getResponse();
                 final String finalResponse = responseObject; // Final string for inner classes
 
                 if (_request.equalsIgnoreCase(REQUEST_SHOPS)) {
@@ -421,19 +421,19 @@ public class SurveyListFragment extends Fragment {
                                 if (!retVal.equalsIgnoreCase("null") && !retVal.equalsIgnoreCase("[]")) {
                                     JSONObject jsonObject = new JSONObject(retVal);
                                     if (jsonObject.has("status") && jsonObject.getInt("status") != 500) {
-                                        UIHelper.showError("Error", "Unable to connect with the server", context);
+                                        UIHelper.showError("Error", "Unable to connect with the server", requireContext());
                                     } else {
                                         if (!jsonObject.isNull("BackCheckSurveys")) {
                                             final JSONArray json = jsonObject.getJSONArray("BackCheckSurveys");
                                             List<Shop> surveyListFromServer = Shop.ConvertToShopList(json.toString());
                                             renderShopList(surveyListFromServer);
                                         } else {
-                                            Toast.makeText(context, "No shop available for back check", Toast.LENGTH_SHORT).show();
+                                            Toast.makeText(requireContext(), "No shop available for back check", Toast.LENGTH_SHORT).show();
                                         }
                                     }
                                 }
                             } catch (Exception e) {
-                                UIHelper.showError("Alert!", e.getMessage(), context);
+                                UIHelper.showError("Alert!", e.getMessage(), requireContext());
                                 e.printStackTrace();
                             } finally {
                                 listviewSurveys.setEnabled(true);
@@ -453,19 +453,19 @@ public class SurveyListFragment extends Fragment {
                                 if (!retVal.equalsIgnoreCase("null") && !retVal.equalsIgnoreCase("BackCheckS")) {
                                     JSONObject jsonObject = new JSONObject(retVal);
                                     if (jsonObject.has("status") && jsonObject.getInt("status") != 500) {
-                                        UIHelper.showError("Error", "Unable to connect with the server", context);
+                                        UIHelper.showError("Error", "Unable to connect with the server", requireContext());
                                     } else {
                                         if (!jsonObject.isNull("BackCheckSurveys")) {
                                             final JSONArray json = jsonObject.getJSONArray("BackCheckSurveys");
                                             List<Survey> surveyListFromServer = Survey.ConvertToSurveyList(json.toString());
                                             renderSurveyList(surveyListFromServer);
                                         } else {
-                                            Toast.makeText(context, "No surveys available", Toast.LENGTH_SHORT).show();
+                                            Toast.makeText(requireContext(), "No surveys available", Toast.LENGTH_SHORT).show();
                                         }
                                     }
                                 }
                             } catch (Exception e) {
-                                UIHelper.showError("Alert!", e.getMessage(), context);
+                                UIHelper.showError("Alert!", e.getMessage(), requireContext());
                                 e.printStackTrace();
                             } finally {
                                 listviewSurveys.setEnabled(true);
@@ -484,7 +484,7 @@ public class SurveyListFragment extends Fragment {
                                 if (jsonObject.has("backCheckQuestionnaire") && !jsonObject.isNull("backCheckQuestionnaire")) {
                                     JSONObject questionnaireObject = jsonObject.getJSONObject("backCheckQuestionnaire");
 
-                                    Intent intent = new Intent(context, ActivitySurvey.class);
+                                    Intent intent = new Intent(requireContext(), ActivitySurvey.class);
                                     BackCheckSurvey backCheckSurvey = getSurveyParameters();
 
                                     // Load ONLY Questionnaire JSON (No Answers)
@@ -499,12 +499,12 @@ public class SurveyListFragment extends Fragment {
                                     Gson gson = new Gson();
                                     keyValueDB.save("backCheckSurveyObject", gson.toJson(backCheckSurvey));
 
-                                    context.startActivity(intent);
+                                    requireContext().startActivity(intent);
                                 } else {
-                                    UIHelper.showError("Error", "No Back Check Questionnaire Available", context);
+                                    UIHelper.showError("Error", "No Back Check Questionnaire Available", requireContext());
                                 }
                             } catch (Exception e) {
-                                UIHelper.showError("Alert!", "Template Error: " + e.getMessage(), context);
+                                UIHelper.showError("Alert!", "Template Error: " + e.getMessage(), requireContext());
                                 e.printStackTrace();
                             } finally {
                                 listviewSurveys.setEnabled(true);
@@ -523,7 +523,7 @@ public class SurveyListFragment extends Fragment {
                             try {
                                 JSONObject jsonObject = new JSONObject(retVal);
                                 if (jsonObject.has("status") && jsonObject.getInt("status") == 400) {
-                                    UIHelper.showError("Error", "No Back Check Questionnaire Available", context);
+                                    UIHelper.showError("Error", "No Back Check Questionnaire Available", requireContext());
                                 } else {
                                     if (!jsonObject.isNull("answerJson") && !jsonObject.isNull("questionnairJson")) {
                                         String QNR = jsonObject.getJSONObject("questionnairJson").toString();
@@ -538,7 +538,7 @@ public class SurveyListFragment extends Fragment {
                                         Gson gson = new Gson();
                                         keyValueDB.save("backCheckSurveyObject", gson.toJson(backCheckSurvey));
 
-                                        Intent i = new Intent(context, ActivitySurvey.class);
+                                        Intent i = new Intent(requireContext(), ActivitySurvey.class);
                                         i.putExtra("project", project);
                                         i.putExtra("survey", survey);
                                         i.putExtra("region", region);
@@ -546,7 +546,7 @@ public class SurveyListFragment extends Fragment {
                                     }
                                 }
                             } catch (Exception e) {
-                                UIHelper.showError("Alert!", e.getMessage(), context);
+                                UIHelper.showError("Alert!", e.getMessage(), requireContext());
                                 e.printStackTrace();
                             } finally {
                                 listviewSurveys.setEnabled(true);
@@ -562,7 +562,7 @@ public class SurveyListFragment extends Fragment {
                     getActivity().runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            UIHelper.showError("Alert!", errMsg, context);
+                            UIHelper.showError("Alert!", errMsg, requireContext());
                             listviewSurveys.setEnabled(true);
                             progressBar.setVisibility(View.GONE);
                         }

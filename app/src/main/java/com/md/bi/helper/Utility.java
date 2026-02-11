@@ -30,6 +30,7 @@ import android.provider.DocumentsContract;
 import android.provider.MediaStore;
 import android.provider.Settings;
 import android.text.TextUtils;
+import android.util.Base64;
 import android.util.Log;
 import android.widget.ImageView;
 
@@ -38,6 +39,7 @@ import androidx.annotation.NonNull;
 import com.github.lassana.recorder.AudioRecorder;
 import com.github.lassana.recorder.AudioRecorderBuilder;
 import com.google.gson.Gson;
+import com.md.bi.Model.AudioData;
 import com.md.bi.Model.User;
 import com.md.bi.MyApplication;
 import com.md.bi.R;
@@ -102,6 +104,33 @@ public class Utility {
 
 		return remainingText;
 	}
+
+    public static File convertToAudio(final Context context, final AudioData audioData, String folderName) {
+        File file2 = null;
+        try {
+            folderName = folderName.replaceAll("\\s+", "");
+
+            file2 = createDirectoryAndSaveAudio(audioData.getName(), folderName);
+
+            FileOutputStream fis = new FileOutputStream(file2);
+            writeToFile(audioData.getValue(), context, fis);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return file2;
+    }
+
+    private static void writeToFile(String data, Context context, FileOutputStream fis) {
+        try {
+            java.io.OutputStreamWriter outputStreamWriter = new java.io.OutputStreamWriter(fis);
+            java.io.BufferedWriter bufferedWriter = new java.io.BufferedWriter(outputStreamWriter);
+            bufferedWriter.write(data);
+            bufferedWriter.close();
+        } catch (IOException e) {
+            Log.e("Exception", "File write failed: " + e.toString());
+        }
+    }
 
 	private static final int SECOND_MILLIS = 1000;
 	private static final int MINUTE_MILLIS = 60 * SECOND_MILLIS;

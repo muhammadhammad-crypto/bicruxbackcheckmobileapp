@@ -43,6 +43,8 @@ import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import com.md.bi.Database.AppDatabase;
+import com.md.bi.Database.DBEntity.AssetEntity;
 import com.md.bi.JavaScriptInterface.JavaScriptInterface;
 import com.md.bi.Model.BackCheckSurvey;
 import com.md.bi.Model.Project;
@@ -61,12 +63,14 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.concurrent.Executors;
 
 
 public class ActivitySurvey extends AppCompatActivity {
     WebView webView;
     Toolbar toolbar;
     KeyValueDB keyValueDB;
+    private AppDatabase roomDb;
     BackCheckSurvey backCheckSurvey;
     Survey survey;
     String activityState = "comingFromActivity";
@@ -143,6 +147,7 @@ public class ActivitySurvey extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_survey);
+        roomDb = AppDatabase.getDatabase(this);
         // toolbar = (Toolbar)findViewById(R.id.toolbar);
         webView = (WebView) findViewById(R.id.webview);
         resultReceiver = new AddressResultReceiver(new Handler());
@@ -154,8 +159,19 @@ public class ActivitySurvey extends AppCompatActivity {
 //        toolbar.setTitleTextColor(Color.WHITE);
 //        toolbar.setSubtitleTextColor(Color.WHITE);
         keyValueDB = new KeyValueDB(getSharedPreferences(getResources().getString(R.string.keyValueDB), Context.MODE_PRIVATE));
+
         getUser();
         project = (Project)getIntent().getSerializableExtra("project");
+
+        if (project == null) {
+            String projectJson = keyValueDB.getValue("projectJSON", "");
+            if (!projectJson.isEmpty()) {
+                if (survey != null) {
+                    project = Project.getProjectById(projectJson, survey.getProjectId());
+                }
+            }
+        }
+
         survey = (Survey) getIntent().getSerializableExtra("survey");
         region = (SubArea) getIntent().getSerializableExtra("region");
 //        backCheckSurvey = (BackCheckSurvey) getIntent().getSerializableExtra("backCheckSurvey");
@@ -426,11 +442,18 @@ public class ActivitySurvey extends AppCompatActivity {
                 new Handler().postDelayed(new Runnable() {
                     @Override
                     public void run() {
-                        Utility.ImageCompression imageCompression = new Utility().new ImageCompression(ActivitySurvey.this);
-                        Project project = Project.getProjectById(keyValueDB.getValue("projectJSON", ""), survey.getProjectId());
-                        imageCompression.execute(file.getAbsolutePath(), Utility.imageFolderPath(project.getProjectName()), file.getName());
-                        assets.add(file.getAbsolutePath());
-                        AppLogger.i("Image-Save");
+                        if (project == null) {
+                            project = Project.getProjectById(keyValueDB.getValue("projectJSON", ""), survey.getProjectId());
+                        }
+
+                        if (project != null) {
+                            Utility.ImageCompression imageCompression = new Utility().new ImageCompression(ActivitySurvey.this);
+                            imageCompression.execute(file.getAbsolutePath(), Utility.imageFolderPath(project.getProjectName()), file.getName());
+                            assets.add(file.getAbsolutePath());
+                            saveAssetToRoomDB(file, "image");
+                        } else {
+                            AppLogger.i("Error: Project object is null during image save.");
+                        }
                     }
                 }, 1000);
                 mUMA.onReceiveValue(results);
@@ -456,6 +479,29 @@ public class ActivitySurvey extends AppCompatActivity {
 
     }
 
+    private void saveAssetToRoomDB(File file, String type) {
+        Executors.newSingleThreadExecutor().execute(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    AssetEntity asset = new AssetEntity(
+                            user.getId(),
+                            survey.getProjectId(),
+                            String.valueOf(survey.getId()),
+                            file.getName(),
+                            file.getAbsolutePath(),
+                            type,
+                            Utility.getCurrentDateTime()
+                    );
+
+                    roomDb.assetDao().insert(asset);
+                    AppLogger.i("RoomDB", "Saved " + type + ": " + file.getName());
+                } catch (Exception e) {
+                    AppLogger.i("RoomDB Error", e.getMessage());
+                }
+            }
+        });
+    }
 
     @Override
     protected void onPause() {

@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    compileSdk 31
+    compileSdk 33
 
     defaultConfig {
         applicationId "com.md.bi"
@@ -71,5 +71,8 @@ dependencies {
     implementation 'org.osmdroid:osmdroid-mapsforge:6.1.10'  // Optional, provides support for Mapsforge offline maps
     implementation 'org.slf4j:slf4j-android:1.7.32'  // Required for OSMDroid logging
 
+    // Room
+    implementation "androidx.room:room-runtime:2.5.2"
+    annotationProcessor "androidx.room:room-compiler:2.5.2"
 
 }

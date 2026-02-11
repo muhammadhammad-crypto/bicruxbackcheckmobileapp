@@ -10,17 +10,18 @@
             android:title="@string/menu_projects" />
 
         <item
+            android:id="@+id/nav_sync"
+            android:icon="@drawable/ic_menu_send"
+            android:title="Sync" />
+
+        <item
             android:id="@+id/nav_settings"
             android:icon="@drawable/ic_menu_slideshow"
             android:title="@string/menu_settings" />
-
 
         <item
             android:id="@+id/nav_logout"
             android:icon="@drawable/ic_menu_manage"
             android:title="@string/menu_logout" />
     </group>
-
-
-
 </menu>

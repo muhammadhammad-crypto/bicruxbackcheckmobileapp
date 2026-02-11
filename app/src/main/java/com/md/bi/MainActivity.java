@@ -39,6 +39,7 @@ import com.md.bi.logger.CustomFormatter;
 import com.md.bi.ui.projects.ProjectFragment;
 import com.md.bi.ui.logout.logout;
 import com.md.bi.ui.settings.SettingsFragment;
+import com.md.bi.ui.sync.SyncFragment;
 
 import java.io.File;
 
@@ -220,31 +221,29 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     }
 
     private void displaySelectedScreen(int itemId) {
-
-        //creating fragment object
         Fragment fragment = null;
 
-        //initializing the fragment object which is selected
         switch (itemId) {
             case R.id.nav_projects:
                 fragment = new ProjectFragment();
-                toolbar.setTitleTextColor(Color.WHITE);
                 toolbar.setTitle("Projects");
+                break;
+            case R.id.nav_sync:
+                // Replace with your actual Sync Fragment or Sync logic
+                 fragment = new SyncFragment();
+                toolbar.setTitle("Sync");
+                Toast.makeText(this, "Syncing data...", Toast.LENGTH_SHORT).show();
                 break;
             case R.id.nav_settings:
                 fragment = new SettingsFragment();
-                toolbar.setTitleTextColor(Color.WHITE);
                 toolbar.setTitle("Settings");
                 break;
             case R.id.nav_logout:
                 fragment = new logout();
-                toolbar.setTitleTextColor(Color.WHITE);
                 toolbar.setTitle("Logout");
                 break;
-
         }
 
-        //replacing the fragment
         if (fragment != null) {
             FragmentTransaction ft = getSupportFragmentManager().beginTransaction();
             ft.replace(R.id.content_frame, fragment);
