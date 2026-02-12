@@ -13,6 +13,7 @@ import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.ResultReceiver;
@@ -97,6 +98,7 @@ public class ActivitySurvey extends AppCompatActivity {
     Button btnRotate;
     Project project;
    public static List<String> assets;
+    public static String currentAssetName = "";
     @Override
     public void onBackPressed() {
         showDialog("Are you sure to discard the survey?");
@@ -408,37 +410,29 @@ public class ActivitySurvey extends AppCompatActivity {
         super.onActivityResult(requestCode, resultCode, intent);
         if (Build.VERSION.SDK_INT >= 21) {
             Uri[] results = null;
-            //Check if response is positive
+
             if (resultCode == Activity.RESULT_OK) {
                 if (requestCode == FCR) {
                     if (null == mUMA) {
                         return;
                     }
                     if (intent == null) {
-                        //Capture Photo if no image available
                         if (mCM != null) {
                             results = new Uri[]{Uri.parse(mCM)};
                         }
-                    }
-                    else if (intent !=null)
-                    {
+                    } else {
                         if (mCM != null) {
                             results = new Uri[]{Uri.parse(mCM)};
-                        }
-                    }
-                    else {
-                        String dataString = intent.getDataString();
-                        if (dataString != null) {
-                            results = new Uri[]{Uri.parse(dataString)};
-
                         }
                     }
                 }
             }
 
-
             if (results != null) {
-                final File file = new File(results[0].getPath());
+                final File originalFile = new File(results[0].getPath()); // This is in Pictures/
+                final String capturedAssetName = currentAssetName;
+                currentAssetName = "";
+
                 new Handler().postDelayed(new Runnable() {
                     @Override
                     public void run() {
@@ -447,15 +441,27 @@ public class ActivitySurvey extends AppCompatActivity {
                         }
 
                         if (project != null) {
+                            String root = Environment.getExternalStorageDirectory().toString();
+                            File destDir = new File(root + "/.BackCheck/" + project.getProjectName() + "/Images");
+                            if (!destDir.exists()) {
+                                destDir.mkdirs();
+                            }
+
                             Utility.ImageCompression imageCompression = new Utility().new ImageCompression(ActivitySurvey.this);
-                            imageCompression.execute(file.getAbsolutePath(), Utility.imageFolderPath(project.getProjectName()), file.getName());
-                            assets.add(file.getAbsolutePath());
-                            saveAssetToRoomDB(file, "image");
+                            imageCompression.execute(originalFile.getAbsolutePath(), destDir.getAbsolutePath(), originalFile.getName());
+
+                            File newFile = new File(destDir, originalFile.getName());
+
+                            assets.add(newFile.getAbsolutePath());
+                            saveAssetToRoomDB(newFile, "image", capturedAssetName);
+
+
                         } else {
                             AppLogger.i("Error: Project object is null during image save.");
                         }
                     }
                 }, 1000);
+
                 mUMA.onReceiveValue(results);
                 mUMA = null;
             } else {
@@ -479,26 +485,37 @@ public class ActivitySurvey extends AppCompatActivity {
 
     }
 
-    private void saveAssetToRoomDB(File file, String type) {
-        Executors.newSingleThreadExecutor().execute(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    AssetEntity asset = new AssetEntity(
-                            user.getId(),
-                            survey.getProjectId(),
-                            String.valueOf(survey.getId()),
-                            file.getName(),
-                            file.getAbsolutePath(),
-                            type,
-                            Utility.getCurrentDateTime()
-                    );
-
-                    roomDb.assetDao().insert(asset);
-                    AppLogger.i("RoomDB", "Saved " + type + ": " + file.getName());
-                } catch (Exception e) {
-                    AppLogger.i("RoomDB Error", e.getMessage());
+    private void saveAssetToRoomDB(File file, String type, String assetName) {
+        Executors.newSingleThreadExecutor().execute(() -> {
+            try {
+                String validSurveyId = String.valueOf(survey.getResponseCode());
+                if (validSurveyId.equals("0") || validSurveyId.equals("null")) {
+                    if (backCheckSurvey != null) {
+                        validSurveyId = String.valueOf(backCheckSurvey.getResponseCode());
+                    }
                 }
+
+                String fileName = file.getName();
+                String fileNameNoExt = fileName.contains(".")
+                        ? fileName.substring(0, fileName.lastIndexOf("."))
+                        : fileName;
+                AssetEntity asset = new AssetEntity(
+                        user.getId(),
+                        project.getId(),
+                        project.getProjectName(),
+                        validSurveyId,
+                        assetName,
+                        fileNameNoExt,
+                        fileName,
+                        file.getAbsolutePath(),
+                        type,
+                        Utility.getCurrentDateTime()
+                );
+
+                roomDb.assetDao().insert(asset);
+                AppLogger.i("RoomDB", "Saved Image: Name=" + assetName + ", Value=" + fileNameNoExt);
+            } catch (Exception e) {
+                AppLogger.i("RoomDB Error", e.getMessage());
             }
         });
     }

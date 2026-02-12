@@ -4,6 +4,7 @@ import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -21,6 +22,8 @@ import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.Volley;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import com.md.bi.Database.AppDatabase;
+import com.md.bi.Database.DBEntity.AssetEntity;
 import com.md.bi.Model.BackCheckSurvey;
 import com.md.bi.Model.Project;
 import com.md.bi.Model.Question;
@@ -30,7 +33,9 @@ import com.md.bi.Model.Survey;
 import com.md.bi.Model.User;
 import com.md.bi.adapter.QuestionAdapter;
 import com.md.bi.helper.KeyValueDB;
+import com.md.bi.helper.UIHelper;
 import com.md.bi.helper.Utility;
+import com.md.bi.logger.AppLogger;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -38,6 +43,7 @@ import org.json.JSONObject;
 
 import java.lang.reflect.Type;
 import java.util.List;
+import java.util.concurrent.Executors;
 
 public class ActivityResult extends AppCompatActivity {
 
@@ -52,6 +58,7 @@ public class ActivityResult extends AppCompatActivity {
     Button nextButton;
     ListView listView;
     String backCheckResult;
+    private AppDatabase roomDb;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -77,6 +84,9 @@ public class ActivityResult extends AppCompatActivity {
                 e.printStackTrace();
             }
         }
+        roomDb = AppDatabase.getDatabase(this);
+
+
         syncSurvey();
     }
 
@@ -124,9 +134,15 @@ public class ActivityResult extends AppCompatActivity {
                 public void onResponse(JSONObject response) {
                     progressDialog.dismiss();
                     try {
-                        JSONObject dataObject = response.getJSONObject("data");
-                        JSONObject backCheckObject = dataObject.getJSONObject("backCheck");
-                        renderScreen(backCheckObject);
+                        if (response.has("status") && response.getInt("status") == 201) {
+                            JSONObject dataObject = response.getJSONObject("data");
+                            if (dataObject.has("recordId")) {
+                                int recordId = dataObject.getInt("recordId");
+                                updateAssetsWithRecordId(recordId);
+                            }
+                            JSONObject backCheckObject = dataObject.getJSONObject("backCheck");
+                            renderScreen(backCheckObject);
+                        }
                     } catch (Exception e){
                         e.printStackTrace();
                     }
@@ -135,10 +151,34 @@ public class ActivityResult extends AppCompatActivity {
                 @Override
                 public void onErrorResponse(VolleyError error) {
                     progressDialog.dismiss();
+                    String errorBody = "";
+                    if (error.networkResponse != null && error.networkResponse.data != null) {
+                        errorBody = new String(error.networkResponse.data);
+                    }
+                    UIHelper.showError("Connection Error", "Server returned: " + error.toString(), ActivityResult.this);
                 }
             });
             requestQueue.add(jsonObjectRequest);
         }
+    }
+
+    private void updateAssetsWithRecordId(int recordId) {
+        Executors.newSingleThreadExecutor().execute(() -> {
+            try {
+                String surveyId = String.valueOf(survey.getResponseCode());
+                List<AssetEntity> assets = roomDb.assetDao().getAssetsByResponseCode(surveyId);
+
+                if (assets != null && !assets.isEmpty()) {
+                    for (AssetEntity asset : assets) {
+                        asset.setBcqResponseId(recordId);
+                        roomDb.assetDao().update(asset);
+                        AppLogger.i("DB_UPDATE", "Updated Asset: " + asset.getFileName() + " with bcqResponseId: " + recordId);
+                    }
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        });
     }
 
     private void renderScreen(JSONObject backCheckObject){

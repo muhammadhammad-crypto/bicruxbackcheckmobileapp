@@ -31,7 +31,7 @@
       var preFilledJson = null;
       let isViewMode = Android.getIsViewMode();
 
-     
+
       var totalSeconds = 0;
       var refreshIntervalId = null;
     
@@ -150,8 +150,27 @@
         );
 
         survey.onAfterRenderQuestion.add(function (sender, options) {
-      
-        });
+    if (options.question.getType() === "file") {
+        var questionName = options.question.name; // "Image1", "Image2", "Image3"
+        var questionElement = options.htmlElement;
+
+        // Find the file input inside this question and intercept click
+        var fileInput = questionElement.querySelector("input[type='file']");
+        if (fileInput) {
+            fileInput.addEventListener("click", function () {
+                Android.setClickedImageName(questionName);
+            });
+        }
+
+        // Also intercept the button/label that triggers the file input
+        var fileButton = questionElement.querySelector(".sv_q_file_choose_button, label, button");
+        if (fileButton) {
+            fileButton.addEventListener("click", function () {
+                Android.setClickedImageName(questionName);
+            });
+        }
+    }
+});
         survey.onCurrentPageChanged.add(function (sender, options) {
           // if view mode is enabled then on displaying complete button on last page
           if (isViewMode && survey.isLastPage ) {

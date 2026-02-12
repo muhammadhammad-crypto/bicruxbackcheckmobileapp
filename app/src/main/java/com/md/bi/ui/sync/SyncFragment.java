@@ -5,6 +5,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -29,11 +30,11 @@ import java.util.concurrent.Executors;
 public class SyncFragment extends Fragment {
 
     private Button btnSyncFiles;
-    private TextView tvImageCount, tvAudioCount;
-    private ProgressBar progressBar;
+    private TextView tvImageCount, tvAudioCount, tvProgressStatus;
+    private LinearLayout progressLayout;
     private AppDatabase roomDb;
     private int filesToSync = 0;
-    private int syncCount = 0;
+    private int fileSyncCount = 0;
 
     @Nullable
     @Override
@@ -43,7 +44,8 @@ public class SyncFragment extends Fragment {
         btnSyncFiles = view.findViewById(R.id.btnSyncFiles);
         tvImageCount = view.findViewById(R.id.tvImageCount);
         tvAudioCount = view.findViewById(R.id.tvAudioCount);
-        progressBar = view.findViewById(R.id.syncProgressBar);
+        progressLayout = view.findViewById(R.id.progressLayout);
+        tvProgressStatus = view.findViewById(R.id.tvProgressStatus);
 
         roomDb = AppDatabase.getDatabase(requireContext());
 
@@ -75,6 +77,7 @@ public class SyncFragment extends Fragment {
 
             int finalImageCount = imageCount;
             int finalAudioCount = audioCount;
+
             getActivity().runOnUiThread(() -> {
                 tvImageCount.setText(String.valueOf(finalImageCount));
                 tvAudioCount.setText(String.valueOf(finalAudioCount));
@@ -88,19 +91,24 @@ public class SyncFragment extends Fragment {
             return;
         }
 
-        progressBar.setVisibility(View.VISIBLE);
+        progressLayout.setVisibility(View.VISIBLE);
         btnSyncFiles.setEnabled(false);
+        tvProgressStatus.setText("Preparing files...");
 
         Executors.newSingleThreadExecutor().execute(() -> {
             List<AssetEntity> allAssets = roomDb.assetDao().getAllAssets();
+
             if (allAssets == null || allAssets.isEmpty()) {
-                getActivity().runOnUiThread(() -> {
-                    progressBar.setVisibility(View.GONE);
-                    btnSyncFiles.setEnabled(true);
-                    Toast.makeText(getContext(), "No files to sync", Toast.LENGTH_SHORT).show();
-                });
+                endSync("No files to sync");
                 return;
             }
+
+            filesToSync = allAssets.size();
+            fileSyncCount = 0;
+
+            getActivity().runOnUiThread(() ->
+                    tvProgressStatus.setText("Syncing 0/" + filesToSync + " files...")
+            );
 
             for (AssetEntity asset : allAssets) {
                 uploadFile(asset);
@@ -108,11 +116,9 @@ public class SyncFragment extends Fragment {
         });
     }
 
-
     private void uploadFile(AssetEntity asset) {
         String url;
         String partName;
-
         if (asset.getType().equalsIgnoreCase("audio")) {
             url = getString(R.string.R3baseURL) + "syncBackCheckRespones/uploadBackcheckAudio";
             partName = "audio";
@@ -124,51 +130,58 @@ public class SyncFragment extends Fragment {
         File file = new File(asset.getFilePath());
         if (!file.exists()) {
             Executors.newSingleThreadExecutor().execute(() -> roomDb.assetDao().delete(asset));
+            checkIfFileSyncComplete();
             return;
         }
-
 
         Ion.with(requireContext())
                 .load(url)
                 .setMultipartFile(partName, file)
-                .setMultipartParameter("projectName", "GLOW")
-                .setMultipartParameter("responseCode", asset.getSurveyId())
+                .setMultipartParameter("projectName", asset.getProjectName())
+                .setMultipartParameter("responseCode", asset.getResponseCode())
+                .setMultipartParameter("bcqResponseId", String.valueOf(asset.getBcqResponseId()))
                 .setMultipartParameter("projectId", String.valueOf(asset.getProjectId()))
-                .setMultipartParameter("bcqResponseId", "192")
                 .setMultipartParameter("type", asset.getType())
-                .asJsonObject()
-                .setCallback(new FutureCallback<JsonObject>() {
-                    @Override
-                    public void onCompleted(Exception e, JsonObject result) {
-                        if (e == null && result != null && result.has("status") && result.get("status").getAsInt() == 200) {
-                            Executors.newSingleThreadExecutor().execute(() -> {
-                                roomDb.assetDao().delete(asset);
-                                updateUI();
-                            });
-                            AppLogger.i("Sync Success", "Deleted " + asset.getFileName() + " from DB");
-                        } else {
-                            String error = (e != null) ? e.getMessage() : "Server Error";
-                            AppLogger.e("Sync Failed", error);
-                        }
+                .setMultipartParameter("name", asset.getAssetName())   // Sends "page1Audio" or "Image1"
+                .setMultipartParameter("value", asset.getAssetValue()) // Sends "filename_without_extension"
 
-                        checkIfSyncComplete();
+                .asJsonObject()
+                .setCallback((e, result) -> {
+                    if (e == null && result != null && result.has("status") && result.get("status").getAsInt() == 200) {
+                        Executors.newSingleThreadExecutor().execute(() -> {
+                            roomDb.assetDao().delete(asset);
+                            updateUI();
+                        });
+                        AppLogger.i("Sync Success", "Uploaded: " + asset.getFileName());
+                    } else {
+                        AppLogger.e("Sync Failed", (e != null ? e.getMessage() : "Status: " + result));
                     }
+                    checkIfFileSyncComplete();
                 });
     }
 
-    private void checkIfSyncComplete() {
-        syncCount++;
-        if (syncCount >= filesToSync) {
-            getActivity().runOnUiThread(() -> {
-                progressBar.setVisibility(View.GONE);
-                btnSyncFiles.setEnabled(true);
-                Toast.makeText(getContext(), "All files processed", Toast.LENGTH_SHORT).show();
-            });
-        }
+    private void checkIfFileSyncComplete() {
+        fileSyncCount++;
+
+        getActivity().runOnUiThread(() -> {
+            tvProgressStatus.setText("Syncing " + fileSyncCount + "/" + filesToSync + " files...");
+
+            if (fileSyncCount >= filesToSync) {
+                endSync("Upload Complete");
+            }
+        });
+    }
+
+    private void endSync(String message) {
+        getActivity().runOnUiThread(() -> {
+            progressLayout.setVisibility(View.GONE);
+            btnSyncFiles.setEnabled(true);
+            updateUI();
+            Toast.makeText(getContext(), message, Toast.LENGTH_SHORT).show();
+        });
     }
 
     private void updateUI() {
         loadDatabaseCounts();
     }
-
 }

@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase;
 import com.md.bi.Database.DBDao.AssetDao;
 import com.md.bi.Database.DBEntity.AssetEntity;
 
-@Database(entities = {AssetEntity.class}, version = 1, exportSchema = false)
+@Database(entities = {AssetEntity.class}, version = 2, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
     public abstract AssetDao assetDao();
 
