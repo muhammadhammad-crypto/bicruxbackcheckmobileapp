@@ -46,6 +46,7 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.md.bi.Database.AppDatabase;
 import com.md.bi.Database.DBEntity.AssetEntity;
+import com.md.bi.Database.DBEntity.AssetInfoEntity;
 import com.md.bi.JavaScriptInterface.JavaScriptInterface;
 import com.md.bi.Model.BackCheckSurvey;
 import com.md.bi.Model.Project;
@@ -429,7 +430,7 @@ public class ActivitySurvey extends AppCompatActivity {
             }
 
             if (results != null) {
-                final File originalFile = new File(results[0].getPath()); // This is in Pictures/
+                final File originalFile = new File(results[0].getPath()); // This is the one in Pictures
                 final String capturedAssetName = currentAssetName;
                 currentAssetName = "";
 
@@ -442,7 +443,7 @@ public class ActivitySurvey extends AppCompatActivity {
 
                         if (project != null) {
                             String root = Environment.getExternalStorageDirectory().toString();
-                            File destDir = new File(root + "/.BackCheck/" + project.getProjectName() + "/Images");
+                            File destDir = new File(root + "/.BiCruxBackCheck/" + project.getProjectName() + "/Images");
                             if (!destDir.exists()) {
                                 destDir.mkdirs();
                             }
@@ -451,10 +452,14 @@ public class ActivitySurvey extends AppCompatActivity {
                             imageCompression.execute(originalFile.getAbsolutePath(), destDir.getAbsolutePath(), originalFile.getName());
 
                             File newFile = new File(destDir, originalFile.getName());
-
                             assets.add(newFile.getAbsolutePath());
                             saveAssetToRoomDB(newFile, "image", capturedAssetName);
 
+                            new Handler().postDelayed(() -> {
+                                if (originalFile.exists()) {
+                                    originalFile.delete();
+                                }
+                            }, 3000);
 
                         } else {
                             AppLogger.i("Error: Project object is null during image save.");
@@ -468,7 +473,6 @@ public class ActivitySurvey extends AppCompatActivity {
                 mUMA.onReceiveValue(results);
                 mUMA = null;
             }
-
         } else {
             if (requestCode == FCR) {
                 if (null == mUM) return;
@@ -513,7 +517,7 @@ public class ActivitySurvey extends AppCompatActivity {
                 );
 
                 roomDb.assetDao().insert(asset);
-                AppLogger.i("RoomDB", "Saved Image: Name=" + assetName + ", Value=" + fileNameNoExt);
+                AppLogger.i("RoomDB", "Saved Image Asset: " + fileName);
             } catch (Exception e) {
                 AppLogger.i("RoomDB Error", e.getMessage());
             }

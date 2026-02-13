@@ -2,8 +2,8 @@
     <string name="app_name">backCheckBiCrux</string>
     <string name="keyValueDB">biCruxBackCheck</string>
     <string name="applicationId">6</string>
-    <string name="applicationVersion">1.7</string>
-    <string name="applicationVersionId">75</string>
+    <string name="applicationVersion">1.8</string>
+    <string name="applicationVersionId">79</string>
 
     <!--    URLS -->
     <string name="baseURL_mobile">http://54.179.225.22:6050/api/v1/</string>

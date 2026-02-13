@@ -81,6 +81,21 @@ public class Utility {
 
 		return hasImage;
 	}
+
+    public static String getCurrentTime() {
+        try {
+            SimpleDateFormat dateFormat = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
+            return dateFormat.format(new Date());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "";
+        }
+    }
+
+    public static String getCurrentDate() {
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+        return sdf.format(new Date());
+    }
 	public  static List<String> getRandomCategories(List<String> stringList,int noOfElements) {
 		List<String> randomStringList = new ArrayList<>();
 		Random rand = new Random();

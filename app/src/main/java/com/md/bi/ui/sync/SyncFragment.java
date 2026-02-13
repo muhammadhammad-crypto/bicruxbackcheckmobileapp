@@ -19,6 +19,7 @@ import com.koushikdutta.async.future.FutureCallback;
 import com.koushikdutta.ion.Ion;
 import com.md.bi.Database.AppDatabase;
 import com.md.bi.Database.DBEntity.AssetEntity;
+import com.md.bi.Database.DBEntity.AssetInfoEntity;
 import com.md.bi.R;
 import com.md.bi.helper.Utility;
 import com.md.bi.logger.AppLogger;
@@ -33,6 +34,7 @@ public class SyncFragment extends Fragment {
     private TextView tvImageCount, tvAudioCount, tvProgressStatus;
     private LinearLayout progressLayout;
     private AppDatabase roomDb;
+
     private int filesToSync = 0;
     private int fileSyncCount = 0;
 
@@ -119,6 +121,7 @@ public class SyncFragment extends Fragment {
     private void uploadFile(AssetEntity asset) {
         String url;
         String partName;
+
         if (asset.getType().equalsIgnoreCase("audio")) {
             url = getString(R.string.R3baseURL) + "syncBackCheckRespones/uploadBackcheckAudio";
             partName = "audio";
@@ -128,6 +131,7 @@ public class SyncFragment extends Fragment {
         }
 
         File file = new File(asset.getFilePath());
+
         if (!file.exists()) {
             Executors.newSingleThreadExecutor().execute(() -> roomDb.assetDao().delete(asset));
             checkIfFileSyncComplete();
@@ -137,27 +141,82 @@ public class SyncFragment extends Fragment {
         Ion.with(requireContext())
                 .load(url)
                 .setMultipartFile(partName, file)
-                .setMultipartParameter("projectName", asset.getProjectName())
-                .setMultipartParameter("responseCode", asset.getResponseCode())
+                .setMultipartParameter("projectName", asset.getProjectName() != null ? asset.getProjectName() : "")
+                .setMultipartParameter("responseCode", asset.getResponseCode() != null ? asset.getResponseCode() : "")
                 .setMultipartParameter("bcqResponseId", String.valueOf(asset.getBcqResponseId()))
                 .setMultipartParameter("projectId", String.valueOf(asset.getProjectId()))
-                .setMultipartParameter("type", asset.getType())
-                .setMultipartParameter("name", asset.getAssetName())   // Sends "page1Audio" or "Image1"
-                .setMultipartParameter("value", asset.getAssetValue()) // Sends "filename_without_extension"
-
+                .setMultipartParameter("type", asset.getType() != null ? asset.getType() : "")
+                .setMultipartParameter("name", asset.getAssetName() != null ? asset.getAssetName() : "")
+                .setMultipartParameter("value", asset.getAssetValue() != null ? asset.getAssetValue() : "")
                 .asJsonObject()
                 .setCallback((e, result) -> {
                     if (e == null && result != null && result.has("status") && result.get("status").getAsInt() == 200) {
-                        Executors.newSingleThreadExecutor().execute(() -> {
-                            roomDb.assetDao().delete(asset);
-                            updateUI();
-                        });
-                        AppLogger.i("Sync Success", "Uploaded: " + asset.getFileName());
+                        uploadAssetInfo(asset);
                     } else {
-                        AppLogger.e("Sync Failed", (e != null ? e.getMessage() : "Status: " + result));
+                        String errorMsg = (e != null) ? e.getMessage() : (result != null ? result.toString() : "Unknown Error");
+                        AppLogger.e("File Sync Failed", errorMsg);
+                        checkIfFileSyncComplete();
                     }
-                    checkIfFileSyncComplete();
                 });
+    }
+
+    private void uploadAssetInfo(AssetEntity asset) {
+        Executors.newSingleThreadExecutor().execute(() -> {
+            AssetInfoEntity info = roomDb.assetInfoDao().getInfoByAssetId(asset.id);
+
+            if (info != null) {
+                String url = getString(R.string.R3baseURL) + "syncBackCheckRespones/uploadBackcheckAssetsInfo";
+
+                JsonObject json = new JsonObject();
+                json.addProperty("projectId", info.projectId != null ? info.projectId : "");
+                json.addProperty("surveyId", String.valueOf(asset.getBcqResponseId()));
+                json.addProperty("name", asset.getAssetName() != null ? asset.getAssetName() : "");
+                json.addProperty("type", asset.getType() != null ? asset.getType() : "");
+                json.addProperty("size", info.fileSize != null ? info.fileSize : "0");
+                json.addProperty("startDate", info.startDate != null ? info.startDate : "");
+                json.addProperty("endDate", info.endDate != null ? info.endDate : "");
+                json.addProperty("startTime", info.startTime != null ? info.startTime : "");
+                json.addProperty("endTime", info.endTime != null ? info.endTime : "");
+                json.addProperty("LOI", info.loi != null ? info.loi : "00:00:00");
+
+                // Matches "surveyGUID" to "file name" as requested
+                json.addProperty("surveyGUID", asset.getAssetValue() != null ? asset.getAssetValue() : "");
+
+                // Matches "fileName" to "file name with extension"
+                json.addProperty("fileName", asset.getFileName() != null ? asset.getFileName() : "");
+
+                getActivity().runOnUiThread(() -> {
+                    // 2. Send as JSON Body
+                    Ion.with(requireContext())
+                            .load(url)
+                            .setJsonObjectBody(json) // <--- THIS FIXES THE NULL ISSUE
+                            .asJsonObject()
+                            .setCallback((e, result) -> {
+                                if (e == null && result != null && result.has("status") && result.get("status").getAsInt() == 200) {
+                                    // Success 2: JSON Uploaded. Now Delete.
+                                    deleteAssetFromDB(asset);
+                                    AppLogger.i("Sync Success", "Uploaded File & Info: " + asset.getFileName());
+                                } else {
+                                    String err = (e != null) ? e.getMessage() : (result != null ? result.toString() : "null");
+                                    AppLogger.e("Info Sync Failed", err);
+                                    // Do NOT delete if this fails. This explains the "14 times" issue.
+                                }
+                                checkIfFileSyncComplete();
+                            });
+                });
+            } else {
+                // No info found, delete to avoid loop
+                deleteAssetFromDB(asset);
+                checkIfFileSyncComplete();
+            }
+        });
+    }
+
+    private void deleteAssetFromDB(AssetEntity asset) {
+        Executors.newSingleThreadExecutor().execute(() -> {
+            roomDb.assetDao().delete(asset);
+            updateUI();
+        });
     }
 
     private void checkIfFileSyncComplete() {

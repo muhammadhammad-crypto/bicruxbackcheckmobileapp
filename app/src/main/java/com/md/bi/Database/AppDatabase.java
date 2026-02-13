@@ -5,11 +5,15 @@ import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
 import com.md.bi.Database.DBDao.AssetDao;
+import com.md.bi.Database.DBDao.AssetInfoDao;
 import com.md.bi.Database.DBEntity.AssetEntity;
+import com.md.bi.Database.DBEntity.AssetInfoEntity;
 
-@Database(entities = {AssetEntity.class}, version = 2, exportSchema = false)
+@Database(entities = {AssetEntity.class, AssetInfoEntity.class}, version = 3, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
+
     public abstract AssetDao assetDao();
+    public abstract AssetInfoDao assetInfoDao();
 
     private static volatile AppDatabase INSTANCE;
 

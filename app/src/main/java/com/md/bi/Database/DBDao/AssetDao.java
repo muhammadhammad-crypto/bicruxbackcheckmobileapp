@@ -12,7 +12,7 @@ import com.md.bi.Database.DBEntity.AssetEntity;
 @Dao
 public interface AssetDao {
     @Insert
-    void insert(AssetEntity asset);
+    long insert(AssetEntity asset);
 
     @Delete
     void delete(AssetEntity asset);

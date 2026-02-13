@@ -28,6 +28,7 @@ import com.md.bi.ActivitySurvey;
 import com.md.bi.ActivitySurveyList;
 import com.md.bi.Database.AppDatabase;
 import com.md.bi.Database.DBEntity.AssetEntity;
+import com.md.bi.Database.DBEntity.AssetInfoEntity;
 import com.md.bi.Model.AudioData;
 import com.md.bi.Model.BackCheckSurvey;
 import com.md.bi.Model.Project;
@@ -50,9 +51,12 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.Executors;
 
 
@@ -114,46 +118,49 @@ public class JavaScriptInterface {
         try {
             AudioData audioData = null;
             boolean audioFound = false;
-
             String projectName = _project.getProjectName();
 
-            Log.i("audioStates", audioStates);
+            JSONObject jsonObject = new JSONObject(audioStates);
+
+            String pageStartTime = jsonObject.has("startTime") ? jsonObject.getString("startTime") : Utility.getCurrentTime();
+            String pageEndTime = jsonObject.has("endTime") ? jsonObject.getString("endTime") : Utility.getCurrentTime();
+            String loi = jsonObject.optString("LOI", "00:00:00");
+
+            Log.i("AudioTimes", "Name: " + valName + " | Start: " + pageStartTime + " | End: " + pageEndTime);
 
             for (int i = 0; i < audioDataList.size(); i++) {
                 if (valName.equalsIgnoreCase(audioDataList.get(i).getName())) {
                     audioFound = true;
                     File file = new File(audioDataList.get(i).getValue());
-                    if (file.exists()){
+                    if (file.exists()) {
                         file.delete();
                     }
-                    JSONObject jsonObject = new JSONObject(audioStates);
+
                     audioData = new AudioData();
                     audioData.setName(valName);
                     audioData.setValName(name);
-                    audioData.setLOI(jsonObject.getString("LOI"));
-                    File newFile = saveBase64ToMp3(data, name, projectName);
+                    audioData.setLOI(loi);
 
-                    if(newFile != null) {
+                    File newFile = saveBase64ToMp3(data, name, projectName);
+                    if (newFile != null) {
                         audioData.setValue(newFile.getAbsolutePath());
                         audioDataList.set(i, audioData);
-                        addAudioInAssets(_backCheckSurvey, audioData, Utility.getFilesize(newFile.getAbsolutePath()));
+                        addAudioInAssets(_backCheckSurvey, audioData, Utility.getFilesize(newFile.getAbsolutePath()), pageStartTime, pageEndTime);
                     }
                 }
             }
 
             if (!audioFound) {
-                JSONObject jsonObject = new JSONObject(audioStates);
                 audioData = new AudioData();
                 audioData.setName(valName);
                 audioData.setValName(name);
-                audioData.setLOI(jsonObject.getString("LOI"));
+                audioData.setLOI(loi);
 
                 File file = saveBase64ToMp3(data, name, projectName);
-
                 if (file != null) {
                     audioData.setValue(file.getAbsolutePath());
                     audioDataList.add(audioData);
-                    addAudioInAssets(_backCheckSurvey, audioData, Utility.getFilesize(file.getAbsolutePath()));
+                    addAudioInAssets(_backCheckSurvey, audioData, Utility.getFilesize(file.getAbsolutePath()), pageStartTime, pageEndTime);
                 }
             }
 
@@ -162,11 +169,101 @@ public class JavaScriptInterface {
         }
     }
 
+    private String addTime(String startTime, String loi) {
+        try {
+            java.text.SimpleDateFormat df = new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault());
+
+            java.util.Date startDate = df.parse(startTime);
+            java.util.Calendar cal = java.util.Calendar.getInstance();
+            cal.setTime(startDate);
+
+            String[] parts = loi.split(":");
+            int hours = 0, minutes = 0, seconds = 0;
+            if (parts.length == 3) {
+                hours = Integer.parseInt(parts[0]);
+                minutes = Integer.parseInt(parts[1]);
+                seconds = Integer.parseInt(parts[2]);
+            }
+
+            cal.add(java.util.Calendar.HOUR_OF_DAY, hours);
+            cal.add(java.util.Calendar.MINUTE, minutes);
+            cal.add(java.util.Calendar.SECOND, seconds);
+
+            return df.format(cal.getTime());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return startTime;
+        }
+    }
+
+    private void addAudioInAssets(BackCheckSurvey survey, AudioData audioData, long size, String pStartTime, String pEndTime) {
+        Executors.newSingleThreadExecutor().execute(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    String fullPath = audioData.getValue();
+                    String fileName = new File(fullPath).getName();
+                    String fileNameNoExt = fileName.contains(".")
+                            ? fileName.substring(0, fileName.lastIndexOf("."))
+                            : fileName;
+                    String assetName = audioData.getName();
+
+                    AssetEntity asset = new AssetEntity(
+                            survey.getUserId(),
+                            survey.getProjectId(),
+                            _project.getProjectName(),
+                            String.valueOf(survey.getResponseCode()),
+                            assetName,
+                            fileNameNoExt,
+                            fileName,
+                            fullPath,
+                            "Audio",
+                            Utility.getCurrentDateTime()
+                    );
+                    long newAssetId = roomDb.assetDao().insert(asset);
+
+                    String lat = keyValueDB.getValue("qnrlat", "0.0");
+                    String lng = keyValueDB.getValue("qnrlng", "0.0");
+                    String surveyGuid = String.valueOf(survey.getResponseCode());
+
+                    String startDate = (survey.getFieldStartDate() != null && !survey.getFieldStartDate().isEmpty())
+                            ? survey.getFieldStartDate() : Utility.getCurrentDate();
+                    String endDate = (survey.getFieldEndDate() != null && !survey.getFieldEndDate().isEmpty())
+                            ? survey.getFieldEndDate() : Utility.getCurrentDate();
+
+                    String audioLOI = (audioData.getLOI() != null) ? audioData.getLOI() : "0:0:0";
+                    String finalStartTime = (pStartTime != null && !pStartTime.isEmpty()) ? pStartTime : Utility.getCurrentTime();
+                    String calculatedEndTime = addTime(finalStartTime, audioLOI);
+
+                    AssetInfoEntity assetInfo = new AssetInfoEntity(
+                            newAssetId,
+                            surveyGuid,
+                            String.valueOf(survey.getProjectId()),
+                            String.valueOf(size),
+                            startDate,
+                            endDate,
+                            finalStartTime,
+                            calculatedEndTime,
+                            audioLOI,
+                            lat,
+                            lng,
+                            "unSynced"
+                    );
+
+                    roomDb.assetInfoDao().insert(assetInfo);
+                    AppLogger.i("RoomDB", "Audio Saved: " + finalStartTime + " to " + calculatedEndTime);
+                } catch (Exception e) {
+                    AppLogger.i("RoomDB Audio Error", e.toString());
+                }
+            }
+        });
+    }
+
 
     private File saveBase64ToMp3(String base64Data, String fileName, String projectName) {
         try {
             String root = Environment.getExternalStorageDirectory().toString();
-            File dir = new File(root + "/.BackCheck/" + projectName + "/Audios");
+            File dir = new File(root + "/.BiCruxBackCheck/" + projectName + "/Audios");
             if (!dir.exists()) {
                 dir.mkdirs();
             }
@@ -188,43 +285,6 @@ public class JavaScriptInterface {
             e.printStackTrace();
             return null;
         }
-    }
-
-    private void addAudioInAssets(BackCheckSurvey survey, AudioData audioData, long size) {
-        Executors.newSingleThreadExecutor().execute(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    String fullPath = audioData.getValue();
-                    String fileName = new File(fullPath).getName();
-
-                    String fileNameNoExt = fileName;
-                    if (fileName.indexOf(".") > 0) {
-                        fileNameNoExt = fileName.substring(0, fileName.lastIndexOf("."));
-                    }
-
-                    String assetName = audioData.getName();
-
-                    AssetEntity asset = new AssetEntity(
-                            survey.getUserId(),
-                            survey.getProjectId(),
-                            _project.getProjectName(),
-                            String.valueOf(survey.getResponseCode()),
-                            assetName,
-                            fileNameNoExt,
-                            fileName,
-                            fullPath,
-                            "Audio",
-                            Utility.getCurrentDateTime()
-                    );
-
-                    roomDb.assetDao().insert(asset);
-                    AppLogger.i("RoomDB", "Audio Saved: Name=" + assetName + ", Value=" + fileNameNoExt);
-                } catch (Exception e) {
-                    AppLogger.i("RoomDB Audio Error", e.toString());
-                }
-            }
-        });
     }
 
     @JavascriptInterface
