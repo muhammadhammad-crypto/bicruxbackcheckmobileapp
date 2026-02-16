@@ -114,6 +114,11 @@ public class NewActivitySurveyList extends AppCompatActivity {
         getUser();
         getRoleGroupId();
 //        checkRoleGroupId();
+
+
+        if (keyValueDB.getValue("backCheckQuestionnaireFlag", "").equalsIgnoreCase("true")) {
+            mapKeyLayouts.setVisibility(View.GONE);
+        }
         if (project.getProjectClassificationType().equalsIgnoreCase("One-Off")) {
 //            layoutWave.setVisibility(View.GONE);
 //            lblWave.setVisibility(View.GONE);
@@ -290,43 +295,32 @@ public class NewActivitySurveyList extends AppCompatActivity {
     public void switchFragment(int position){
         Fragment fragment = null;
         Bundle args = new Bundle();
+
+        args.putSerializable("project", project);
+        args.putSerializable("region", region);
+        args.putString("wave", waveName);
+        args.putSerializable("interviewerId", interviewerId);
+        args.putString("date", finalDate);
+
         switch (position){
             case 0:
-//                fragment = new SurveyMapFragment(NewActivitySurveyList.this);
-//                //Bundle args = new Bundle();
-//                args.putSerializable("project", project);
-//                args.putSerializable("region", region);
-//                args.putString("wave",waveName);
-//                fragment.setArguments(args);
                 fragment = new SurveyGoogleMapFragment(NewActivitySurveyList.this);
-                args.putSerializable("project", project);
-                args.putSerializable("region", region);
-                args.putString("wave",waveName);
                 args.putSerializable("_wave", _wave);
-                args.putSerializable("interviewerId", interviewerId);
-                args.putString("date", finalDate);
                 fragment.setArguments(args);
                 break;
 
             case 1:
                 fragment = new SurveyListFragment(NewActivitySurveyList.this);
-                //Bundle args1 = new Bundle();
-                args.putSerializable("project", project);
-                args.putSerializable("region", region);
-                args.putString("wave",waveName);
-                args.putSerializable("user",user);
+                args.putSerializable("user", user);
                 fragment.setArguments(args);
                 break;
-
-
         }
+
         FragmentManager fm = getSupportFragmentManager();
         FragmentTransaction ft = fm.beginTransaction();
         ft.replace(R.id.simpleFrameLayout, fragment);
         ft.setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN);
         ft.commit();
-
-
     }
 
 

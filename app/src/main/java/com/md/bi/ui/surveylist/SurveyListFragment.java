@@ -31,6 +31,12 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.android.volley.Request;
+import com.android.volley.RequestQueue;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.Volley;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.maps.model.LatLng;
@@ -80,6 +86,8 @@ public class SurveyListFragment extends Fragment {
     ProgressBar progressBar;
     Survey survey;
     Context context;
+    int interviewerId = 0;
+    String selectedDate = "";
     Bundle args;
     int id;
     private Boolean runByBackCheckQuestionnaire = false;
@@ -129,6 +137,13 @@ public class SurveyListFragment extends Fragment {
             project = (Project) args.getSerializable("project");
             region = (SubArea) args.getSerializable("region");
             waveName = args.getString("wave");
+
+            if(args.containsKey("interviewerId")) {
+                interviewerId = (Integer) args.getSerializable("interviewerId");
+            }
+            if(args.containsKey("date")) {
+                selectedDate = args.getString("date");
+            }
 
             if (region.getCordinates() != null) {
                 KML kml = KML.getKML(region.getCordinates());
@@ -361,9 +376,70 @@ public class SurveyListFragment extends Fragment {
         if (json.isEmpty()) {
             if (Utility.isNetworkAvailable(requireContext())) {
                 validateID();
-                String url = getString(R.string.baseURL_mobile)+getString(R.string.apiGetSurveySimpleResponsesForBackCheck)+"/"+id+"/"+project.getId()+"/"+waveName+"/"+region.getLevel();
+                String url = getString(R.string.baseURL_mobile) + "getSimpleSurveyResponsesForBackCheckV2";
                 Log.i("Url", url);
-                new AsyncHandler(REQUEST_SURVEYS).execute(url);
+
+                JSONObject parameters = new JSONObject();
+                try {
+                    parameters.put("regionId", id);
+                    parameters.put("projectId", project.getId());
+                    parameters.put("visitMonth", waveName);
+                    parameters.put("level", region.getLevel());
+                    parameters.put("surveyDate", selectedDate != null ? selectedDate : "");
+                    parameters.put("userId", interviewerId);     // Default 0
+                } catch (JSONException e) {
+                    e.printStackTrace();
+                }
+
+                Log.d("JSON OBJECT LIST", parameters.toString());
+
+                RequestQueue requestQueue = Volley.newRequestQueue(requireContext());
+                JsonObjectRequest jsonObjectRequest = new JsonObjectRequest(Request.Method.POST, url, parameters,
+                        new Response.Listener<JSONObject>() {
+                            @Override
+                            public void onResponse(JSONObject response) {
+                                try {
+                                    if (response.has("BackCheckSurveys") && !response.isNull("BackCheckSurveys")) {
+
+                                        // NEW: BackCheckSurveys can be either a JSONObject OR a JSONArray
+                                        Object backCheckSurveys = response.get("BackCheckSurveys");
+
+                                        if (backCheckSurveys instanceof JSONObject) {
+                                            // e.g. {"success": true, "message": "Batch complete", "data": []}
+                                            JSONObject backCheckObj = (JSONObject) backCheckSurveys;
+                                            String message = backCheckObj.optString("message", "No surveys available");
+                                            UIHelper.showError("Alert!", message, requireContext());
+                                            renderSurveyList(new ArrayList<>());
+
+                                        } else if (backCheckSurveys instanceof JSONArray) {
+                                            // Normal case — array of surveys
+                                            JSONArray jsonArray = (JSONArray) backCheckSurveys;
+                                            List<Survey> surveyList = Survey.ConvertToSurveyList(jsonArray.toString());
+                                            renderSurveyList(surveyList);
+                                        }
+
+                                    } else {
+                                        renderSurveyList(new ArrayList<>());
+                                        Toast.makeText(requireContext(), "No surveys found", Toast.LENGTH_SHORT).show();
+                                    }
+                                } catch (JSONException e) {
+                                    e.printStackTrace();
+                                    UIHelper.showError("Error", "JSON Parse Error: " + e.getMessage(), requireContext());
+                                }
+
+                                if (pullToRefresh != null) pullToRefresh.setRefreshing(false);
+                            }
+                        },
+                        new Response.ErrorListener() {
+                            @Override
+                            public void onErrorResponse(VolleyError error) {
+                                UIHelper.showError("Alert!", "No Survey Available: " + error.getMessage(), requireContext());
+                                if (pullToRefresh != null) pullToRefresh.setRefreshing(false);
+                            }
+                        }
+                );
+                requestQueue.add(jsonObjectRequest);
+
             } else {
                 UIHelper.showError("Alert!", "Please check Internet connection", requireContext());
             }
