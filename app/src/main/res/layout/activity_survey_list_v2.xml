@@ -56,12 +56,27 @@
         android:layout_marginTop="60dp"
         android:src="@drawable/ic_baseline_add_24" />
 
+    <TextView
+        android:id="@+id/txtSurveyCount"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/layoutWave"
+        android:layout_alignParentRight="true"
+        android:layout_alignParentEnd="true"
+        android:layout_marginRight="15dp"
+        android:layout_marginEnd="15dp"
+        android:gravity="end"
+        android:text="Total Surveys: 0"
+        android:textColor="@color/white"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:paddingBottom="5dp"/>
 
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/simpleTabLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/layoutWave"
+        android:layout_below="@+id/txtSurveyCount"
         android:fontFamily="@font/roboto_condensed_bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -72,8 +87,8 @@
         app:tabIndicatorColor="#ffff"
         app:tabSelectedTextColor="#BFBABA"
         app:tabTextColor="#fff"
-
         tools:ignore="SpeakableTextPresentCheck" />
+
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -86,8 +101,8 @@
         android:paddingBottom="5dp"
         android:text="Regions Hirearchy"
         android:gravity="center">
-
     </TextView>
+
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:id="@+id/views"
@@ -99,119 +114,94 @@
             android:layout_height="50dp"
             android:id="@+id/layoutnames"
             android:scrollbarThumbHorizontal="@id/blue"
-
             android:backgroundTint="@color/white">
+
             <ImageView
                 android:layout_width="40dp"
                 android:layout_height="30dp"
                 android:id="@+id/blue"
                 android:layout_alignParentLeft="true"
                 android:layout_marginLeft="0dp"
-                android:src="@drawable/blue_marker">
-
-            </ImageView>
+                android:src="@drawable/blue_marker"/>
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Pending"
                 android:padding="1dp"
                 android:layout_toRightOf="@id/blue"
-                android:layout_marginRight="0dp">
-            </TextView>
+                android:layout_marginRight="0dp"/>
             <ImageView
                 android:layout_width="40dp"
                 android:layout_height="30dp"
                 android:id="@+id/yellow"
                 android:layout_alignParentLeft="true"
                 android:layout_marginLeft="95dp"
-                android:src="@drawable/yellow_marker">
-
-            </ImageView>
+                android:src="@drawable/yellow_marker"/>
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Fail"
                 android:padding="1dp"
                 android:layout_toRightOf="@id/yellow"
-                android:layout_marginRight="0dp">
-            </TextView>
+                android:layout_marginRight="0dp"/>
             <ImageView
                 android:layout_width="40dp"
                 android:layout_height="30dp"
                 android:id="@+id/Green"
                 android:layout_alignParentLeft="true"
                 android:layout_marginLeft="165dp"
-                android:src="@drawable/green_marker">
-
-            </ImageView>
+                android:src="@drawable/green_marker"/>
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Pass"
                 android:padding="1dp"
                 android:layout_toRightOf="@id/Green"
-                android:layout_marginRight="0dp"></TextView>
+                android:layout_marginRight="0dp"/>
             <ImageView
                 android:layout_width="40dp"
                 android:layout_height="30dp"
                 android:id="@+id/black"
                 android:layout_alignParentLeft="true"
                 android:layout_marginLeft="240dp"
-                android:src="@drawable/black_marker">
-
-            </ImageView>
+                android:src="@drawable/black_marker"/>
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Redone"
                 android:padding="1dp"
-
                 android:layout_toRightOf="@id/black"
-                android:layout_marginRight="0dp"></TextView>
+                android:layout_marginRight="0dp"/>
             <ImageView
                 android:layout_width="40dp"
                 android:layout_height="30dp"
                 android:id="@+id/red"
                 android:layout_alignParentLeft="true"
                 android:layout_marginLeft="325dp"
-                android:src="@drawable/red_marker">
-
-            </ImageView>
+                android:src="@drawable/red_marker"/>
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Reject"
                 android:padding="1dp"
-
                 android:layout_toRightOf="@id/red"
-                android:layout_marginRight="0dp"></TextView>
+                android:layout_marginRight="0dp"/>
             <ImageView
                 android:layout_width="40dp"
                 android:layout_height="30dp"
                 android:id="@+id/purple"
                 android:layout_alignParentLeft="true"
                 android:layout_marginLeft="400dp"
-                android:src="@drawable/purple_marker">
-
-            </ImageView>
+                android:src="@drawable/purple_marker"/>
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Undelete"
                 android:padding="1dp"
-
                 android:layout_toRightOf="@id/purple"
-                android:layout_marginRight="0dp"></TextView>
-
-
-
-
-
-
+                android:layout_marginRight="0dp"/>
         </RelativeLayout>
-
     </HorizontalScrollView>
-
 
     <FrameLayout
         android:id="@+id/simpleFrameLayout"

@@ -76,6 +76,7 @@ import com.md.bi.Model.SubArea;
 import com.md.bi.Model.Survey;
 import com.md.bi.Model.User;
 import com.md.bi.Model.Wave;
+import com.md.bi.NewActivitySurveyList;
 import com.md.bi.R;
 import com.md.bi.helper.KeyValueDB;
 import com.md.bi.helper.UIHelper;
@@ -111,7 +112,7 @@ public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallb
     private Wave _wave;
     private Boolean runByBackCheckQuestionnaire = false;
 
-    // Store polygon coordinates for boundary checking
+    // Store polygon coordinates (kept for visual drawing purposes if needed)
     private List<LatLng> polygonBoundary = new ArrayList<>();
     int interviewerId;
     String selectedDate;
@@ -159,9 +160,13 @@ public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallb
     @Override
     public void onMapReady(@NonNull GoogleMap map) {
         this.googleMap = map;
+        drawBoundary();
+
         if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
             googleMap.setMyLocationEnabled(true);
             startLocationUpdates();
+
+            // Call API V2
             getSurveysFromServer();
 
             FusedLocationProviderClient fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(requireContext());
@@ -174,6 +179,7 @@ public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallb
             });
         }
 
+        // Draw Polygon
         if (region.getCordinates() != null) {
             KML kml = KML.getKML(region.getCordinates());
             if (kml.getBoundariesSet() != null && !kml.getBoundariesSet().isEmpty()) {
@@ -233,55 +239,6 @@ public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallb
         }
     }
 
-    private boolean isLocationInsidePolygon(double latitude, double longitude, List<LatLng> polygon) {
-        if (polygon == null || polygon.isEmpty()) {
-            return true;
-        }
-        int intersectCount = 0;
-        for (int i = 0; i < polygon.size() - 1; i++) {
-            LatLng vertex1 = polygon.get(i);
-            LatLng vertex2 = polygon.get(i + 1);
-            if (rayCastIntersect(latitude, longitude, vertex1, vertex2)) {
-                intersectCount++;
-            }
-        }
-        if (polygon.size() > 2) {
-            LatLng vertex1 = polygon.get(polygon.size() - 1);
-            LatLng vertex2 = polygon.get(0);
-            if (rayCastIntersect(latitude, longitude, vertex1, vertex2)) {
-                intersectCount++;
-            }
-        }
-        return (intersectCount % 2) == 1;
-    }
-
-    private boolean rayCastIntersect(double pointLat, double pointLng, LatLng vertex1, LatLng vertex2) {
-        double lat1 = vertex1.latitude;
-        double lng1 = vertex1.longitude;
-        double lat2 = vertex2.latitude;
-        double lng2 = vertex2.longitude;
-        if ((lng1 > pointLng) == (lng2 > pointLng)) {
-            return false;
-        }
-        double slope = (pointLat - lat1) * (lng2 - lng1) - (lat2 - lat1) * (pointLng - lng1);
-        return (lng2 > lng1) ? (slope > 0) : (slope < 0);
-    }
-
-    private void showBoundaryAlert() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(_context);
-        builder.setTitle("Out of Boundary")
-                .setMessage("Sorry, you are out of boundary. You must be inside the designated area to proceed.")
-                .setPositiveButton("Back", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        dialog.dismiss();
-                    }
-                })
-                .setCancelable(false);
-        AlertDialog dialog = builder.create();
-        dialog.show();
-    }
-
     private void validateID(){
         switch (region.getLevel()){
             case 1: this.id = region.getCountryId(); break;
@@ -293,6 +250,7 @@ public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallb
         }
     }
 
+    // --- API Call (V2 POST) ---
     private void getSurveysFromServer(){
         if(Utility.isNetworkAvailable(_context)){
             ProgressDialog progressDialog = new ProgressDialog(_context);
@@ -340,6 +298,7 @@ public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallb
         }
     }
 
+    // --- JSON Parsing (Handle Array vs Object) ---
     private void renderSurveyList(String json) {
         try {
             if (json != null && !json.isEmpty()) {
@@ -348,35 +307,51 @@ public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallb
                     Object backCheckSurveys = jsonObject.get("BackCheckSurveys");
 
                     if (googleMap != null) {
-                        googleMap.clear();
+                        googleMap.clear(); // Clear old markers
+                        drawBoundary();
                     }
 
-
+                    // CASE 1: Standard List (JSONArray)
                     if (backCheckSurveys instanceof JSONArray) {
                         JSONArray jsonArray = (JSONArray) backCheckSurveys;
                         List<Survey> surveyListFromServer = Survey.ConvertToSurveyList(jsonArray.toString());
+
+                        if (getActivity() instanceof NewActivitySurveyList) {
+                            ((NewActivitySurveyList) getActivity()).updateSurveyCount(surveyListFromServer.size());
+                        }
+
                         for (Survey survey : surveyListFromServer) {
                             addMarkers(survey.getLat(), survey.getLng(), survey);
                         }
                     }
+                    // CASE 2: Message Object (JSONObject) - e.g., "Batch complete"
                     else if (backCheckSurveys instanceof JSONObject) {
                         JSONObject messageObject = (JSONObject) backCheckSurveys;
+
+                        // Show Alert instead of Toast for message
                         if (messageObject.has("message")) {
                             String msg = messageObject.getString("message");
-                            Toast.makeText(_context, msg, Toast.LENGTH_SHORT).show();
+                            UIHelper.showError("Alert!", msg, _context);
+                        } else {
+                            // Fallback if no message found
+                            UIHelper.showError("Alert!", "No Surveys Available for BackCheck", _context);
                         }
+
+                        // Extract data if it exists within the object
                         if (messageObject.has("data") && !messageObject.isNull("data")) {
                             JSONArray dataArray = messageObject.getJSONArray("data");
                             if (dataArray.length() > 0) {
                                 List<Survey> surveyListFromServer = Survey.ConvertToSurveyList(dataArray.toString());
+
+                                if (getActivity() instanceof NewActivitySurveyList) {
+                                    ((NewActivitySurveyList) getActivity()).updateSurveyCount(surveyListFromServer.size());
+                                }
+
+
                                 for (Survey survey : surveyListFromServer) {
                                     addMarkers(survey.getLat(), survey.getLng(), survey);
                                 }
-                            } else {
-                                UIHelper.showError("Alert!", "No Surveys Available for BackCheck", _context);
                             }
-                        } else {
-                            UIHelper.showError("Alert!", "No Surveys Available for BackCheck", _context);
                         }
                     }
                 } else {
@@ -435,44 +410,27 @@ public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallb
             Marker marker1 = googleMap.addMarker(markerOptions);
             marker1.setTag(survey);
 
-            // --- RESTORED BOUNDARY CHECK LOGIC ---
+            // --- REMOVED BOUNDARY CHECK LOGIC ---
             googleMap.setOnMarkerClickListener(new GoogleMap.OnMarkerClickListener() {
                 @Override
                 public boolean onMarkerClick(@NonNull Marker marker) {
                     Survey survey1 = (Survey) marker.getTag();
                     if(survey1 != null ){
-                        if (ActivityCompat.checkSelfPermission(_context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-                            fusedLocationProviderClient.getLastLocation().addOnSuccessListener(location -> {
-                                if (location != null) {
-                                    double currentLat = location.getLatitude();
-                                    double currentLng = location.getLongitude();
-
-                                    // 1. Check Boundary
-                                    if (!isLocationInsidePolygon(currentLat, currentLng, polygonBoundary)) {
-                                        showBoundaryAlert();
-                                    } else {
-                                        // 2. Show Survey
-                                        List<DisplayMeta> displayMetaList = survey1.getDisplayMeta();
-                                        String alertMessage = "Survey Code:"+survey1.getResponseCode()+"\n"+
-                                                "Visit Date:"+Utility.DateFormatter(survey1.getStartDateTime())+"\n"+
-                                                "Sub Area:"+survey1.getSubAreaName()+"\n"+
-                                                "Record status:"+survey1.getRecordStatus();
-                                        if(displayMetaList != null){
-                                            String dpMessage = "";
-                                            for (int i = 0;i<displayMetaList.size();i++ ){
-                                                String message = "\n"+displayMetaList.get(i).getDisplayLabel()+":"+displayMetaList.get(i).getDispalyValue();
-                                                dpMessage = dpMessage + message;
-                                            }
-                                            showAlert("Survey",alertMessage+dpMessage,survey1);
-                                        }
-                                        else {
-                                            showAlert("Survey", alertMessage, survey1);
-                                        }
-                                    }
-                                } else {
-                                    Toast.makeText(_context, "Unable to get current location.", Toast.LENGTH_LONG).show();
-                                }
-                            });
+                        List<DisplayMeta> displayMetaList = survey1.getDisplayMeta();
+                        String alertMessage = "Survey Code:"+survey1.getResponseCode()+"\n"+
+                                "Visit Date:"+Utility.DateFormatter(survey1.getStartDateTime())+"\n"+
+                                "Sub Area:"+survey1.getSubAreaName()+"\n"+
+                                "Record status:"+survey1.getRecordStatus();
+                        if(displayMetaList != null){
+                            String dpMessage = "";
+                            for (int i = 0;i<displayMetaList.size();i++ ){
+                                String message = "\n"+displayMetaList.get(i).getDisplayLabel()+":"+displayMetaList.get(i).getDispalyValue();
+                                dpMessage = dpMessage + message;
+                            }
+                            showAlert("Survey",alertMessage+dpMessage,survey1);
+                        }
+                        else {
+                            showAlert("Survey", alertMessage, survey1);
                         }
                     }
                     return true;
@@ -553,21 +511,18 @@ public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallb
                     Log.d("Response:", response);
                     try {
                         JSONObject jsonObject = new JSONObject(response);
-                        if (!jsonObject.isNull("backCheckQuestionnaire")) {
-                            JSONObject questionnaireObject = jsonObject.getJSONObject("backCheckQuestionnaire");
-                            Intent intent = new Intent(_context, ActivitySurvey.class);
-                            BackCheckSurvey backCheckSurvey = getSurveyParameters();
-                            backCheckSurvey.setQnrJSON(questionnaireObject.getJSONObject("questionnaireJSON").toString());
-                            intent.putExtra("project", project);
-                            intent.putExtra("survey", survey);
-                            intent.putExtra("region", region);
-                            backCheckSurvey.setResponseCode(survey.getResponseCode());
-                            Gson gson = new Gson();
-                            keyValueDB.save("backCheckSurveyObject", gson.toJson(backCheckSurvey));
-                            _context.startActivity(intent);
-                        } else {
-                            UIHelper.showError("Error", "No Questionnaire Found", _context);
-                        }
+                        JSONObject questionnaireObject = jsonObject.getJSONObject("backCheckQuestionnaire");
+                        Intent intent = new Intent(_context, ActivitySurvey.class);
+
+                        BackCheckSurvey backCheckSurvey = getSurveyParameters();
+                        backCheckSurvey.setQnrJSON(questionnaireObject.getJSONObject("questionnaireJSON").toString());
+                        intent.putExtra("project", project);
+                        intent.putExtra("survey", survey);
+                        intent.putExtra("region", region);
+                        backCheckSurvey.setResponseCode(survey.getResponseCode());
+                        Gson gson = new Gson();
+                        keyValueDB.save("backCheckSurveyObject", gson.toJson(backCheckSurvey));
+                        _context.startActivity(intent);
                     } catch (Exception e){
                         e.printStackTrace();
                     }
@@ -653,5 +608,30 @@ public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallb
         backCheckSurvey.setStartTime(Utility.getCurrentDateTime());
         backCheckSurvey.setVisitMonth(waveName);
         return backCheckSurvey;
+    }
+
+
+    // Add this method
+    private void drawBoundary() {
+        if (region.getCordinates() != null) {
+            KML kml = KML.getKML(region.getCordinates());
+            if (kml.getBoundariesSet() != null && !kml.getBoundariesSet().isEmpty()) {
+                List<LatLng> latLngList = new ArrayList<>();
+                polygonBoundary.clear(); // clear old boundary data too
+                for (int i = 0; i < kml.getBoundariesSet().get(0).getCoordinates().size(); i++) {
+                    Coordinates coordinates = kml.getBoundariesSet().get(0).getCoordinates().get(i);
+                    LatLng latLng = new LatLng(coordinates.getLat(), coordinates.getLng());
+                    latLngList.add(latLng);
+                    polygonBoundary.add(latLng);
+                }
+                if (!latLngList.isEmpty()) {
+                    Polyline polyline = googleMap.addPolyline(new PolylineOptions().addAll(latLngList));
+                    polyline.setEndCap(new RoundCap());
+                    polyline.setWidth(POLYLINE_STROKE_WIDTH_PX);
+                    polyline.setColor(COLOR_BLACK_ARGB);
+                    polyline.setJointType(JointType.ROUND);
+                }
+            }
+        }
     }
 }

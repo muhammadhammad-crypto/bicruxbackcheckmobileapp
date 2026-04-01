@@ -50,6 +50,7 @@ public class NewActivitySurveyList extends AppCompatActivity {
     TextView lblWave;
     KeyValueDB keyValueDB;
     Toolbar toolbar;
+    TextView txtSurveyCount;
     User user;
     String REQUEST_ONE_OFF = "oneOff";
     String REQUEST_TRACKING = "tracking";
@@ -93,6 +94,7 @@ public class NewActivitySurveyList extends AppCompatActivity {
         toolbar.setTitleTextColor(Color.WHITE);
         toolbar.setSubtitleTextColor(Color.WHITE);
         RegionHirearchy = findViewById(R.id.regionHeirarchy);
+        txtSurveyCount = findViewById(R.id.txtSurveyCount);
 
         toolbar.setNavigationIcon(R.drawable.ic_arrow_back_black_24dp);
         _backCheckSurvey = new BackCheckSurvey();
@@ -258,6 +260,13 @@ public class NewActivitySurveyList extends AppCompatActivity {
         }
         else{
             UIHelper.showError("Error","Please Check Internet", NewActivitySurveyList.this);
+        }
+    }
+
+
+    public void updateSurveyCount(int count) {
+        if (txtSurveyCount != null) {
+            txtSurveyCount.setText("Total Surveys: " + count);
         }
     }
 

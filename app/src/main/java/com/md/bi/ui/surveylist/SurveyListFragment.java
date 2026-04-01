@@ -17,11 +17,14 @@ import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.ListView;
@@ -76,8 +79,9 @@ public class SurveyListFragment extends Fragment {
     SubArea region;
     KeyValueDB keyValueDB;
     User user;
+    EditText etSearch;
+    List<Survey> fullSurveyList = new ArrayList<>();
     String REQUEST_SHOPS = "shops";
-    String Request_Simple_Survey = "Simple_Survey";
     String REQUEST_SURVEYS = "survey";
     String REQUEST_BACK_CHECK_QUESTIONNAIRE = "questionnaire";
     String REQUEST_BACK_CHECK_TEMPLATE = "back_check_template";
@@ -103,8 +107,6 @@ public class SurveyListFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        // This ensures that whenever the user comes back to this screen (via Back button),
-        // the loading state is cleared and the list is clickable again.
         if (progressBar != null) {
             progressBar.setVisibility(View.GONE);
         }
@@ -119,9 +121,25 @@ public class SurveyListFragment extends Fragment {
         keyValueDB = new KeyValueDB(requireContext().getSharedPreferences(getResources().getString(R.string.keyValueDB), Context.MODE_PRIVATE));
 
         listviewSurveys = view.findViewById(R.id.listviewSurveys);
+
+        etSearch = view.findViewById(R.id.etSearch);
+
+        etSearch.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                filterSurveys(s.toString());
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {}
+        });
+
+
         progressBar = view.findViewById(R.id.progressBar);
 
-        // getSurveysFromServer();
         pullToRefresh = view.findViewById(R.id.pullToRefresh);
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(requireContext());
 
@@ -241,18 +259,14 @@ public class SurveyListFragment extends Fragment {
         if (polygon == null || polygon.isEmpty()) {
             return true;
         }
-
         int intersectCount = 0;
         for (int i = 0; i < polygon.size() - 1; i++) {
             LatLng vertex1 = polygon.get(i);
             LatLng vertex2 = polygon.get(i + 1);
-
             if (rayCastIntersect(latitude, longitude, vertex1, vertex2)) {
                 intersectCount++;
             }
         }
-
-        // Check closing segment (last point to first point)
         if (polygon.size() > 2) {
             LatLng vertex1 = polygon.get(polygon.size() - 1);
             LatLng vertex2 = polygon.get(0);
@@ -260,8 +274,36 @@ public class SurveyListFragment extends Fragment {
                 intersectCount++;
             }
         }
+        return (intersectCount % 2) == 1;
+    }
 
-        return (intersectCount % 2) == 1; // Odd = Inside, Even = Outside
+    private void filterSurveys(String text) {
+        // If the original list is empty, there is nothing to filter
+        if (fullSurveyList == null || fullSurveyList.isEmpty()) {
+            return;
+        }
+
+        List<Survey> filteredList = new ArrayList<>();
+
+        // If text is empty, show original full list
+        if (text == null || text.isEmpty()) {
+            filteredList.addAll(fullSurveyList);
+        } else {
+            String searchText = text.toLowerCase();
+            for (Survey survey : fullSurveyList) {
+
+                // FIXED: Convert long to String first, then check contains.
+                // We removed the null check because 'long' is a primitive and cannot be null.
+                String responseCodeStr = String.valueOf(survey.getResponseCode());
+
+                if (responseCodeStr.contains(searchText)) {
+                    filteredList.add(survey);
+                }
+            }
+        }
+
+        // Render the filtered list
+        renderSurveyList(filteredList);
     }
 
     private boolean rayCastIntersect(double pointLat, double pointLng, LatLng vertex1, LatLng vertex2) {
@@ -269,16 +311,13 @@ public class SurveyListFragment extends Fragment {
         double lng1 = vertex1.longitude;
         double lat2 = vertex2.latitude;
         double lng2 = vertex2.longitude;
-
         if ((lng1 > pointLng) == (lng2 > pointLng)) {
             return false;
         }
-
         double slope = (pointLat - lat1) * (lng2 - lng1) - (lat2 - lat1) * (pointLng - lng1);
         return (lng2 > lng1) ? (slope > 0) : (slope < 0);
     }
 
-    // --- UI HELPER: Show Out of Boundary Alert ---
     private void showBoundaryAlert() {
         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
         builder.setTitle("Out of Boundary")
@@ -289,15 +328,10 @@ public class SurveyListFragment extends Fragment {
                         dialog.dismiss();
                     }
                 })
-                .setCancelable(false); // Prevent clicking outside
-
+                .setCancelable(false);
         AlertDialog dialog = builder.create();
         dialog.show();
     }
-
-    // ==========================================================
-    // EXISTING METHODS BELOW (Unchanged logic, just structure)
-    // ==========================================================
 
     private void getBackCheckTemplate() {
         if (Utility.isNetworkAvailable(requireContext())) {
@@ -343,7 +377,6 @@ public class SurveyListFragment extends Fragment {
         return backCheckSurvey;
     }
 
-
     private void validateID(){
         switch (region.getLevel()){
             case 1: this.id = region.getCountryId(); break;
@@ -386,7 +419,7 @@ public class SurveyListFragment extends Fragment {
                     parameters.put("visitMonth", waveName);
                     parameters.put("level", region.getLevel());
                     parameters.put("surveyDate", selectedDate != null ? selectedDate : "");
-                    parameters.put("userId", interviewerId);     // Default 0
+                    parameters.put("userId", interviewerId);
                 } catch (JSONException e) {
                     e.printStackTrace();
                 }
@@ -408,6 +441,8 @@ public class SurveyListFragment extends Fragment {
                                             // e.g. {"success": true, "message": "Batch complete", "data": []}
                                             JSONObject backCheckObj = (JSONObject) backCheckSurveys;
                                             String message = backCheckObj.optString("message", "No surveys available");
+
+                                            // Use Alert instead of Toast
                                             UIHelper.showError("Alert!", message, requireContext());
                                             renderSurveyList(new ArrayList<>());
 
@@ -415,6 +450,7 @@ public class SurveyListFragment extends Fragment {
                                             // Normal case — array of surveys
                                             JSONArray jsonArray = (JSONArray) backCheckSurveys;
                                             List<Survey> surveyList = Survey.ConvertToSurveyList(jsonArray.toString());
+                                            fullSurveyList = new ArrayList<>(surveyList);
                                             renderSurveyList(surveyList);
                                         }
 
@@ -445,6 +481,7 @@ public class SurveyListFragment extends Fragment {
             }
         } else {
             List<Survey> surveyListFromServer = Survey.ConvertToSurveyList(json);
+            fullSurveyList = new ArrayList<>(surveyListFromServer);
             renderSurveyList(surveyListFromServer);
         }
     }
@@ -467,6 +504,11 @@ public class SurveyListFragment extends Fragment {
     }
 
     public void renderSurveyList(List<Survey> surveyList) {
+        // Add this block to update Activity
+        if (getActivity() instanceof NewActivitySurveyList) {
+            ((NewActivitySurveyList) getActivity()).updateSurveyCount(surveyList != null ? surveyList.size() : 0);
+        }
+
         SurveyListAdapter surveyListAdapter = new SurveyListAdapter(requireContext(), surveyList);
         listviewSurveys.setAdapter(surveyListAdapter);
     }
@@ -484,7 +526,7 @@ public class SurveyListFragment extends Fragment {
             String url = (String) params[0];
             try {
                 responseObject = new HttpHandler(url, requireContext()).getResponse();
-                final String finalResponse = responseObject; // Final string for inner classes
+                final String finalResponse = responseObject;
 
                 if (_request.equalsIgnoreCase(REQUEST_SHOPS)) {
                     JsonParser parser = new JsonParser();
@@ -534,6 +576,7 @@ public class SurveyListFragment extends Fragment {
                                         if (!jsonObject.isNull("BackCheckSurveys")) {
                                             final JSONArray json = jsonObject.getJSONArray("BackCheckSurveys");
                                             List<Survey> surveyListFromServer = Survey.ConvertToSurveyList(json.toString());
+                                            fullSurveyList = new ArrayList<>(surveyListFromServer);
                                             renderSurveyList(surveyListFromServer);
                                         } else {
                                             Toast.makeText(requireContext(), "No surveys available", Toast.LENGTH_SHORT).show();
@@ -650,6 +693,4 @@ public class SurveyListFragment extends Fragment {
         }
     }
 }
-
-
 
