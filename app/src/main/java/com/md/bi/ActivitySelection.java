@@ -226,8 +226,10 @@ public class ActivitySelection extends AppCompatActivity {
 
     private void getInterviewerList(){
         if (Utility.isNetworkAvailable(ActivitySelection.this)){
+            Log.d("error.hammad",project.getStudyType());
+
             String url = getString(R.string.baseURL_mobile)+"getInterviewersByRegionIdForBackcheck" + "/" + region.getId() + "/"
-                    + project.getId() + "/" + waveName;
+                    + project.getId() + "/" + waveName+ "/" + project.getStudyType();
             Log.d("Url", url);
             StringRequest stringRequest = new StringRequest(Request.Method.GET, url, new Response.Listener<String>() {
                 @Override
@@ -268,8 +270,9 @@ public class ActivitySelection extends AppCompatActivity {
 
     private void getInterviewerDates(int id){
         if (Utility.isNetworkAvailable(ActivitySelection.this)){
+            Log.d("error.hammad",project.getStudyType());
             String url = getString(R.string.baseURL_mobile) + "getSurveyDatesByInterviewerForBackcheck/" + id + "/" +
-                    project.getId() + "/" + waveName;
+                    project.getId() + "/" + waveName + "/" + project.getStudyType();
             Log.d("Url", url);
             StringRequest stringRequest = new StringRequest(Request.Method.GET, url, new Response.Listener<String>() {
                 @Override

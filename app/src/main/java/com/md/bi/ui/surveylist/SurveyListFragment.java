@@ -190,9 +190,11 @@ public class SurveyListFragment extends Fragment {
                         double currentLat = location.getLatitude();
                         double currentLng = location.getLongitude();
                         if (!isLocationInsidePolygon(currentLat, currentLng, polygonBoundary)) {
-                            progressBar.setVisibility(View.GONE);
-                            listviewSurveys.setEnabled(true);
-                            showBoundaryAlert();
+//                            progressBar.setVisibility(View.GONE);
+//                            listviewSurveys.setEnabled(true);
+//                            showBoundaryAlert();
+                            proceedWithSelection(parent, position);
+
                         } else {
                             proceedWithSelection(parent, position);
                         }

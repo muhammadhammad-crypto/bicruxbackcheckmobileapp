@@ -72,6 +72,7 @@ import com.md.bi.Model.Coordinates;
 import com.md.bi.Model.DisplayMeta;
 import com.md.bi.Model.KML;
 import com.md.bi.Model.Project;
+import com.md.bi.Model.Shop;
 import com.md.bi.Model.SubArea;
 import com.md.bi.Model.Survey;
 import com.md.bi.Model.User;
@@ -165,9 +166,13 @@ public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallb
         if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
             googleMap.setMyLocationEnabled(true);
             startLocationUpdates();
-
             // Call API V2
-            getSurveysFromServer();
+            if (project.getStudyType().equalsIgnoreCase(getString(R.string.studyTypeRetailAudit))) {
+                getShopsFromServer();
+            } else if (project.getStudyType().equalsIgnoreCase(getString(R.string.studyTypeSimpleSurvey))) {
+                getSurveysFromServer();
+            }
+
 
             FusedLocationProviderClient fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(requireContext());
             fusedLocationProviderClient.getLastLocation().addOnSuccessListener(location -> {
@@ -251,6 +256,79 @@ public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallb
     }
 
     // --- API Call (V2 POST) ---
+
+    public void getShopsFromServer() {
+            if(Utility.isNetworkAvailable(_context)){
+                ProgressDialog progressDialog = new ProgressDialog(_context);
+                progressDialog.setMessage("Getting Shops");
+                progressDialog.setIndeterminate(true);
+                progressDialog.setCancelable(false);
+                progressDialog.show();
+                RequestQueue requestQueue = Volley.newRequestQueue(requireContext());
+                validateID();
+
+                String url = getString(R.string.baseURL_mobile)+ "getRetailAuditResponsesForBackCheck"+ "/" + region.getId() + "/" + project.getId() + "/" + waveName;
+
+                Log.i("Url", url);
+                AppLogger.i("Getting Shops",url);
+
+                JSONObject parameters = new JSONObject();
+                try {
+                    parameters.put("regionId", id);
+                    parameters.put("projectId", project.getId());
+                    parameters.put("visitMonth", waveName);
+//                    parameters.put("level", region.getLevel());
+//                    parameters.put("surveyDate", selectedDate);
+//                    parameters.put("userId", interviewerId);
+                } catch (JSONException e){
+                    e.printStackTrace();
+                }
+                JsonObjectRequest jsonObjectRequest = new JsonObjectRequest(Request.Method.GET, url, parameters, new Response.Listener<JSONObject>() {
+                    @Override
+                    public void onResponse(JSONObject response) {
+                        Log.d("com.md.hammad","shops :"+response.toString());
+                        progressDialog.dismiss();
+                        renderShopList(response.toString());
+                    }
+                }, new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+                        progressDialog.dismiss();
+
+                        String statusCode = "0";
+                        String responseBody = "";
+                        String errorMessage = error.getMessage() != null ? error.getMessage() : "No error message";
+
+                        // Extract status code and body if network response is available
+                        if (error.networkResponse != null) {
+                            statusCode = String.valueOf(error.networkResponse.statusCode);
+                            try {
+                                responseBody = new String(error.networkResponse.data, "UTF-8");
+                            } catch (Exception e) {
+                                AppLogger.e("ErrorParsingBody", e.getMessage());
+                            }
+                        }
+
+                        // Log detailed info
+                        AppLogger.e("ExceptionGettingShops",
+                                "Status: " + statusCode +
+                                        ", Body: " + responseBody +
+                                        ", Message: " + errorMessage);
+
+                        // Show refined error to user
+                        UIHelper.showError("Alert!", "No Shops Available\n" +
+                                "Code: " + statusCode, _context);
+                    }
+
+                });
+                requestQueue.add(jsonObjectRequest);
+            } else {
+                UIHelper.showError("Alert","Please Check Internet Connection",_context);
+            }
+
+
+
+    }
     private void getSurveysFromServer(){
         if(Utility.isNetworkAvailable(_context)){
             ProgressDialog progressDialog = new ProgressDialog(_context);
@@ -299,6 +377,67 @@ public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallb
     }
 
     // --- JSON Parsing (Handle Array vs Object) ---
+
+    private void renderShopList(String json) {
+        try {
+            if (json != null && !json.isEmpty()) {
+                JSONObject jsonObject = new JSONObject(json);
+                if (!jsonObject.isNull("BackCheckSurveys")) {
+                    Object backCheckShops = jsonObject.get("BackCheckSurveys");
+                    if (googleMap != null) {
+                        googleMap.clear(); // Clear old markers
+                        drawBoundary();
+                    }
+                    // CASE 1: Standard List (JSONArray)
+                    if (backCheckShops instanceof JSONArray) {
+                        JSONArray jsonArray = (JSONArray) backCheckShops;
+                        ArrayList<Shop> shopListFromServer = Shop.ConvertToShopList(jsonArray.toString());
+Log.d("com.md.hammad",shopListFromServer.toString());
+                        if (getActivity() instanceof NewActivitySurveyList) {
+                            ((NewActivitySurveyList) getActivity()).updateSurveyCount(shopListFromServer.size());
+                        }
+
+                        for (Shop shop : shopListFromServer) {
+                            addMarkers(shop.getLat(), shop.getLng(), shop);
+                        }
+                    } else if (backCheckShops instanceof JSONObject) {
+                        JSONObject messageObject = (JSONObject) backCheckShops;
+
+                        // Show Alert instead of Toast for message
+                        if (messageObject.has("message")) {
+                            String msg = messageObject.getString("message");
+                            UIHelper.showError("Alert!", msg, _context);
+                        } else {
+                            // Fallback if no message found
+                            UIHelper.showError("Alert!", "No Shops Available for BackCheck", _context);
+                        }
+
+                        // Extract data if it exists within the object
+                        if (messageObject.has("data") && !messageObject.isNull("data")) {
+                            JSONArray dataArray = messageObject.getJSONArray("data");
+                            if (dataArray.length() > 0) {
+                                List<Shop> shopListFromServer = Shop.ConvertToShopList(dataArray.toString());
+
+                                if (getActivity() instanceof NewActivitySurveyList) {
+                                    ((NewActivitySurveyList) getActivity()).updateSurveyCount(shopListFromServer.size());
+                                }
+
+                                for (Shop shop : shopListFromServer) {
+                                    addMarkers(shop.getLat(), shop.getLng(), shop);
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    UIHelper.showError("Alert!", "No Shops Available for BackCheck", _context);
+                }
+            } else {
+                UIHelper.showError("Alert!", "No Shops Available for BackCheck", _context);
+            }
+        } catch (JSONException e) {
+            e.printStackTrace();
+        }
+    }
     private void renderSurveyList(String json) {
         try {
             if (json != null && !json.isEmpty()) {
@@ -438,6 +577,79 @@ public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallb
             });
         }
     }
+
+    private void addMarkers(double lat, double lng, Shop shop){
+        MarkerOptions markerOptions = null;
+        Drawable vectorDrawable;
+
+        if (runByBackCheckQuestionnaire) {
+            markerOptions = new MarkerOptions()
+                    .position(new LatLng(lat, lng))
+                    .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_RED));
+        } else {
+            if (shop.getRecordStatus().equalsIgnoreCase("pending")) {
+                markerOptions = new MarkerOptions()
+                        .position(new LatLng(lat, lng))
+                        .title("Pending")
+                        .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_BLUE));
+            } else if (shop.getRecordStatus().equalsIgnoreCase("Fail")) {
+                markerOptions = new MarkerOptions()
+                        .position(new LatLng(lat, lng))
+                        .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_YELLOW));
+            } else if (shop.getRecordStatus().equalsIgnoreCase("Pass")) {
+                markerOptions = new MarkerOptions()
+                        .position(new LatLng(lat, lng))
+                        .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_GREEN));
+            } else if (shop.getRecordStatus().equalsIgnoreCase("Reject")) {
+                markerOptions = new MarkerOptions()
+                        .position(new LatLng(lat, lng))
+                        .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_RED));
+            } else if (shop.getRecordStatus().equalsIgnoreCase("Redone")) {
+                vectorDrawable = getResources().getDrawable(R.drawable.baseline_pin_drop_24);
+                BitmapDescriptor vectorMarker = getBitmapDescriptorFromVector(vectorDrawable);
+                markerOptions = new MarkerOptions()
+                        .position(new LatLng(lat, lng))
+                        .icon(vectorMarker);
+            } else if (shop.getRecordStatus().equalsIgnoreCase("undelete")) {
+                markerOptions = new MarkerOptions()
+                        .position(new LatLng(lat, lng))
+                        .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_VIOLET));
+            }
+        }
+
+        if (markerOptions != null) {
+            Marker marker1 = googleMap.addMarker(markerOptions);
+            marker1.setTag(shop);
+
+            // --- REMOVED BOUNDARY CHECK LOGIC ---
+            googleMap.setOnMarkerClickListener(new GoogleMap.OnMarkerClickListener() {
+                @Override
+                public boolean onMarkerClick(@NonNull Marker marker) {
+                    Survey survey1 = (Survey) marker.getTag();
+                    if(survey1 != null ){
+                        List<DisplayMeta> displayMetaList = survey1.getDisplayMeta();
+                        String alertMessage = "Survey Code:"+survey1.getResponseCode()+"\n"+
+                                "Visit Date:"+Utility.DateFormatter(survey1.getStartDateTime())+"\n"+
+                                "Sub Area:"+survey1.getSubAreaName()+"\n"+
+                                "Record status:"+survey1.getRecordStatus();
+                        if(displayMetaList != null){
+                            String dpMessage = "";
+                            for (int i = 0;i<displayMetaList.size();i++ ){
+                                String message = "\n"+displayMetaList.get(i).getDisplayLabel()+":"+displayMetaList.get(i).getDispalyValue();
+                                dpMessage = dpMessage + message;
+                            }
+                            showAlert("Survey",alertMessage+dpMessage,survey1);
+                        }
+                        else {
+                            showAlert("Survey", alertMessage, survey1);
+                        }
+                    }
+                    return true;
+                }
+            });
+        }
+    }
+
 
     private BitmapDescriptor getBitmapDescriptorFromVector(Drawable vectorDrawable){
         int width = vectorDrawable.getIntrinsicWidth();

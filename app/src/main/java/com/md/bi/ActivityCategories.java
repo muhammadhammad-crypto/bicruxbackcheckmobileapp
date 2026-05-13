@@ -18,6 +18,7 @@ import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.AsyncTask;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.util.Log;
@@ -40,6 +41,7 @@ import com.koushikdutta.ion.Ion;
 import com.md.bi.Model.BackCheckRetailAudit;
 import com.md.bi.Model.Category;
 import com.md.bi.Model.Project;
+import com.md.bi.Model.SKU;
 import com.md.bi.Model.Shop;
 import com.md.bi.Model.SubArea;
 import com.md.bi.dataaccess.HttpHandler;
@@ -54,7 +56,11 @@ import org.json.JSONObject;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 public class ActivityCategories extends AppCompatActivity {
     MaterialButton btnNext;
@@ -82,6 +88,7 @@ public class ActivityCategories extends AppCompatActivity {
         btnNext.setOnClickListener(btnNext_OnClickListener);
         project = (Project)getIntent().getSerializableExtra("project");
         shop = (Shop) getIntent().getSerializableExtra("shop");
+        Log.d("hello", String.valueOf(shop.getId())+"////:"+shop.getVisitMonth());
         region = (SubArea) getIntent().getSerializableExtra("region");
         backCheckRetailAudit = (BackCheckRetailAudit) getIntent().getSerializableExtra("backCheckRetailAudit");
         toolbar.setTitle("Categories");
@@ -169,7 +176,7 @@ public class ActivityCategories extends AppCompatActivity {
         if (json.isEmpty()) {
             if (Utility.isNetworkAvailable(ActivityCategories.this)) {
                 String url = getString(R.string.baseURL_mobile) +
-                        getString(R.string.apiGetCategoriesAndSKU) + project.getId();
+                        getString(R.string.apiGetSKUByDailyRecordId) + shop.getId() +"/" + shop.getVisitMonth();
 
                 Log.i("Url", url);
 
@@ -365,6 +372,7 @@ public class ActivityCategories extends AppCompatActivity {
                     responseObject = new HttpHandler(url, ActivityCategories.this).getResponse();
                     JsonParser parser = new JsonParser();
                     String retVal = parser.parse(responseObject).toString();
+                    Log.d("hello",retVal);
                     final JSONObject json = new JSONObject(retVal);
                     final Gson gson = new Gson();
 
@@ -372,8 +380,10 @@ public class ActivityCategories extends AppCompatActivity {
                         @Override
                         public void run() {
                             try {
-                                JSONArray jsonArray =    json.getJSONArray("categories");
-                                List<Category> categoryList =   Category.ConvertToCategoryEntity(jsonArray.toString());
+                                JSONArray jsonArray =    json.getJSONArray("Skus");
+                                List<SKU> skus =   SKU.ConvertToList(jsonArray.toString());
+                                List<Category> categoryList = convertSKUListToDistinctCategoryList(skus);
+Log.d("Category",categoryList.toString());
                                 renderCategoryLayout(categoryList);
                             } catch (Exception e) {
                                 e.printStackTrace();
@@ -457,4 +467,43 @@ public class ActivityCategories extends AppCompatActivity {
             startActivity(i);
         }
     }
+    public List<Category> convertSKUListToDistinctCategoryList(List<SKU> skus) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            return skus.stream()
+                    .map(sku -> {
+                        Category cat = new Category();
+                        cat.setId(sku.getSetupCategoryId());
+                        cat.setName(sku.getCategory());
+                        return cat;
+                    })
+                    .filter(distinctByKey(Category::getId))
+                    .collect(Collectors.toList());
+        } else {
+            // Legacy support for versions below Nougat
+            Map<Integer, Category> distinctMap = new LinkedHashMap<>();
+
+            for (SKU sku : skus) {
+                int categoryId = sku.getSetupCategoryId();
+
+                // Only add if we haven't seen this ID yet
+                if (!distinctMap.containsKey(categoryId)) {
+                    Category cat = new Category();
+                    cat.setId(categoryId);
+                    cat.setName(sku.getCategory());
+                    distinctMap.put(categoryId, cat);
+                }
+            }
+
+            return new ArrayList<>(distinctMap.values());
+        }
+    }
+
+        public static <T> java.util.function.Predicate<T> distinctByKey(java.util.function.Function<? super T, ?> keyExtractor) {
+        Map<Object, Boolean> seen = new ConcurrentHashMap<>();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            return t -> seen.putIfAbsent(keyExtractor.apply(t), Boolean.TRUE) == null;
+        }
+            return null;
+        }
+
 }

@@ -21,6 +21,7 @@
     <string name="apiGetRegionsByLevelById">getRegionsByLevelById/</string>
     <string name="apiGetCategoriesAndSKU">getCategoriesByProjectId/</string>
     <string name="apiGetRegionMaxLevel">getLastLevelOfRegionByProject/</string>
+    <string name="apiGetSKUByDailyRecordId">getSkusByDailyRecordId/</string>
     <string name="apiOneOffSetting">projectClassificationOneOffSettingByProjectId</string>
     <string name="apiGetProjectWave">projectWaveSettingByProjectId</string>
     <string name="apiGetRetailAuditResponsesForBackCheck">getRetailAuditResponsesForBackCheck</string>

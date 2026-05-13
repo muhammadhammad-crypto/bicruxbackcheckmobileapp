@@ -78,8 +78,8 @@ public class ActivityShopProfile extends AppCompatActivity {
     ImageView shopFaciaImage;
     Bitmap bitmapShopFacia;
     boolean isLocationRequest = false;
-    RelativeLayout layoutClassification;
-    TextView lblClassification;
+//    RelativeLayout layoutClassification;
+//    TextView lblClassification;
     Toolbar toolbar;
     Project project;
     Shop shop;
@@ -92,12 +92,12 @@ public class ActivityShopProfile extends AppCompatActivity {
         keyValueDB = new KeyValueDB(getSharedPreferences(getResources().getString(R.string.keyValueDB), Context.MODE_PRIVATE));
         toolbar = (Toolbar)findViewById(R.id.toolbar);
         btnNext = (MaterialButton) findViewById(R.id.btnNext);
-        spinnerChannel = (Spinner)findViewById(R.id.spinnerChannel);
-        spinnerLMS = (Spinner)findViewById(R.id.spinnerClassification);
+//        spinnerChannel = (Spinner)findViewById(R.id.spinnerChannel);
+//        spinnerLMS = (Spinner)findViewById(R.id.spinnerClassification);
         btnShopFaciaImageCapture = (Button)findViewById(R.id.btnShopFaciaImageCapture);
         shopFaciaImage = (ImageView) findViewById(R.id.imgShopFacia);
-        layoutClassification = (RelativeLayout)findViewById(R.id.layoutClassification);
-        lblClassification = (TextView)findViewById(R.id.lblClassification);
+//        layoutClassification = (RelativeLayout)findViewById(R.id.layoutClassification);
+//        lblClassification = (TextView)findViewById(R.id.lblClassification);
         btnNext.setOnClickListener(btnNext_OnClickListener);
         btnShopFaciaImageCapture.setOnClickListener(btnShopFaciaImage_OnClickListener);
         toolbar.setTitle("Shop Profile");
@@ -112,61 +112,61 @@ public class ActivityShopProfile extends AppCompatActivity {
         initialize();
         locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
 
-        String channelArr[] = getResources().getStringArray(R.array.channelArray);
-        ArrayAdapter<String> spinnerChannelArrayAdapter = new ArrayAdapter<String>
-                (this, android.R.layout.simple_spinner_item,
-                        channelArr);
-        spinnerChannelArrayAdapter.setDropDownViewResource(android.R.layout
-                .simple_spinner_dropdown_item);
+//        String channelArr[] = getResources().getStringArray(R.array.channelArray);
+//        ArrayAdapter<String> spinnerChannelArrayAdapter = new ArrayAdapter<String>
+//                (this, android.R.layout.simple_spinner_item,
+//                        channelArr);
+//        spinnerChannelArrayAdapter.setDropDownViewResource(android.R.layout
+//                .simple_spinner_dropdown_item);
+//
+//        spinnerChannel.setAdapter(spinnerChannelArrayAdapter);
+//        spinnerChannel.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+//            @Override
+//            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+//                String item =(String) parent.getItemAtPosition(position);
+//                if (position == 1 || position == 2)
+//                {
+//                    backCheckRetailAudit.setChannel(item);
+////                    layoutClassification.setVisibility(View.VISIBLE);
+////                    lblClassification.setVisibility(View.VISIBLE);
+//                    ArrayAdapter<String> spinnerLMSArrayAdapter = new ArrayAdapter<String>
+//                            (ActivityShopProfile.this, android.R.layout.simple_spinner_item,
+//                                    getResources().getStringArray(R.array.LMSClassificationArray));
+//                    spinnerLMSArrayAdapter.setDropDownViewResource(android.R.layout
+//                            .simple_spinner_dropdown_item);
+//
+//                    spinnerLMS.setAdapter(spinnerLMSArrayAdapter);
+//                }
+//                else
+//                {
+//                    backCheckRetailAudit.setChannel(item);
+////                    layoutClassification.setVisibility(View.GONE);
+//                    lblClassification.setVisibility(View.GONE);
+//                }
+//            }
+//
+//
+//            @Override
+//            public void onNothingSelected(AdapterView<?> parent) {
+//
+//            }
+//        });
 
-        spinnerChannel.setAdapter(spinnerChannelArrayAdapter);
-        spinnerChannel.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                String item =(String) parent.getItemAtPosition(position);
-                if (position == 1 || position == 2)
-                {
-                    backCheckRetailAudit.setChannel(item);
-                    layoutClassification.setVisibility(View.VISIBLE);
-                    lblClassification.setVisibility(View.VISIBLE);
-                    ArrayAdapter<String> spinnerLMSArrayAdapter = new ArrayAdapter<String>
-                            (ActivityShopProfile.this, android.R.layout.simple_spinner_item,
-                                    getResources().getStringArray(R.array.LMSClassificationArray));
-                    spinnerLMSArrayAdapter.setDropDownViewResource(android.R.layout
-                            .simple_spinner_dropdown_item);
+//        spinnerLMS.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+//            @Override
+//            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+//                String item =(String) parent.getItemAtPosition(position);
+//                if (position!=0)
+//                {
+//                    backCheckRetailAudit.setShopClassification(item);
+//                }
+//            }
 
-                    spinnerLMS.setAdapter(spinnerLMSArrayAdapter);
-                }
-                else
-                {
-                    backCheckRetailAudit.setChannel(item);
-                    layoutClassification.setVisibility(View.GONE);
-                    lblClassification.setVisibility(View.GONE);
-                }
-            }
-
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-
-            }
-        });
-
-        spinnerLMS.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                String item =(String) parent.getItemAtPosition(position);
-                if (position!=0)
-                {
-                    backCheckRetailAudit.setShopClassification(item);
-                }
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-
-            }
-        });
+//            @Override
+//            public void onNothingSelected(AdapterView<?> parent) {
+//
+//            }
+//        });
     }
     private void initialize() {
         mFusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
@@ -550,19 +550,19 @@ public class ActivityShopProfile extends AppCompatActivity {
 //                return false;
 //            }
         }
-        if (spinnerChannel.getSelectedItemPosition() == 0)
-        {
-            Toast.makeText(ActivityShopProfile.this, "Please select channel", Toast.LENGTH_SHORT).show();
-            return false;
-        }
-        if (layoutClassification.getVisibility() == View.VISIBLE)
-        {
-            if (spinnerLMS.getSelectedItemPosition() == 0)
-            {
-                Toast.makeText(ActivityShopProfile.this, "Please select LMS Classification", Toast.LENGTH_SHORT).show();
-                return false;
-            }
-        }
+//        if (spinnerChannel.getSelectedItemPosition() == 0)
+//        {
+//            Toast.makeText(ActivityShopProfile.this, "Please select channel", Toast.LENGTH_SHORT).show();
+//            return false;
+//        }
+//        if (layoutClassification.getVisibility() == View.VISIBLE)
+//        {
+//            if (spinnerLMS.getSelectedItemPosition() == 0)
+//            {
+//                Toast.makeText(ActivityShopProfile.this, "Please select LMS Classification", Toast.LENGTH_SHORT).show();
+//                return false;
+//            }
+//        }
         return true;
     }
     private void uploadImage() {

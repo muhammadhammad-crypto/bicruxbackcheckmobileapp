@@ -61,103 +61,103 @@
             android:textColor="#FFFFFF"
             android:textSize="12dp" />
     </RelativeLayout>
-    <TextView
-        android:id="@+id/lblChannel"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="5dp"
-        android:layout_marginTop="5dp"
-        android:layout_marginEnd="5dp"
-        android:fontFamily="@font/roboto_condensed_bold"
-        android:gravity="center"
-        android:padding="5dp"
-        android:text="Channel"
-        android:layout_below="@+id/shopFaciaLayout"
-        android:textColor="@color/purple_500"
-        android:textSize="18dp" />
-    <RelativeLayout
-        android:id="@+id/layoutChannel"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
-        android:layout_marginTop="5dp"
-        android:layout_marginEnd="10dp"
-        android:layout_marginBottom="5dp"
-        android:background="@drawable/custom_edittext"
-        android:orientation="horizontal"
-        android:padding="7dp"
-        android:layout_below="@+id/lblChannel">
+<!--    <TextView-->
+<!--        android:id="@+id/lblChannel"-->
+<!--        android:layout_width="wrap_content"-->
+<!--        android:layout_height="wrap_content"-->
+<!--        android:layout_marginStart="5dp"-->
+<!--        android:layout_marginTop="5dp"-->
+<!--        android:layout_marginEnd="5dp"-->
+<!--        android:fontFamily="@font/roboto_condensed_bold"-->
+<!--        android:gravity="center"-->
+<!--        android:padding="5dp"-->
+<!--        android:text="Channel"-->
+<!--        android:layout_below="@+id/shopFaciaLayout"-->
+<!--        android:textColor="@color/purple_500"-->
+<!--        android:textSize="18dp" />-->
+<!--    <RelativeLayout-->
+<!--        android:id="@+id/layoutChannel"-->
+<!--        android:layout_width="match_parent"-->
+<!--        android:layout_height="wrap_content"-->
+<!--        android:layout_marginStart="10dp"-->
+<!--        android:layout_marginTop="5dp"-->
+<!--        android:layout_marginEnd="10dp"-->
+<!--        android:layout_marginBottom="5dp"-->
+<!--        android:background="@drawable/custom_edittext"-->
+<!--        android:orientation="horizontal"-->
+<!--        android:padding="7dp"-->
+<!--        android:layout_below="@+id/lblChannel">-->
 
-        <ImageView
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:layout_alignParentRight="true"
-            android:layout_centerVertical="true"
-            android:src="@drawable/dropdown" />
+<!--        <ImageView-->
+<!--            android:layout_width="30dp"-->
+<!--            android:layout_height="30dp"-->
+<!--            android:layout_alignParentRight="true"-->
+<!--            android:layout_centerVertical="true"-->
+<!--            android:src="@drawable/dropdown" />-->
 
-        <Spinner
-            android:id="@+id/spinnerChannel"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_centerVertical="true"
-            android:layout_gravity="center"
-            android:background="@android:color/transparent"
-            android:gravity="center"
-            android:spinnerMode="dropdown" />
-    </RelativeLayout>
-    <TextView
-        android:id="@+id/lblClassification"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="5dp"
-        android:layout_marginTop="5dp"
-        android:layout_marginEnd="5dp"
-        android:fontFamily="@font/roboto_condensed_bold"
-        android:gravity="center"
-        android:padding="5dp"
-        android:text="Classification"
-        android:layout_below="@+id/layoutChannel"
-        android:textColor="@color/purple_500"
-        android:textSize="18dp" />
+<!--        <Spinner-->
+<!--            android:id="@+id/spinnerChannel"-->
+<!--            android:layout_width="match_parent"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            android:layout_centerVertical="true"-->
+<!--            android:layout_gravity="center"-->
+<!--            android:background="@android:color/transparent"-->
+<!--            android:gravity="center"-->
+<!--            android:spinnerMode="dropdown" />-->
+<!--    </RelativeLayout>-->
+<!--    <TextView-->
+<!--        android:id="@+id/lblClassification"-->
+<!--        android:layout_width="wrap_content"-->
+<!--        android:layout_height="wrap_content"-->
+<!--        android:layout_marginStart="5dp"-->
+<!--        android:layout_marginTop="5dp"-->
+<!--        android:layout_marginEnd="5dp"-->
+<!--        android:fontFamily="@font/roboto_condensed_bold"-->
+<!--        android:gravity="center"-->
+<!--        android:padding="5dp"-->
+<!--        android:text="Classification"-->
+<!--        android:layout_below="@+id/layoutChannel"-->
+<!--        android:textColor="@color/purple_500"-->
+<!--        android:textSize="18dp" />-->
 
-    <RelativeLayout
-        android:id="@+id/layoutClassification"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@+id/lblClassification"
-        android:layout_marginStart="10dp"
-        android:layout_marginTop="5dp"
-        android:layout_marginEnd="10dp"
-        android:layout_marginBottom="5dp"
-        android:background="@drawable/custom_edittext"
-        android:orientation="horizontal"
-        android:padding="7dp">
+<!--    <RelativeLayout-->
+<!--        android:id="@+id/layoutClassification"-->
+<!--        android:layout_width="match_parent"-->
+<!--        android:layout_height="wrap_content"-->
+<!--        android:layout_below="@+id/lblClassification"-->
+<!--        android:layout_marginStart="10dp"-->
+<!--        android:layout_marginTop="5dp"-->
+<!--        android:layout_marginEnd="10dp"-->
+<!--        android:layout_marginBottom="5dp"-->
+<!--        android:background="@drawable/custom_edittext"-->
+<!--        android:orientation="horizontal"-->
+<!--        android:padding="7dp">-->
 
-        <ImageView
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:layout_alignParentRight="true"
-            android:layout_centerVertical="true"
-            android:src="@drawable/dropdown" />
+<!--        <ImageView-->
+<!--            android:layout_width="30dp"-->
+<!--            android:layout_height="30dp"-->
+<!--            android:layout_alignParentRight="true"-->
+<!--            android:layout_centerVertical="true"-->
+<!--            android:src="@drawable/dropdown" />-->
 
-        <Spinner
-            android:id="@+id/spinnerClassification"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_centerVertical="true"
-            android:layout_gravity="center"
-            android:background="@android:color/transparent"
-            android:gravity="center"
-            android:spinnerMode="dropdown" />
+<!--        <Spinner-->
+<!--            android:id="@+id/spinnerClassification"-->
+<!--            android:layout_width="match_parent"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            android:layout_centerVertical="true"-->
+<!--            android:layout_gravity="center"-->
+<!--            android:background="@android:color/transparent"-->
+<!--            android:gravity="center"-->
+<!--            android:spinnerMode="dropdown" />-->
 
-    </RelativeLayout>
+<!--    </RelativeLayout>-->
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnNext"
         style="@style/Widget.MaterialComponents.Button.Icon"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/layoutClassification"
+        android:layout_below="@id/shopFaciaLayout"
         android:layout_alignParentRight="true"
         android:layout_marginStart="10dp"
         android:layout_marginTop="10dp"
