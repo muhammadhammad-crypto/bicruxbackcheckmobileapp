@@ -547,12 +547,9 @@ public class ActivityRegions extends AppCompatActivity {
         user =  User.ConvertToUserEntityUser(keyValueDB.getValue("token",""));
     }
     private void getRegionsByUserByProject() {
-        String json = keyValueDB.getValue("project" + project.getId() + "_categories", "");
-        if (json.isEmpty()) {
             if (Utility.isNetworkAvailable(ActivityRegions.this)) {
                 String url = getString(R.string.baseURL_mobile) +
                         getString(R.string.apiUserRegions)+ user.getId() + "/" + project.getId();
-
                 Log.i("Url", url);
 
                 new AsyncHandler(REQUEST_ASSIGNED_REGION).execute(url);
@@ -560,9 +557,6 @@ public class ActivityRegions extends AppCompatActivity {
             } else {
                 UIHelper.showError("Alert!", "Please check Internet connection", ActivityRegions.this);
             }
-        } else {
-
-        }
     }
     private void getNextLevelRegion(int level,int regionId) {
 

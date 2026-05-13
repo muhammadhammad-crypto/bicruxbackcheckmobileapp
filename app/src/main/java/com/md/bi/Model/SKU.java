@@ -40,7 +40,7 @@ public class SKU implements Serializable {
     private int quantity;
     private int purchasePrice;
     private int consumerPrice;
-    private int flag;
+    private boolean flag;
     private String mobileTime;
     private int userId;
     private String image1;
@@ -294,11 +294,11 @@ public class SKU implements Serializable {
         this.consumerPrice = consumerPrice;
     }
 
-    public int getFlag() {
+    public boolean getFlag() {
         return flag;
     }
 
-    public void setFlag(int flag) {
+    public void setFlag(boolean flag) {
         this.flag = flag;
     }
 
@@ -544,7 +544,7 @@ public class SKU implements Serializable {
             sku.setQuantity(cursor.getInt(26));
             sku.setPurchasePrice(cursor.getInt(27));
             sku.setConsumerPrice(cursor.getInt(28));
-            sku.setFlag(cursor.getInt(29));
+            sku.setFlag(cursor.getInt(29) == 1);
             sku.setBarCode(cursor.getString(30));
             sku.setMobileTime(cursor.getString(31));
             sku.setUserId(cursor.getInt(32));

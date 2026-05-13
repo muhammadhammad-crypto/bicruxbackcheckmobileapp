@@ -35,7 +35,6 @@ import android.widget.Toast;
 import com.google.android.material.button.MaterialButton;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.koushikdutta.async.future.FutureCallback;
 import com.koushikdutta.ion.Ion;
 import com.md.bi.Model.BackCheckRetailAudit;
@@ -51,16 +50,14 @@ import com.md.bi.helper.Utility;
 import com.md.bi.logger.AppLogger;
 
 import org.json.JSONArray;
-import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Collectors;
 
 public class ActivityCategories extends AppCompatActivity {
     MaterialButton btnNext;
@@ -75,6 +72,8 @@ public class ActivityCategories extends AppCompatActivity {
     Shop shop;
     BackCheckRetailAudit backCheckRetailAudit;
     List<Category> categoryList;
+    List<Category> distinctCategoryList;
+    List<SKU> skus;
     List<Category> uploadedCategories;
     SubArea region;
     @Override
@@ -98,6 +97,7 @@ public class ActivityCategories extends AppCompatActivity {
         getCategories();
     }
 
+
     private View.OnClickListener btnNext_OnClickListener = new View.OnClickListener() {
         @Override
         public void onClick(View v) {
@@ -110,10 +110,10 @@ public class ActivityCategories extends AppCompatActivity {
         }
     };
 
-    private void renderCategoryLayout(List<Category> categoryList)
+    private void renderCategoryLayout(List<Category> list)
     {
         categoryLayout.removeAllViews();
-        for (int i =0; i < categoryList.size(); i++) {
+        for (int i = 0; i < list.size(); i++) {
             LayoutInflater inflater = LayoutInflater.from(ActivityCategories.this);
             final View rootView = inflater.inflate(R.layout.item_category, null);
             CheckBox checkBox = (CheckBox) rootView.findViewById(R.id.lblCategory);
@@ -121,7 +121,7 @@ public class ActivityCategories extends AppCompatActivity {
             Button btnImageCapture = (Button)rootView.findViewById(R.id.btnCategoryImage);
             btnImageCapture.setTag(rootView);
             btnImageCapture.setOnClickListener(categoryImage_OnClickListener);
-            Category category = categoryList.get(i);
+            Category category = list.get(i);
             checkBox.setText(category.getName());
             btnImageCapture.setEnabled(false);
             categoryImage.setEnabled(false);
@@ -129,15 +129,15 @@ public class ActivityCategories extends AppCompatActivity {
                 @Override
                 public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                     ViewGroup viewGroup = (ViewGroup) buttonView.getParent();
-                    CheckBox checkBox = (CheckBox) viewGroup.findViewById(R.id.lblCategory);
-                    ImageView categoryImage = (ImageView) viewGroup.findViewById(R.id.imgCategory);
-                    Button btnImageCapture = (Button)viewGroup.findViewById(R.id.btnCategoryImage);
+                    CheckBox cb = (CheckBox) viewGroup.findViewById(R.id.lblCategory);
+                    ImageView img = (ImageView) viewGroup.findViewById(R.id.imgCategory);
+                    Button btn = (Button)viewGroup.findViewById(R.id.btnCategoryImage);
                     if (isChecked) {
-                        btnImageCapture.setEnabled(true);
-                        categoryImage.setEnabled(true);
+                        btn.setEnabled(true);
+                        img.setEnabled(true);
                     } else {
-                        btnImageCapture.setEnabled(false);
-                        categoryImage.setEnabled(false);
+                        btn.setEnabled(false);
+                        img.setEnabled(false);
                     }
                 }
             });
@@ -149,7 +149,6 @@ public class ActivityCategories extends AppCompatActivity {
         final View rootView = currentView;
         CheckBox checkBox = (CheckBox) rootView.findViewById(R.id.lblCategory);
         ImageView categoryImage = (ImageView) rootView.findViewById(R.id.imgCategory);
-        Button btnImageCapture = (Button)findViewById(R.id.btnCategoryImage);
         categoryImage.setImageBitmap(bitmap);
         checkBox.setTag(path);
 
@@ -163,7 +162,10 @@ public class ActivityCategories extends AppCompatActivity {
             CheckBox checkBox = (CheckBox) rootView.findViewById(R.id.lblCategory);
             if (checkBox.isChecked()) {
                 category.setName(checkBox.getText().toString());
-                category.setFileName(checkBox.getTag().toString());
+                Object tag = checkBox.getTag();
+                if (tag != null) {
+                    category.setFileName(tag.toString());
+                }
                 categoryList.add(category);
             }
         }
@@ -172,21 +174,25 @@ public class ActivityCategories extends AppCompatActivity {
     }
 
     private void getCategories() {
-        String json = keyValueDB.getValue("project" + project.getId() + "_categories", "");
-        if (json.isEmpty()) {
-            if (Utility.isNetworkAvailable(ActivityCategories.this)) {
-                String url = getString(R.string.baseURL_mobile) +
-                        getString(R.string.apiGetSKUByDailyRecordId) + shop.getId() +"/" + shop.getVisitMonth();
-
-                Log.i("Url", url);
-
-                new AsyncHandler().execute(url);
-
-            } else {
-                UIHelper.showError("Alert!", "Please check Internet connection", ActivityCategories.this);
+        String json = keyValueDB.getValue("project" + project.getId()  + shop.getId() + shop.getVisitMonth() + "shop_distinct_categories", "");
+        if (!json.isEmpty()) {
+            List<Category> cachedList = Category.ConvertToCategoryEntity(json);
+            if (cachedList != null && !cachedList.isEmpty()) {
+                renderCategoryLayout(cachedList);
             }
-        } else {
+        }
 
+        if (Utility.isNetworkAvailable(ActivityCategories.this)) {
+            String visitMonth = shop.getVisitMonth() != null ? shop.getVisitMonth() : "";
+            String url = getString(R.string.baseURL_mobile) +
+                    getString(R.string.apiGetSKUByDailyRecordId) + shop.getId() + "/" + visitMonth.replace(" ", "%20");
+
+            Log.i("Url", url);
+
+            new AsyncHandler().execute(url);
+
+        } else if (json.isEmpty()) {
+            UIHelper.showError("Alert!", "Please check Internet connection", ActivityCategories.this);
         }
     }
 
@@ -244,7 +250,6 @@ public class ActivityCategories extends AppCompatActivity {
                     Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
                     intent.putExtra(MediaStore.EXTRA_OUTPUT, mImageCaptureUri);
                     startActivityForResult(intent, CAMERA_PIC_REQUEST);
-                //    activityState = "comingFromCamera";
 
                 }  else if (items[item].equals("Cancel")) {
                     dialog.dismiss();
@@ -279,7 +284,6 @@ public class ActivityCategories extends AppCompatActivity {
                 }
                 imageCompression.execute(path, Utility.imageFolderPath("Category"), path1);
                 setImage(path1+ ".jpg",scaled);
-                //  imagePath = path1 + ".jpg";
 
             }
         }
@@ -293,10 +297,6 @@ public class ActivityCategories extends AppCompatActivity {
         if (cameraPermission != PackageManager.PERMISSION_GRANTED) {
             listPermissionsNeeded.add(android.Manifest.permission.CAMERA);
         }
-//        if (ExtstorePermission != PackageManager.PERMISSION_GRANTED) {
-//            listPermissionsNeeded
-//                    .add(android.Manifest.permission.WRITE_EXTERNAL_STORAGE);
-//        }
         if (!listPermissionsNeeded.isEmpty()) {
             ActivityCompat.requestPermissions(context, listPermissionsNeeded
                             .toArray(new String[listPermissionsNeeded.size()]),
@@ -329,11 +329,7 @@ public class ActivityCategories extends AppCompatActivity {
         }
     }
     public class AsyncHandler extends AsyncTask<Object, Void, String> {
-
         ProgressDialog pDialog = null;
-        String _request;
-
-
 
         @Override
         protected void onPreExecute() {
@@ -342,62 +338,55 @@ public class ActivityCategories extends AppCompatActivity {
             pDialog.setIndeterminate(true);
             pDialog.setCancelable(false);
             pDialog.show();
+        }
 
+        @Override
+        protected String doInBackground(Object... params) {
+            String url = (String) params[0];
+            return new HttpHandler(url, ActivityCategories.this).getResponse();
         }
 
         @Override
         protected void onPostExecute(String result) {
-
-            if (pDialog.isShowing()) {
-
+            if (pDialog != null && pDialog.isShowing()) {
                 pDialog.dismiss();
             }
-            try {
 
-
-            } catch (Exception e) {
-                // TODO Auto-generated catch block
-                e.printStackTrace();
+            if (result == null || result.isEmpty()) {
+                Log.e("AsyncHandler", "Empty response");
+                return;
             }
-        }
-
-
-        @Override
-        protected String doInBackground(Object... params) {
-            String responseObject = null;
-            String url = (String) params[0];
 
             try {
-
-                    responseObject = new HttpHandler(url, ActivityCategories.this).getResponse();
-                    JsonParser parser = new JsonParser();
-                    String retVal = parser.parse(responseObject).toString();
-                    Log.d("hello",retVal);
-                    final JSONObject json = new JSONObject(retVal);
-                    final Gson gson = new Gson();
-
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            try {
-                                JSONArray jsonArray =    json.getJSONArray("Skus");
-                                List<SKU> skus =   SKU.ConvertToList(jsonArray.toString());
-                                List<Category> categoryList = convertSKUListToDistinctCategoryList(skus);
-Log.d("Category",categoryList.toString());
-                                renderCategoryLayout(categoryList);
-                            } catch (Exception e) {
-                                e.printStackTrace();
-                            }
-                        }
-                    });
-
+                Log.d("hello", result);
+                if (result.trim().startsWith("[")) {
+                    skus = SKU.ConvertToList(result);
+                } else {
+                    JSONObject json = new JSONObject(result);
+                    JSONArray jsonArray = json.has("Skus") ? json.getJSONArray("Skus") :
+                            (json.has("skus") ? json.getJSONArray("skus") : null);
+                    if (jsonArray != null) {
+                        skus = SKU.ConvertToList(jsonArray.toString());
+                    }
                 }
-             catch (JSONException e) {
+
+                if (skus != null) {
+                    keyValueDB.save("project" + project.getId() + shop.getId() +shop.getVisitMonth() + "skus_list",skus.toString());
+                    categoryList = distinctCategoryList =convertSKUListToDistinctCategoryList(skus);
+
+                    if (categoryList != null && !categoryList.isEmpty()) {
+                        keyValueDB.save("project" + project.getId()  + shop.getId() + shop.getVisitMonth() + "shop_distinct_categories", new Gson().toJson(categoryList));
+                        renderCategoryLayout(categoryList);
+                    } else {
+                        Log.d("Category", "No distinct categories found");
+                    }
+                } else {
+                    Log.d("Category", "No SKUs found or parsing failed");
+                }
+            } catch (Exception e) {
+                Log.e("AsyncHandler", "Error processing response: " + e.getMessage());
                 e.printStackTrace();
             }
-
-
-            return responseObject;
         }
     }
 
@@ -447,7 +436,7 @@ Log.d("Category",categoryList.toString());
                                 } else {
                                     if (pDialog.isShowing()) {
                                         pDialog.dismiss();
-                                        AppLogger.i("Exception category", e.getMessage());
+                                        if (e != null) AppLogger.i("Exception category", e.getMessage());
                                     }
                                 }
                             }
@@ -464,46 +453,35 @@ Log.d("Category",categoryList.toString());
             i.putExtra("shop", shop);
             i.putExtra("region", region);
             i.putExtra("backCheckRetailAudit", backCheckRetailAudit);
+            i.putExtra("skus", (Serializable) skus);
+//            i.putExtra("distinct_categories", (Serializable) distinctCategoryList);
+
             startActivity(i);
         }
     }
     public List<Category> convertSKUListToDistinctCategoryList(List<SKU> skus) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            return skus.stream()
-                    .map(sku -> {
-                        Category cat = new Category();
-                        cat.setId(sku.getSetupCategoryId());
-                        cat.setName(sku.getCategory());
-                        return cat;
-                    })
-                    .filter(distinctByKey(Category::getId))
-                    .collect(Collectors.toList());
-        } else {
-            // Legacy support for versions below Nougat
-            Map<Integer, Category> distinctMap = new LinkedHashMap<>();
+        if (skus == null || skus.isEmpty()) {
+            return new ArrayList<>();
+        }
 
-            for (SKU sku : skus) {
-                int categoryId = sku.getSetupCategoryId();
+        Map<String, Category> distinctMap = new LinkedHashMap<>();
 
-                // Only add if we haven't seen this ID yet
-                if (!distinctMap.containsKey(categoryId)) {
-                    Category cat = new Category();
-                    cat.setId(categoryId);
-                    cat.setName(sku.getCategory());
-                    distinctMap.put(categoryId, cat);
-                }
+        for (SKU sku : skus) {
+            String categoryName = sku.getCategory();
+            if (categoryName == null || categoryName.trim().isEmpty()) {
+                continue;
             }
 
-            return new ArrayList<>(distinctMap.values());
+            if (!distinctMap.containsKey(categoryName)) {
+                Category cat = new Category();
+                cat.setId(sku.getSetupCategoryId());
+                cat.setName(categoryName);
+                distinctMap.put(categoryName, cat);
+            }
         }
-    }
 
-        public static <T> java.util.function.Predicate<T> distinctByKey(java.util.function.Function<? super T, ?> keyExtractor) {
-        Map<Object, Boolean> seen = new ConcurrentHashMap<>();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            return t -> seen.putIfAbsent(keyExtractor.apply(t), Boolean.TRUE) == null;
-        }
-            return null;
-        }
+        Log.d("Category", "Total distinct categories filtered: " + distinctMap.size());
+        return new ArrayList<>(distinctMap.values());
+    }
 
 }

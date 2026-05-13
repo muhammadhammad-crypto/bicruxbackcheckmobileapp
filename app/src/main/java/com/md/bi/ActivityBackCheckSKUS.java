@@ -59,6 +59,12 @@ import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class ActivityBackCheckSKUS extends AppCompatActivity {
+    public enum ViewType {
+        OVERALL,
+        BYCATEGORY
+    }
+    ViewType viewType;
+    long backCheckSKUPercentage;
     KeyValueDB keyValueDB;
     Project project;
     MaterialButton btnSave;
@@ -69,6 +75,8 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
     String REQUEST_GET_SKUS = "backCheckSKUS";
     String REQUEST_SYNC = "backCheckDataSync";
     SubArea region;
+    List<SKU> skus;
+    List<Category>  distinctCategories;
     List<CategorySKUDistributionSettings> categorySKUDistributionSettingsList;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -81,6 +89,8 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
         shop = (Shop) getIntent().getSerializableExtra("shop");
         region = (SubArea) getIntent().getSerializableExtra("region");
         backCheckRetailAudit = (BackCheckRetailAudit) getIntent().getSerializableExtra("backCheckRetailAudit");
+        skus = (List<SKU>) getIntent().getSerializableExtra("skus");
+//        distinctCategories = (List<Category>) getIntent().getSerializableExtra("distinct_categories");
         toolbar.setTitle("Back Check SKUS");
         toolbar.setSubtitle("SKUS");
         toolbar.setTitleTextColor(Color.WHITE);
@@ -88,9 +98,25 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
         toolbar.setNavigationIcon(R.drawable.ic_arrow_back_black_24dp);
         categoryLayout = (LinearLayout)findViewById(R.id.categoryLayout);
         btnSave.setOnClickListener(btnSave_OnClickListener);
+        getRetailAuditBackCheckSettings();
         StartRecording();
         getBackCheckSKUS();
     }
+
+    private void getRetailAuditBackCheckSettings(){
+        backCheckSKUPercentage = 20;
+        viewType = ViewType.OVERALL;
+    }
+    private void initializing(){
+        int skusCount = skus.size();
+        int skusPerCategory;
+        if(viewType.equals(ViewType.OVERALL)){
+             skusPerCategory = Math.toIntExact(skusCount * (backCheckSKUPercentage / 100));
+
+        }
+    }
+
+
     private void StartRecording() {
 
         try {
@@ -354,7 +380,7 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
                 sku.setProjectId(sku.getProjectId());
                 sku.setSkuId(sku.getSkuId());
                 sku.setRetailAuditStockId(sku.getRetailAuditStockId());
-                sku.setFlag(1);
+                sku.setFlag(true);
                 if (sku.getSkuStatus().equalsIgnoreCase("SHOP_SKU")) {
                     shopSKUSList.add(sku);
                 } else if (sku.getSkuStatus().equalsIgnoreCase("BACK_CHECK_SKU")) {
@@ -615,6 +641,7 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
                     responseObject = new HttpHandler(url, ActivityBackCheckSKUS.this).getResponse();
                     JsonParser parser = new JsonParser();
                     String retVal = parser.parse(responseObject).toString();
+                    Log.d("hello.skus",retVal);
                     final JSONObject json = new JSONObject(retVal);
                     final Gson gson = new Gson();
 
@@ -624,7 +651,7 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
                             try {
 
                                 BackCheckSkus backCheckSkusObj = BackCheckSkus.ConvertToBackCheckSKUS(json.getJSONObject("BackCheckSkus").toString());
-
+//sss
                                 List<SKU> skus = new ArrayList<>();
                                 skus = backCheckSkusObj.getBackCheckSKUJSON();
                                 List<SKU> finalSKUList = new ArrayList<>();
