@@ -29,6 +29,7 @@ import com.google.gson.JsonParser;
 import com.koushikdutta.async.future.FutureCallback;
 import com.koushikdutta.ion.Ion;
 import com.md.bi.Model.BackCheckRetailAudit;
+import com.md.bi.Model.BackCheckSKUSetting;
 import com.md.bi.Model.BackCheckSkus;
 import com.md.bi.Model.Category;
 import com.md.bi.Model.CategorySKUDistributionSettings;
@@ -51,9 +52,11 @@ import org.json.JSONObject;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
@@ -63,8 +66,8 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
         OVERALL,
         BYCATEGORY
     }
-    ViewType viewType;
-    long backCheckSKUPercentage;
+    ViewType viewType = ViewType.OVERALL;
+    long backCheckSKUPercentage = 20;
     KeyValueDB keyValueDB;
     Project project;
     MaterialButton btnSave;
@@ -72,12 +75,15 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
     Toolbar toolbar;
     Shop shop;
     BackCheckRetailAudit backCheckRetailAudit;
-    String REQUEST_GET_SKUS = "backCheckSKUS";
+    BackCheckSKUSetting backCheckSKUSetting;
+    String REQUEST_GET_SKUS_SETTINGS = "backCheckSKUSSettings";
     String REQUEST_SYNC = "backCheckDataSync";
     SubArea region;
     List<SKU> skus;
     List<Category>  distinctCategories;
     List<CategorySKUDistributionSettings> categorySKUDistributionSettingsList;
+    int skusCount ;
+    Map<String, Integer> categorySKUCountsMap;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -90,6 +96,7 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
         region = (SubArea) getIntent().getSerializableExtra("region");
         backCheckRetailAudit = (BackCheckRetailAudit) getIntent().getSerializableExtra("backCheckRetailAudit");
         skus = (List<SKU>) getIntent().getSerializableExtra("skus");
+        Log.d("hello",skus.toString());
 //        distinctCategories = (List<Category>) getIntent().getSerializableExtra("distinct_categories");
         toolbar.setTitle("Back Check SKUS");
         toolbar.setSubtitle("SKUS");
@@ -100,19 +107,43 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
         btnSave.setOnClickListener(btnSave_OnClickListener);
         getRetailAuditBackCheckSettings();
         StartRecording();
-        getBackCheckSKUS();
+        Log.d("hello", "Waiting for settings...");
     }
 
     private void getRetailAuditBackCheckSettings(){
-        backCheckSKUPercentage = 20;
-        viewType = ViewType.OVERALL;
+        getBackCheckSKUSSettings();
     }
     private void initializing(){
-        int skusCount = skus.size();
-        int skusPerCategory;
-        if(viewType.equals(ViewType.OVERALL)){
-             skusPerCategory = Math.toIntExact(skusCount * (backCheckSKUPercentage / 100));
-
+         skusCount = skus.size();
+         distinctCategories = backCheckRetailAudit.getCategoryList();
+         categorySKUCountsMap = new HashMap<>();
+       
+        if(ViewType.OVERALL.equals(viewType)){
+             int totalBackCheckCount = (int) (skusCount * (backCheckSKUPercentage / 100.0));
+             if (distinctCategories != null && !distinctCategories.isEmpty()) {
+                 int baseCount = totalBackCheckCount / distinctCategories.size();
+                 int remainder = totalBackCheckCount % distinctCategories.size();
+                 for (int i = 0; i < distinctCategories.size(); i++) {
+                     int count = baseCount;
+                     if (i == 0) {
+                         count += remainder;
+                     }
+                     categorySKUCountsMap.put(distinctCategories.get(i).getName(), count);
+                 }
+             }
+        }else if(viewType.equals(ViewType.BYCATEGORY)){
+            if (distinctCategories != null) {
+                for (Category category : distinctCategories) {
+                    List<SKU> skusInCategory = getCategoryWiseData(category, skus);
+                    int allowedCount = (int) (skusInCategory.size() * (backCheckSKUPercentage / 100.0));
+                    categorySKUCountsMap.put(category.getName(), allowedCount);
+                }
+            }
+        }
+        if (skus != null && distinctCategories != null) {
+            List<SKU> updatedSkus = getUpdatedSKUs(skus);
+            Collections.shuffle(updatedSkus);
+            renderSKUs(updatedSkus, distinctCategories);
         }
     }
 
@@ -174,20 +205,6 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
            }
         }
     };
-    private void getBackCheckSKUS() {
-
-        if (Utility.isNetworkAvailable(ActivityBackCheckSKUS.this)) {
-            String url = getString(R.string.baseURL_mobile) +
-                    getString(R.string.apiGetBackCheckSkusByProjectId) + project.getId();
-
-            Log.i("Url", url);
-
-            new AsyncHandler(REQUEST_GET_SKUS).execute(url);
-
-        } else {
-            UIHelper.showError("Alert!", "Please check Internet connection", ActivityBackCheckSKUS.this);
-        }
-    }
 
     private List<SKU> getCategoryWiseData(Category category,List<SKU> skus)
     {
@@ -253,19 +270,49 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
             TextView lblCategory = (TextView) categoryRootView.findViewById(R.id.lblCategory);
             LinearLayout skuLayout = (LinearLayout) categoryRootView.findViewById(R.id.skuLayout);
             lblCategory.setText(categoryList.get(k).getName());
+
+            int limit = 0;
+            if (categorySKUCountsMap != null && categorySKUCountsMap.containsKey(categoryList.get(k).getName())) {
+                limit = categorySKUCountsMap.get(categoryList.get(k).getName());
+            }
+            int renderedCount = 0;
+
             for (int i = 0; i < backCheckSkusList.size(); i++) {
                 if (categoryList.get(k).getName().equalsIgnoreCase(backCheckSkusList.get(i).getCategory())) {
+
+                    if (renderedCount >= limit) {
+                        break;
+                    }
+
                     LayoutInflater inflaterSKU = LayoutInflater.from(ActivityBackCheckSKUS.this);
                     final View rootView = inflaterSKU.inflate(R.layout.item_skus, null);
                     SKU sku = backCheckSkusList.get(i);
                     Spinner spinnerND = (Spinner) rootView.findViewById(R.id.spinnerND);
                     TextView lblSKU = (TextView) rootView.findViewById(R.id.lblSKU);
                     if (sku.getSkuStatus() != null && sku.getSkuStatus().equalsIgnoreCase("SHOP_SKU")) {
-                        lblSKU.setText(sku.getSkuId() + "-" + sku.getDisplayName());
+                        lblSKU.setText(sku.getSkuDisplayName());
+
                     } else {
-                        lblSKU.setText(sku.getId() + "-" + sku.getDisplayName());
+                        lblSKU.setText( sku.getSkuDisplayName());
                     }
                     lblSKU.setTag(sku);
+//
+//                    EditText editTextStockFront = (EditText) rootView.findViewById(R.id.editTextStockFront);
+//                    EditText editTextStockBack = (EditText) rootView.findViewById(R.id.editTextStockBack);
+//                    EditText editTextFacing = (EditText) rootView.findViewById(R.id.editTextFacing);
+//                    EditText editTextQty = (EditText) rootView.findViewById(R.id.editTextQty);
+//                    EditText editTextPP = (EditText) rootView.findViewById(R.id.editTextPP);
+//                    EditText editTextCP = (EditText) rootView.findViewById(R.id.editTextCP);
+//
+//                    if (backCheckSKUSetting != null && backCheckSKUSetting.getGridData() != null) {
+//                        editTextStockFront.setVisibility(backCheckSKUSetting.getGridData().getStockFront() > 0 ? View.VISIBLE : View.GONE);
+//                        editTextStockBack.setVisibility(backCheckSKUSetting.getGridData().getStockBack() > 0 ? View.VISIBLE : View.GONE);
+//                        editTextFacing.setVisibility(backCheckSKUSetting.getGridData().getFacing() > 0 ? View.VISIBLE : View.GONE);
+//                        editTextQty.setVisibility(backCheckSKUSetting.getGridData().getQuantity() > 0 ? View.VISIBLE : View.GONE);
+//                        editTextPP.setVisibility(backCheckSKUSetting.getGridData().getPurchasePrice() > 0 ? View.VISIBLE : View.GONE);
+//                        editTextCP.setVisibility(backCheckSKUSetting.getGridData().getConsumerPrice() > 0 ? View.VISIBLE : View.GONE);
+//                    }
+
                     ArrayAdapter<String> spinnerMysteryArrayAdapter = new ArrayAdapter<String>(this, R.layout.spinner_item, R.id.lblName, getResources().getStringArray(R.array.arrayOfNdD));
                     spinnerND.setAdapter(spinnerMysteryArrayAdapter);
                     spinnerND.setTag(rootView);
@@ -340,6 +387,7 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
                         }
                     });
                     skuLayout.addView(rootView);
+                    renderedCount++;
                 }
 
             }
@@ -395,6 +443,20 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
         uploadAudio();
     }
 
+    private void getBackCheckSKUSSettings() {
+
+        if (Utility.isNetworkAvailable(ActivityBackCheckSKUS.this)) {
+            String url = getString(R.string.baseURL_mobile) +
+                    getString(R.string.apiGetBackCheckSkusByProjectId) + project.getId();
+
+            Log.i("Url", url);
+
+            new AsyncHandler(REQUEST_GET_SKUS_SETTINGS).execute(url);
+
+        } else {
+            UIHelper.showError("Alert!", "Please check Internet connection", ActivityBackCheckSKUS.this);
+        }
+    }
 
     private boolean validate() {
         SKU sku = null;
@@ -428,44 +490,26 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
                 //&& StockBack == 0
                 if (spinnerND.getSelectedItemPosition() == 1) {
 
-                    if (StockFront == 0) {
-                        Toast.makeText(ActivityBackCheckSKUS.this, "Please fill " + editTextStockFront.getHint().toString() + "" + lblSKU.getText().toString(), Toast.LENGTH_SHORT).show();
-                        return false;
+                    if (backCheckSKUSetting != null && backCheckSKUSetting.getGridData() != null && backCheckSKUSetting.getGridData().getStockFront() > 0) {
+                        if (StockFront == 0) {
+                            Toast.makeText(ActivityBackCheckSKUS.this, "Please fill " + editTextStockFront.getHint().toString() + "" + lblSKU.getText().toString(), Toast.LENGTH_SHORT).show();
+                            return false;
+                        }
                     }
-//                if (StockFront == 0 && StockFacing == 0  )
-//                {
-//                    Toast.makeText(ActivityRetailAudit.this, "Please fill at least one option(Stock Back,Stock Front, Stock Facing)  " + lblSKU.getText().toString(), Toast.LENGTH_SHORT).show();
-//                    return false;
-//                }
-//                if (StockQty == 0) {
-//                    Toast.makeText(ActivityRetailAudit.this, "Please fill Past 30 Purchases of  " + lblSKU.getText().toString(), Toast.LENGTH_SHORT).show();
-//                    return false;
-//                }
-                    if (PP == 0) {
-                        Toast.makeText(ActivityBackCheckSKUS.this, "Please fill " + editTextPP.getHint().toString() + " of  " + lblSKU.getText().toString(), Toast.LENGTH_SHORT).show();
-                        return false;
-                    }
-//                    if (CP == 0) {
-//                        Toast.makeText(ActivityBackCheckSKUS.this, "Please fill " + editTextCP.getHint().toString() + " of  " + lblSKU.getText().toString(), Toast.LENGTH_SHORT).show();
-//                        return false;
-//                    }
-//                if (MRP == 0) {
-//                    Toast.makeText(ActivityRetailAudit.this, "Please fill MRP of  " + lblSKU.getText().toString(), Toast.LENGTH_SHORT).show();
-//                    return false;
-//                }
-//                if (MRP < PP) {
-//                    Toast.makeText(ActivityRetailAudit.this, "Please check MRP Price of  " + lblSKU.getText().toString(), Toast.LENGTH_SHORT).show();
-//                    return false;
-//                }
-                    if (CP < PP) {
-                        Toast.makeText(ActivityBackCheckSKUS.this, "Please check " + editTextCP.getHint().toString() + " of  " + lblSKU.getText().toString(), Toast.LENGTH_SHORT).show();
-                        return false;
-                    }
-//                if (StockFront < StockFacing) {
-//                    Toast.makeText(ActivityBackCheckSKUS.this, "Current Stock Front should be greater than Facing Count " + lblSKU.getText().toString(), Toast.LENGTH_SHORT).show();
-//                    return false;
-//                }
 
+                    if (backCheckSKUSetting != null && backCheckSKUSetting.getGridData() != null && backCheckSKUSetting.getGridData().getPurchasePrice() > 0) {
+                        if (PP == 0) {
+                            Toast.makeText(ActivityBackCheckSKUS.this, "Please fill " + editTextPP.getHint().toString() + " of  " + lblSKU.getText().toString(), Toast.LENGTH_SHORT).show();
+                            return false;
+                        }
+                    }
+
+                    if (backCheckSKUSetting != null && backCheckSKUSetting.getGridData() != null && backCheckSKUSetting.getGridData().getConsumerPrice() > 0) {
+                        if (CP < PP) {
+                            Toast.makeText(ActivityBackCheckSKUS.this, "Please check " + editTextCP.getHint().toString() + " of  " + lblSKU.getText().toString(), Toast.LENGTH_SHORT).show();
+                            return false;
+                        }
+                    }
                 }
 
             }
@@ -603,8 +647,8 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
         @Override
         protected void onPreExecute() {
             pDialog = new ProgressDialog(ActivityBackCheckSKUS.this);
-            if (_request.equalsIgnoreCase(REQUEST_GET_SKUS)) {
-                pDialog.setMessage("Getting SKUS");
+            if (_request.equalsIgnoreCase(REQUEST_GET_SKUS_SETTINGS)) {
+                pDialog.setMessage("Getting SKUS Settings");
             } else {
                 pDialog.setMessage("Saving Data");
             }
@@ -637,53 +681,36 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
             String url = (String) params[0];
 
             try {
-                if (_request.equalsIgnoreCase(REQUEST_GET_SKUS)) {
+                if (_request.equalsIgnoreCase(REQUEST_GET_SKUS_SETTINGS)) {
                     responseObject = new HttpHandler(url, ActivityBackCheckSKUS.this).getResponse();
                     JsonParser parser = new JsonParser();
                     String retVal = parser.parse(responseObject).toString();
                     Log.d("hello.skus",retVal);
                     final JSONObject json = new JSONObject(retVal);
-                    final Gson gson = new Gson();
 
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
                             try {
 
-                                BackCheckSkus backCheckSkusObj = BackCheckSkus.ConvertToBackCheckSKUS(json.getJSONObject("BackCheckSkus").toString());
-//sss
-                                List<SKU> skus = new ArrayList<>();
-                                skus = backCheckSkusObj.getBackCheckSKUJSON();
-                                List<SKU> finalSKUList = new ArrayList<>();
-                                for (int k = 0; k < backCheckRetailAudit.getCategoryList().size(); k++) {
-                                    Category category = backCheckRetailAudit.getCategoryList().get(k);
-                                    List<SKU> backCheckSKUs = getCategoryWiseData(category, getUpdatedSKUs(skus));
-                                    List<SKU> shopSKUs = getCategoryWiseData(category, getUpdatedShopSKUs(shop.getRetailAudit_Stocks()));
-                                    int backCheckCount = getBackCheckSKUSByCategoryDistribution(category, backCheckSkusObj.getCategoryDistributionSetting());
-                                    int shopSKUCount = getShopSKUSByCategoryDistribution(category, backCheckSkusObj.getCategoryDistributionSetting());
-                                    if (backCheckSKUs.size() > 1) {
-                                        finalSKUList.addAll(pickNRandomElements(backCheckSKUs, backCheckCount));
+                                JSONObject backCheckSkus = json.getJSONObject("BackCheckSkus");
+                                JSONObject backCheckSkusSettingsJson = backCheckSkus.getJSONObject("backCheckSKUSetting");
+                                Log.d("hello00",backCheckSkusSettingsJson.toString());
+                                backCheckSKUSetting = BackCheckSKUSetting.convertToBackCheckSKUSetting(backCheckSkusSettingsJson.toString());
+
+                                if (backCheckSKUSetting != null && backCheckSKUSetting.getBackcheckSettings() != null) {
+                                    backCheckSKUPercentage = backCheckSKUSetting.getBackcheckSettings().getSkuThreshold();
+                                    String segment = backCheckSKUSetting.getBackcheckSettings().getSkuSegment();
+                                    Log.d("hello00"+String.valueOf(backCheckSKUPercentage),segment);
+                                    if (segment.equalsIgnoreCase("overall")) {
+                                        viewType = ViewType.OVERALL;
                                     } else {
-                                        finalSKUList.addAll(backCheckSKUs);
+                                        viewType = ViewType.BYCATEGORY;
                                     }
-
-
-                                    if (shopSKUs.size() > 1 && shopSKUs.size() > shopSKUCount ) {
-                                        finalSKUList.addAll(pickNRandomElements(shopSKUs, shopSKUCount));
-                                    } else {
-                                        finalSKUList.addAll(shopSKUs);
-                                    }
-
                                 }
-                                Set<SKU> unique = new HashSet<SKU>();
-                               // List<SKU> uniqueSKUS = pickNRandomElements(getUpdatedSKUs(skus),4);
-                               // List<SKU> uniqueSKUS = getUniqueSKUS(shop.getRetailAudit_Stocks(), getUpdatedSKUs(skus));
-                                getSkipSKUs(finalSKUList, shop.getRetailAudit_Stocks());
-                                for (int i =0; i < finalSKUList.size(); i++)
-                                {
-                                    unique.add(finalSKUList.get(i));
-                                }
-                                renderSKUs(removeDuplicates(finalSKUList),backCheckRetailAudit.getCategoryList());
+
+                                initializing();
+
                             } catch (Exception e) {
                                 e.printStackTrace();
                                 UIHelper.showError("Error",e.getMessage(),ActivityBackCheckSKUS.this);

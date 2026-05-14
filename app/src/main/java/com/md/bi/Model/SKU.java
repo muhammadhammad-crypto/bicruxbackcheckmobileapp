@@ -9,10 +9,10 @@ import java.io.Serializable;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 
-public class SKU implements Serializable {
+public class    SKU implements Serializable {
     private int id;
     private int skuId;
-    private String displayName;
+    private String skuDisplayName;
     private String tags;
     private String category;
     private String subCategory;
@@ -53,7 +53,14 @@ public class SKU implements Serializable {
     private String skuStatus;
     private String visitMonth;
     private long retailAuditStockId;
-
+    @Override
+    public String toString() {
+        return "SKU{" +
+                "id='" + id + '\'' +
+                ", name='" + skuDisplayName + '\'' +
+                ", price=" + purchasePrice +
+                '}';
+    }
     public int getId() {
         return id;
     }
@@ -70,12 +77,12 @@ public class SKU implements Serializable {
         this.skuId = skuId;
     }
 
-    public String getDisplayName() {
-        return displayName;
+    public String getSkuDisplayName() {
+        return skuDisplayName;
     }
 
-    public void setDisplayName(String displayName) {
-        this.displayName = displayName;
+    public void setSkuDisplayName(String displayName) {
+        this.skuDisplayName = displayName;
     }
 
     public String getTags() {
@@ -517,7 +524,7 @@ public class SKU implements Serializable {
             // AppLogger.i("DB cursor", ""+cursor.getColumnCount());
             sku.setId(cursor.getInt(0));
             sku.setShopCode(cursor.getLong(1));
-            sku.setDisplayName(cursor.getString(2));
+            sku.setSkuDisplayName(cursor.getString(2));
             sku.setTags(cursor.getString(3));
             sku.setSkuId(cursor.getInt(4));
             sku.setCategory(cursor.getString(5));

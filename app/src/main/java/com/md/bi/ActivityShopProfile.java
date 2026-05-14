@@ -254,10 +254,10 @@ public class ActivityShopProfile extends AppCompatActivity {
     private View.OnClickListener btnNext_OnClickListener = new View.OnClickListener() {
         @Override
         public void onClick(View v) {
-            if (validate()) {
+//            if (validate()) {
                 uploadImage();
 
-            }
+//            }
 //            Intent i = new Intent(ActivityShopProfile.this, ActivityCategories.class);
 //            i.putExtra("project", project);
 //            i.putExtra("shop", shop);
