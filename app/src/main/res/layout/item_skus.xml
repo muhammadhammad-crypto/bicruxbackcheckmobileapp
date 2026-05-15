@@ -71,8 +71,23 @@
             android:inputType="number"
             android:maxLength="3"
             android:padding="4dp" />
-
         <EditText
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:id="@+id/editTextOpenUnits"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_margin="2dp"
+            android:layout_weight="1"
+            android:background="@drawable/custom_edittext"
+            android:digits="1234567890"
+            android:gravity="center"
+            android:hint="St(F)"
+            android:imeOptions="flagNoExtractUi|actionNext"
+            android:inputType="number"
+            android:maxLength="3"
+            android:padding="4dp" />
+       <EditText
             android:singleLine="true"
             android:ellipsize="end"
             android:id="@+id/editTextStockBack"
@@ -101,7 +116,6 @@
             android:digits="1234567890"
             android:gravity="center"
             android:hint="Facing"
-            android:visibility="gone"
             android:imeOptions="flagNoExtractUi|actionNext"
             android:inputType="number"
             android:maxLength="3"

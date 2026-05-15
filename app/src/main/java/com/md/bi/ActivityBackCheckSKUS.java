@@ -412,6 +412,7 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
                 EditText editTextStockFront = (EditText) rootView.findViewById(R.id.editTextStockFront);
                 EditText editTextStockBack = (EditText) rootView.findViewById(R.id.editTextStockBack);
                 EditText editTextFacing = (EditText) rootView.findViewById(R.id.editTextFacing);
+                EditText editTextOpenUnits = (EditText) rootView.findViewById(R.id.editTextOpenUnits);
                 EditText editTextQty = (EditText) rootView.findViewById(R.id.editTextQty);
                 EditText editTextPP = (EditText) rootView.findViewById(R.id.editTextPP);
                 EditText editTextCP = (EditText) rootView.findViewById(R.id.editTextCP);
@@ -419,6 +420,7 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
                 sku.setND((String) spinner.getSelectedItem());
                 sku.setStockFront(Integer.parseInt(editTextStockFront.getText().toString().isEmpty() ? "0" : editTextStockFront.getText().toString()));
                 sku.setStockBack(Integer.parseInt(editTextStockBack.getText().toString().isEmpty() ? "0" : editTextStockBack.getText().toString()));
+                sku.setOpenUnits(Integer.parseInt(editTextOpenUnits.getText().toString().isEmpty() ? "0" : editTextOpenUnits.getText().toString()));
                 sku.setFacing(Integer.parseInt(editTextFacing.getText().toString().isEmpty() ? "0" : editTextFacing.getText().toString()));
                 sku.setQuantity(Integer.parseInt(editTextQty.getText().toString().isEmpty() ? "0" : editTextQty.getText().toString()));
                 sku.setPurchasePrice(Integer.parseInt(editTextPP.getText().toString().isEmpty() ? "0" : editTextPP.getText().toString()));

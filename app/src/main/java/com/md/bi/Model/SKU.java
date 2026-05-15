@@ -37,6 +37,8 @@ public class    SKU implements Serializable {
     private int stockFront;
     private int stockBack;
     private int facing;
+    private int openUnits;
+
     private int quantity;
     private int purchasePrice;
     private int consumerPrice;
@@ -260,6 +262,8 @@ public class    SKU implements Serializable {
     public void setStockFront(int stockFront) {
         this.stockFront = stockFront;
     }
+public void setOpenUnits(int openUnits){this.openUnits= openUnits;}
+    public int getOpenUnits(){return openUnits;}
 
     public int getStockBack() {
         return stockBack;

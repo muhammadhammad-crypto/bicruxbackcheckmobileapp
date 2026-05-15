@@ -12,11 +12,123 @@
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         android:background="@color/purple_700" />
+    <!-- STICKY HEADER START -->
+    <LinearLayout
+        android:id="@+id/Header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#EEEEEE"
+        android:layout_below="@id/toolbar"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp">
+
+        <!-- Matches Spinner (Weight 1.1 + Margin 5dp) -->
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_margin="5dp"
+            android:layout_weight="1.1"
+            android:gravity="center"
+            android:text="Availability"
+            android:textStyle="bold"
+            android:textColor="#000000"
+            android:textSize="12sp" />
+
+        <!-- Matches St(F) -->
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_margin="2dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="St(F) No. of Boxes"
+            android:textStyle="bold"
+            android:textColor="#000000"
+            android:textSize="12sp" />
+
+        <!-- Matches St(FO) -->
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_margin="2dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="St(F) No. of Open Units"
+            android:textStyle="bold"
+            android:textColor="#000000"
+            android:textSize="12sp" />
+
+        <!-- Matches St(R) -->
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_margin="2dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="St(R) No. of Boxes"
+            android:textStyle="bold"
+            android:textColor="#000000"
+            android:textSize="12sp" />
+
+        <!-- Matches Qty -->
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_margin="2dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="P30Purchases No. of Boxes"
+            android:textStyle="bold"
+            android:textColor="#000000"
+            android:textSize="12sp" />
+
+        <!-- Matches Facing -->
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_margin="2dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="No. of Facing"
+            android:textStyle="bold"
+            android:textColor="#000000"
+            android:textSize="12sp" />
+
+        <!-- Matches PP -->
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_margin="2dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="PP Per Box"
+            android:textStyle="bold"
+            android:textColor="#000000"
+            android:textSize="12sp" />
+
+        <!-- Matches CP -->
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_margin="2dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="CP Per Unit"
+            android:textStyle="bold"
+            android:textColor="#000000"
+            android:textSize="12sp" />
+
+    </LinearLayout>
+
+    <!-- STICKY HEADER END -->
+
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@id/toolbar">
+        android:layout_below="@id/Header">
 
         <RelativeLayout
             android:layout_width="match_parent"
