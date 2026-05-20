@@ -96,7 +96,7 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
         region = (SubArea) getIntent().getSerializableExtra("region");
         backCheckRetailAudit = (BackCheckRetailAudit) getIntent().getSerializableExtra("backCheckRetailAudit");
         skus = (List<SKU>) getIntent().getSerializableExtra("skus");
-        Log.d("hello",skus.toString());
+//        Log.d("hello",skus.toString());
 //        distinctCategories = (List<Category>) getIntent().getSerializableExtra("distinct_categories");
         toolbar.setTitle("Back Check SKUS");
         toolbar.setSubtitle("SKUS");
@@ -607,8 +607,8 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
                 parameters.put("originalShopSKUS", originalShopSKUS);
                 Object backCheckSKUS = new JSONArray(backCheckRetailAudit.getBackCheckSKUSJSON());
                 parameters.put("backCheckSKUS", backCheckSKUS);
-                Object originalSkipSKUS = new JSONArray(backCheckRetailAudit.getOriginalSkipSKUSJSON());
-                parameters.put("originalSkipSKUS",originalSkipSKUS);
+//                Object originalSkipSKUS = new JSONArray(backCheckRetailAudit.getOriginalSkipSKUSJSON());
+//                parameters.put("originalSkipSKUS",originalSkipSKUS);
                 parameters.put("visitMonth", backCheckRetailAudit.getVisitMonth());
                 parameters.put("audioPath", backCheckRetailAudit.getAudioPath());
 
@@ -699,7 +699,7 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
                                 JSONObject backCheckSkusSettingsJson = backCheckSkus.getJSONObject("backCheckSKUSetting");
                                 Log.d("hello00",backCheckSkusSettingsJson.toString());
                                 backCheckSKUSetting = BackCheckSKUSetting.convertToBackCheckSKUSetting(backCheckSkusSettingsJson.toString());
-
+                                backCheckRetailAudit.setBackCheckSKUSetting(backCheckSKUSetting);
                                 if (backCheckSKUSetting != null && backCheckSKUSetting.getBackcheckSettings() != null) {
                                     backCheckSKUPercentage = backCheckSKUSetting.getBackcheckSettings().getSkuThreshold();
                                     String segment = backCheckSKUSetting.getBackcheckSettings().getSkuSegment();
@@ -735,10 +735,10 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
                                     String message = json.getJSONObject("data").getString("message");
                                     Toast.makeText(ActivityBackCheckSKUS.this, message, Toast.LENGTH_SHORT).show();
                                      String json =  keyValueDB.getValue("user" + backCheckRetailAudit.getUserId() + "_region" + region.getId() + "_surveys"+backCheckRetailAudit.getVisitMonth(),"");
-                                     List<Shop> shops =   removeCurrentSurvey(json,backCheckRetailAudit.getShopCode());
+                                         List<Shop> shops =   removeCurrentSurvey(json,backCheckRetailAudit.getShopCode());
                                     keyValueDB.save("user" + backCheckRetailAudit.getUserId() + "_region" + region.getId() + "_surveys"+backCheckRetailAudit.getVisitMonth(),
                                             new Gson().toJson(shops));
-                                     Intent intent = new Intent(ActivityBackCheckSKUS.this, ActivitySurveyList.class);
+                                     Intent intent = new Intent(ActivityBackCheckSKUS.this, MainActivity.class);
                                     intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
                                     intent.putExtra("project",project);
                                     intent.putExtra("region", region);

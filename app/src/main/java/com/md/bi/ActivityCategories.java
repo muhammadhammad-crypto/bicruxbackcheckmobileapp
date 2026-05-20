@@ -175,13 +175,6 @@ public class ActivityCategories extends AppCompatActivity {
 
     private void getCategories() {
         String json = keyValueDB.getValue("project" + project.getId()  + shop.getId() + shop.getVisitMonth() + "shop_distinct_categories", "");
-        if (!json.isEmpty()) {
-            List<Category> cachedList = Category.ConvertToCategoryEntity(json);
-            if (cachedList != null && !cachedList.isEmpty()) {
-                renderCategoryLayout(cachedList);
-            }
-        }
-
         if (Utility.isNetworkAvailable(ActivityCategories.this)) {
             String visitMonth = shop.getVisitMonth() != null ? shop.getVisitMonth() : "";
             String url = getString(R.string.baseURL_mobile) +
@@ -194,6 +187,14 @@ public class ActivityCategories extends AppCompatActivity {
         } else if (json.isEmpty()) {
             UIHelper.showError("Alert!", "Please check Internet connection", ActivityCategories.this);
         }
+        if (!json.isEmpty()) {
+            List<Category> cachedList = Category.ConvertToCategoryEntity(json);
+            if (cachedList != null && !cachedList.isEmpty()) {
+                renderCategoryLayout(cachedList);
+            }
+        }
+
+
     }
 
     private boolean validate() {
@@ -373,7 +374,8 @@ public class ActivityCategories extends AppCompatActivity {
                 if (skus != null) {
                     keyValueDB.save("project" + project.getId() + shop.getId() +shop.getVisitMonth() + "skus_list",skus.toString());
                     categoryList = distinctCategoryList =convertSKUListToDistinctCategoryList(skus);
-
+                    backCheckRetailAudit.setOriginalShopSKUS(skus);
+                    backCheckRetailAudit.setAllDistinctCategories(categoryList);
                     if (categoryList != null && !categoryList.isEmpty()) {
                         keyValueDB.save("project" + project.getId()  + shop.getId() + shop.getVisitMonth() + "shop_distinct_categories", new Gson().toJson(categoryList));
                         renderCategoryLayout(categoryList);

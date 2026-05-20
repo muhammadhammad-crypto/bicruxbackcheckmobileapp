@@ -34,7 +34,21 @@ public class BackCheckRetailAudit implements Serializable {
     private String originalSkipSKUSJSON;
     private String visitMonth;
     private String audioPath;
+    private BackCheckSKUSetting backCheckSkuSettings;
+    private List<Category> allDistinctCategories;
 
+    public BackCheckSKUSetting getBackCheckSKUSetting(){
+        return backCheckSkuSettings;
+    }
+    public void setBackCheckSKUSetting(BackCheckSKUSetting backCheckSkuSettings){
+        this.backCheckSkuSettings = backCheckSkuSettings;
+    }
+    public List<Category>  getAllDistinctCategories(){
+        return allDistinctCategories;
+    }
+    public void setAllDistinctCategories(List<Category> categories){
+        this.allDistinctCategories = categories;
+    }
     public int getUserId() {
         return userId;
     }
