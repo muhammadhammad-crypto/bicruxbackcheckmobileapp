@@ -12,7 +12,7 @@ import java.util.ArrayList;
 public class    SKU implements Serializable {
     private int id;
     private int skuId;
-    private String skuDisplayName;
+    private String displayName;
     private String tags;
     private String category;
     private String subCategory;
@@ -59,7 +59,7 @@ public class    SKU implements Serializable {
     public String toString() {
         return "SKU{" +
                 "id='" + id + '\'' +
-                ", name='" + skuDisplayName + '\'' +
+                ", name='" + displayName + '\'' +
                 ", price=" + purchasePrice +
                 '}';
     }
@@ -80,11 +80,11 @@ public class    SKU implements Serializable {
     }
 
     public String getSkuDisplayName() {
-        return skuDisplayName;
+        return displayName;
     }
 
     public void setSkuDisplayName(String displayName) {
-        this.skuDisplayName = displayName;
+        this.displayName = displayName;
     }
 
     public String getTags() {

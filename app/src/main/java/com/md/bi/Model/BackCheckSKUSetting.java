@@ -110,8 +110,19 @@ public class BackCheckSKUSetting implements Serializable {
     }
 
     public static class BackcheckSettings implements Serializable {
+       private String  addNewSKU;
         private String skuSegment;
         private String skuThreshold;
+        public int getAddNewSku() {
+            if (addNewSKU == null || addNewSKU.isEmpty()) return 0;
+            try {
+                return (int) Double.parseDouble(addNewSKU);
+            } catch (Exception e) {
+                return 0;
+            }
+        }
+        public void setAddNewSKU(String newSkuCunt) {  this.addNewSKU = skuSegment;}
+
 
         public String getSkuSegment() {
             return skuSegment;

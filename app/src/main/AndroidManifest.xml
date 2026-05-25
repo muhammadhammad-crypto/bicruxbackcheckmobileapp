@@ -69,7 +69,7 @@
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:exported="false"
             android:screenOrientation="landscape"
-            android:windowSoftInputMode="stateHidden|adjustPan" />
+            android:windowSoftInputMode="stateHidden|adjustResize" />
         <activity
             android:name=".ActivityCategories"
             android:configChanges="keyboardHidden|orientation|screenSize"
@@ -146,6 +146,18 @@
             android:exported="false"
             android:screenOrientation="fullSensor"
             android:windowSoftInputMode="stateHidden|adjustPan" />
+        <activity
+            android:name=".ActivitySearchSKU"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateHidden|adjustPan" />
+        <activity
+            android:name=".ActivityAddNewSKU"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
 
         <meta-data
             android:name="com.google.android.geo.API_KEY"

@@ -29,9 +29,11 @@ public class BackCheckRetailAudit implements Serializable {
     private List<SKU> originalShopSKUS;
     private List<SKU> backCheckSKUS;
     private List<SKU> originalSkipSKUS;
+    private List<SKU> manuallyAddedSKUS;
     private String originalShopSKUSJSON;
     private String backCheckSKUSJSON;
     private String originalSkipSKUSJSON;
+    private String manuallyAddedSKUSJSON;
     private String visitMonth;
     private String audioPath;
     private BackCheckSKUSetting backCheckSkuSettings;
@@ -279,5 +281,21 @@ public class BackCheckRetailAudit implements Serializable {
 
     public void setAudioPath(String audioPath) {
         this.audioPath = audioPath;
+    }
+
+    public List<SKU> getManuallyAddedSKUS() {
+        return manuallyAddedSKUS;
+    }
+
+    public void setManuallyAddedSKUS(List<SKU> manuallyAddedSKUS) {
+        this.manuallyAddedSKUS = manuallyAddedSKUS;
+    }
+
+    public String getManuallyAddedSKUSJSON() {
+        return manuallyAddedSKUSJSON;
+    }
+
+    public void setManuallyAddedSKUSJSON(String manuallyAddedSKUSJSON) {
+        this.manuallyAddedSKUSJSON = manuallyAddedSKUSJSON;
     }
 }

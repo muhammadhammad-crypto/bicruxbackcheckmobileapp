@@ -66,7 +66,9 @@ import com.google.android.gms.maps.model.PolylineOptions;
 import com.google.android.gms.maps.model.RoundCap;
 import com.google.gson.Gson;
 import com.md.bi.ActivityAddSurvey;
+import com.md.bi.ActivityShopProfile;
 import com.md.bi.ActivitySurvey;
+import com.md.bi.Model.BackCheckRetailAudit;
 import com.md.bi.Model.BackCheckSurvey;
 import com.md.bi.Model.Coordinates;
 import com.md.bi.Model.DisplayMeta;
@@ -207,6 +209,49 @@ public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallb
                 }
             }
         }
+
+        googleMap.setOnMarkerClickListener(new GoogleMap.OnMarkerClickListener() {
+            @Override
+            public boolean onMarkerClick(@NonNull Marker marker) {
+                Object tag = marker.getTag();
+                if (tag instanceof Survey) {
+                    Survey survey1 = (Survey) tag;
+                    List<DisplayMeta> displayMetaList = survey1.getDisplayMeta();
+                    String alertMessage = "Survey Code:" + survey1.getResponseCode() + "\n" +
+                            "Visit Date:" + Utility.DateFormatter(survey1.getStartDateTime()) + "\n" +
+                            "Sub Area:" + survey1.getSubAreaName() + "\n" +
+                            "Record status:" + survey1.getRecordStatus();
+                    if (displayMetaList != null) {
+                        String dpMessage = "";
+                        for (int i = 0; i < displayMetaList.size(); i++) {
+                            String message = "\n" + displayMetaList.get(i).getDisplayLabel() + ":" + displayMetaList.get(i).getDispalyValue();
+                            dpMessage = dpMessage + message;
+                        }
+                        showAlert("Survey", alertMessage + dpMessage, survey1);
+                    } else {
+                        showAlert("Survey", alertMessage, survey1);
+                    }
+                } else if (tag instanceof Shop) {
+                    Shop shop1 = (Shop) tag;
+                    List<DisplayMeta> displayMetaList = shop1.getDisplayMeta();
+                    String alertMessage = "Shop Code:" + shop1.getShopCode() + "\n" +
+                            "Visit Date:" + Utility.DateFormatter(shop1.getStartDateTime()) + "\n" +
+                            "Sub Area:" + shop1.getSubAreaName() + "\n" +
+                            "Record status:" + shop1.getRecordStatus();
+                    if (displayMetaList != null) {
+                        String dpMessage = "";
+                        for (int i = 0; i < displayMetaList.size(); i++) {
+                            String message = "\n" + displayMetaList.get(i).getDisplayLabel() + ":" + displayMetaList.get(i).getDispalyValue();
+                            dpMessage = dpMessage + message;
+                        }
+                        showAlert("Shop Audit", alertMessage + dpMessage, shop1);
+                    } else {
+                        showAlert("Shop Audit", alertMessage, shop1);
+                    }
+                }
+                return true;
+            }
+        });
     }
 
     private void getUser() {
@@ -548,33 +593,6 @@ Log.d("com.md.hammad",shopListFromServer.toString());
         if (markerOptions != null) {
             Marker marker1 = googleMap.addMarker(markerOptions);
             marker1.setTag(survey);
-
-            // --- REMOVED BOUNDARY CHECK LOGIC ---
-            googleMap.setOnMarkerClickListener(new GoogleMap.OnMarkerClickListener() {
-                @Override
-                public boolean onMarkerClick(@NonNull Marker marker) {
-                    Survey survey1 = (Survey) marker.getTag();
-                    if(survey1 != null ){
-                        List<DisplayMeta> displayMetaList = survey1.getDisplayMeta();
-                        String alertMessage = "Survey Code:"+survey1.getResponseCode()+"\n"+
-                                "Visit Date:"+Utility.DateFormatter(survey1.getStartDateTime())+"\n"+
-                                "Sub Area:"+survey1.getSubAreaName()+"\n"+
-                                "Record status:"+survey1.getRecordStatus();
-                        if(displayMetaList != null){
-                            String dpMessage = "";
-                            for (int i = 0;i<displayMetaList.size();i++ ){
-                                String message = "\n"+displayMetaList.get(i).getDisplayLabel()+":"+displayMetaList.get(i).getDispalyValue();
-                                dpMessage = dpMessage + message;
-                            }
-                            showAlert("Survey",alertMessage+dpMessage,survey1);
-                        }
-                        else {
-                            showAlert("Survey", alertMessage, survey1);
-                        }
-                    }
-                    return true;
-                }
-            });
         }
     }
 
@@ -620,33 +638,6 @@ Log.d("com.md.hammad",shopListFromServer.toString());
         if (markerOptions != null) {
             Marker marker1 = googleMap.addMarker(markerOptions);
             marker1.setTag(shop);
-
-            // --- REMOVED BOUNDARY CHECK LOGIC ---
-            googleMap.setOnMarkerClickListener(new GoogleMap.OnMarkerClickListener() {
-                @Override
-                public boolean onMarkerClick(@NonNull Marker marker) {
-                    Survey survey1 = (Survey) marker.getTag();
-                    if(survey1 != null ){
-                        List<DisplayMeta> displayMetaList = survey1.getDisplayMeta();
-                        String alertMessage = "Survey Code:"+survey1.getResponseCode()+"\n"+
-                                "Visit Date:"+Utility.DateFormatter(survey1.getStartDateTime())+"\n"+
-                                "Sub Area:"+survey1.getSubAreaName()+"\n"+
-                                "Record status:"+survey1.getRecordStatus();
-                        if(displayMetaList != null){
-                            String dpMessage = "";
-                            for (int i = 0;i<displayMetaList.size();i++ ){
-                                String message = "\n"+displayMetaList.get(i).getDisplayLabel()+":"+displayMetaList.get(i).getDispalyValue();
-                                dpMessage = dpMessage + message;
-                            }
-                            showAlert("Survey",alertMessage+dpMessage,survey1);
-                        }
-                        else {
-                            showAlert("Survey", alertMessage, survey1);
-                        }
-                    }
-                    return true;
-                }
-            });
         }
     }
 
@@ -691,6 +682,52 @@ Log.d("com.md.hammad",shopListFromServer.toString());
 
         AlertDialog dialog = builder.create();
         dialog.show();
+    }
+
+    private void showAlert(String title, String message, Shop shop) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(_context);
+        builder.setTitle(title)
+                .setMessage(message)
+                .setPositiveButton("Audit Shop", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        dialog.dismiss();
+                        BackCheckRetailAudit backCheckRetailAudit = getShopsParameters();
+                        backCheckRetailAudit.setShopCode(shop.getShopCode());
+                        Intent i = new Intent(_context, ActivityShopProfile.class);
+                        i.putExtra("project", project);
+                        i.putExtra("shop", shop);
+                        i.putExtra("region", region);
+                        i.putExtra("backCheckRetailAudit", backCheckRetailAudit);
+                        _context.startActivity(i);
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .setNeutralButton("Open Map", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialogInterface, int i) {
+                        openLocation(shop.getLat(), shop.getLng());
+                    }
+                });
+
+        AlertDialog dialog = builder.create();
+        dialog.show();
+    }
+
+    private BackCheckRetailAudit getShopsParameters() {
+        BackCheckRetailAudit backCheckRetailAudit = new BackCheckRetailAudit();
+        backCheckRetailAudit.setProjectId(project.getId());
+        backCheckRetailAudit.setUserId(user.getId());
+        backCheckRetailAudit.setCountryId(region.getCountryId());
+        backCheckRetailAudit.setStateId(region.getStateId());
+        backCheckRetailAudit.setCityId(region.getCityId());
+        backCheckRetailAudit.setSuperAreaId(region.getSuperAreaId());
+        backCheckRetailAudit.setAreaId(region.getAreaId());
+        backCheckRetailAudit.setSubAreaId(region.getId());
+        backCheckRetailAudit.setSubAreaName(region.getName());
+        backCheckRetailAudit.setStartTime(Utility.getCurrentDateTime());
+        backCheckRetailAudit.setVisitMonth(waveName);
+        return backCheckRetailAudit;
     }
 
     private void openLocation(double latitude, double longitude) {

@@ -109,6 +109,7 @@ public class NewActivitySurveyList extends AppCompatActivity {
             Log.e("NewActivitySurveyList", "Warning: interviewerId was missing in Intent");
         }
         finalDate = (String) getIntent().getSerializableExtra("date");
+        waveName = (String) getIntent().getSerializableExtra("waveName");
         RegionHirearchy.setText(Hirearchy);
 
 
@@ -388,8 +389,12 @@ public class NewActivitySurveyList extends AppCompatActivity {
         for (int i = 0; i < waveArrayList.size(); i++) {
             Wave currentWave = waveArrayList.get(i);
             _wave = currentWave;
-            if (currentWave.isCurrentWave())
-            {
+            if (waveName != null && !waveName.isEmpty()) {
+                if (currentWave.getWaveName().equalsIgnoreCase(waveName)) {
+                    spinnerWave.setSelection(i);
+                    break;
+                }
+            } else if (currentWave.isCurrentWave()) {
                 spinnerWave.setSelection(i);
             }
         }
