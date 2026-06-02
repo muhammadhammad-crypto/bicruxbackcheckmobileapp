@@ -204,6 +204,8 @@ public class ActivityAddNewSKU extends AppCompatActivity {
                 sku.setSkuStatus("BACK_CHECK_SKU");
                 sku.setMobileTime(Utility.getCurrentDateTime());
                 sku.setUserId(User.ConvertToUserEntityUser(keyValueDB.getValue("token", "")).getId());
+                sku.setShopCode(shop.getShopCode());
+                sku.setDailyRecordId((int) shop.getDailyRecordId());
                 sku.setFlag(true); 
             }
         }
@@ -293,23 +295,24 @@ public class ActivityAddNewSKU extends AppCompatActivity {
         EditText etCP = rootView.findViewById(R.id.editTextCP);
         EditText etOU = rootView.findViewById(R.id.editTextOpenUnits);
 
-        boolean enabled = (position == 1);
-        etSF.setEnabled(enabled);
-        etSB.setEnabled(enabled);
-        etF.setEnabled(enabled);
-        etQty.setEnabled(enabled);
-        etPP.setEnabled(enabled);
-        etCP.setEnabled(enabled);
-        etOU.setEnabled(enabled);
+        boolean isAvailable = (position == 1);
+        boolean isOOS = (position == 2);
 
-        int bg = enabled ? R.drawable.custom_edittext : R.drawable.custom_edittext_disabled;
-        etSF.setBackgroundResource(bg);
-        etSB.setBackgroundResource(bg);
-        etF.setBackgroundResource(bg);
-        etQty.setBackgroundResource(bg);
-        etPP.setBackgroundResource(bg);
-        etCP.setBackgroundResource(bg);
-        etOU.setBackgroundResource(bg);
+        etSF.setEnabled(isAvailable);
+        etSB.setEnabled(isAvailable);
+        etF.setEnabled(isAvailable);
+        etQty.setEnabled(isAvailable || isOOS);
+        etPP.setEnabled(isAvailable || isOOS);
+        etCP.setEnabled(isAvailable || isOOS);
+        etOU.setEnabled(isAvailable);
+
+        etSF.setBackgroundResource(isAvailable ? R.drawable.custom_edittext : R.drawable.custom_edittext_disabled);
+        etSB.setBackgroundResource(isAvailable ? R.drawable.custom_edittext : R.drawable.custom_edittext_disabled);
+        etF.setBackgroundResource(isAvailable ? R.drawable.custom_edittext : R.drawable.custom_edittext_disabled);
+        etQty.setBackgroundResource((isAvailable || isOOS) ? R.drawable.custom_edittext : R.drawable.custom_edittext_disabled);
+        etPP.setBackgroundResource((isAvailable || isOOS) ? R.drawable.custom_edittext : R.drawable.custom_edittext_disabled);
+        etCP.setBackgroundResource((isAvailable || isOOS) ? R.drawable.custom_edittext : R.drawable.custom_edittext_disabled);
+        etOU.setBackgroundResource(isAvailable ? R.drawable.custom_edittext : R.drawable.custom_edittext_disabled);
     }
 
     private boolean validateAndCapture() {
@@ -360,6 +363,21 @@ public class ActivityAddNewSKU extends AppCompatActivity {
                 }
 
                 sku.setND((String) spinner.getSelectedItem());
+                int pp = getInt(row, R.id.editTextPP);
+                int cp = getInt(row, R.id.editTextCP);
+
+                int pos = spinner.getSelectedItemPosition();
+                if (pos == 1 || pos == 2) { // Available or Out of Stock
+                    if (pp == 0) {
+                        Toast.makeText(this, "Please fill PP for " + sku.getSkuDisplayName(), Toast.LENGTH_SHORT).show();
+                        return false;
+                    }
+                    if (cp == 0) {
+                        Toast.makeText(this, "Please fill CP for " + sku.getSkuDisplayName(), Toast.LENGTH_SHORT).show();
+                        return false;
+                    }
+                }
+
                 sku.setStockFront(getInt(row, R.id.editTextStockFront));
                 sku.setStockBack(getInt(row, R.id.editTextStockBack));
                 sku.setFacing(getInt(row, R.id.editTextFacing));
@@ -370,6 +388,8 @@ public class ActivityAddNewSKU extends AppCompatActivity {
                 sku.setSkuStatus("BACK_CHECK_SKU");
                 sku.setMobileTime(Utility.getCurrentDateTime());
                 sku.setUserId(User.ConvertToUserEntityUser(keyValueDB.getValue("token", "")).getId());
+                sku.setShopCode(shop.getShopCode());
+                sku.setDailyRecordId((int) shop.getId());
                 sku.setFlag(true); 
                 manuallyAddedList.add(sku);
                 countInThisCat++;
@@ -398,13 +418,35 @@ public class ActivityAddNewSKU extends AppCompatActivity {
     private void showFinalSummary() {
         List<SKU> mainList = backCheckRetailAudit.getBackCheckSKUS();
         int pass = 0, fail = 0;
+        int total = 0;
         if (mainList != null) {
-            for (SKU s : mainList) { if (s.getFlag()) pass++; else fail++; }
+            total = mainList.size();
+            for (SKU s : mainList) {
+                if (s.getFlag()) pass++;
+                else fail++;
+            }
         }
-        
+
+        String overallStatus = "Fail";
+        if (total > 0) {
+            double passPercentage = (double) pass / total * 100;
+            if (passPercentage >= 80) {
+                overallStatus = "Pass";
+            }
+        } else {
+            // If no sampled SKUs (only manual), maybe default to Pass or handle differently
+            overallStatus = "Pass";
+        }
+
+        backCheckRetailAudit.setBackCheckStatus(overallStatus);
+
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Final Validation Summary");
-        builder.setMessage("Sampled Passed: " + pass + "\nSampled Failed: " + fail + "\nManual Added: " + manuallyAddedList.size());
+        builder.setMessage("Sampled Passed: " + pass + "\n" +
+                "Sampled Failed: " + fail + "\n" +
+                "Manual Added: " + manuallyAddedList.size() + "\n\n" +
+                "Overall Backcheck Status: " + overallStatus);
+
         builder.setPositiveButton("Submit All", new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialog, int which) {
@@ -495,11 +537,15 @@ public class ActivityAddNewSKU extends AppCompatActivity {
             parameters.put("level", backCheckRetailAudit.getLevel());
             parameters.put("LOI", backCheckRetailAudit.getLOI());
             parameters.put("shopCode", String.valueOf(backCheckRetailAudit.getShopCode()));
-            parameters.put("channel", backCheckRetailAudit.getChannel());
-            parameters.put("shopClassification", backCheckRetailAudit.getShopClassification());
-            parameters.put("originalShopSKUS", new JSONArray(backCheckRetailAudit.getOriginalShopSKUSJSON()));
+//            parameters.put("channel", backCheckRetailAudit.getChannel());
+//            parameters.put("shopClassification", backCheckRetailAudit.getShopClassification());
+//            parameters.put("originalShopSKUS", new JSONArray(backCheckRetailAudit.getOriginalShopSKUSJSON()));
             parameters.put("backCheckSKUS", new JSONArray(backCheckRetailAudit.getBackCheckSKUSJSON()));
             parameters.put("manuallyAddedSKUS", new JSONArray(backCheckRetailAudit.getManuallyAddedSKUSJSON()));
+            if (backCheckRetailAudit.getBackCheckComparisonSkusJSON() != null) {
+                parameters.put("backCheckComparisonSkus", new JSONArray(backCheckRetailAudit.getBackCheckComparisonSkusJSON()));
+            }
+            parameters.put("backCheckStatus", backCheckRetailAudit.getBackCheckStatus());
             parameters.put("visitMonth", backCheckRetailAudit.getVisitMonth());
             parameters.put("audioPath", backCheckRetailAudit.getAudioPath());
         } catch (Exception e) {
@@ -554,6 +600,10 @@ public class ActivityAddNewSKU extends AppCompatActivity {
                 if (json.getInt("status") == 200) {
                     String message = json.getJSONObject("data").getString("message");
                     Toast.makeText(ActivityAddNewSKU.this, message, Toast.LENGTH_SHORT).show();
+
+                    // Clear cached SKUs for search
+                    String cacheKey = "cached_skus_project_" + project.getId();
+                    keyValueDB.clearValue(cacheKey);
 
                     String surveysJson = keyValueDB.getValue("user" + backCheckRetailAudit.getUserId() + "_region" + region.getId() + "_surveys" + backCheckRetailAudit.getVisitMonth(), "");
                     List<Shop> shops = removeCurrentSurvey(surveysJson, backCheckRetailAudit.getShopCode());

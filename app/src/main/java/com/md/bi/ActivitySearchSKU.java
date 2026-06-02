@@ -27,6 +27,7 @@ import com.md.bi.Model.Category;
 import com.md.bi.Model.Project;
 import com.md.bi.Model.SKU;
 import com.md.bi.dataaccess.HttpHandler;
+import com.md.bi.helper.KeyValueDB;
 import com.md.bi.helper.Utility;
 
 import org.json.JSONObject;
@@ -42,6 +43,7 @@ public class ActivitySearchSKU extends AppCompatActivity {
 
     Project project;
     BackCheckRetailAudit backCheckRetailAudit;
+    KeyValueDB keyValueDB;
 
     List<SKU> searchResults = new ArrayList<>();
     List<SKU> allProjectSkus = new ArrayList<>();
@@ -57,6 +59,7 @@ public class ActivitySearchSKU extends AppCompatActivity {
 
         project = (Project) getIntent().getSerializableExtra("project");
         backCheckRetailAudit = (BackCheckRetailAudit) getIntent().getSerializableExtra("backCheckRetailAudit");
+        keyValueDB = new KeyValueDB(getSharedPreferences(getResources().getString(R.string.keyValueDB), Context.MODE_PRIVATE));
 
         toolbar.setTitle("Search SKUs");
         toolbar.setTitleTextColor(Color.WHITE);
@@ -79,11 +82,53 @@ public class ActivitySearchSKU extends AppCompatActivity {
     }
 
     private void fetchAllProjectSkus() {
-        if (Utility.isNetworkAvailable(this)) {
-            String url = getString(R.string.baseURL_mobile) + "getCategoriesAndSkuByProjectId/" + project.getId();
-            new AsyncHandler().execute(url);
+        String cacheKey = "cached_skus_project_" + project.getId();
+        String cachedData = keyValueDB.getValue(cacheKey, "");
+
+        if (!cachedData.isEmpty()) {
+            processSkuResult(cachedData);
         } else {
-            Toast.makeText(this, "Internet not available", Toast.LENGTH_SHORT).show();
+            if (Utility.isNetworkAvailable(this)) {
+                String url = getString(R.string.baseURL_mobile) + "getCategoriesAndSkuByProjectId/" + project.getId();
+                new AsyncHandler().execute(url);
+            } else {
+                Toast.makeText(this, "Internet not available", Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    private void processSkuResult(String result) {
+        try {
+            JSONObject jsonObject = new JSONObject(result);
+            if (jsonObject.has("skus")) {
+                List<SKU> fetchedSkus = SKU.ConvertToList(jsonObject.getJSONArray("skus").toString());
+                List<Category> allowedCategories = backCheckRetailAudit.getCategoryList();
+                allProjectSkus.clear();
+                if (allowedCategories != null && fetchedSkus != null) {
+                    List<SKU> sampledSkus = backCheckRetailAudit.getBackCheckSKUS();
+                    for (SKU sku : fetchedSkus) {
+                        boolean isSampled = false;
+                        if (sampledSkus != null) {
+                            for (SKU ss : sampledSkus) {
+                                if (ss.getSkuId() == sku.getSkuId()) {
+                                    isSampled = true;
+                                    break;
+                                }
+                            }
+                        }
+                        if (isSampled) continue;
+
+                        for (Category cat : allowedCategories) {
+                            if (sku.getCategory() != null && sku.getCategory().equalsIgnoreCase(cat.getName())) {
+                                allProjectSkus.add(sku);
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 
@@ -134,36 +179,10 @@ public class ActivitySearchSKU extends AppCompatActivity {
         protected void onPostExecute(String result) {
             if (pDialog != null && pDialog.isShowing()) pDialog.dismiss();
             if (result == null || result.isEmpty()) return;
-            try {
-                JSONObject jsonObject = new JSONObject(result);
-                if (jsonObject.has("skus")) {
-                    List<SKU> fetchedSkus = SKU.ConvertToList(jsonObject.getJSONArray("skus").toString());
-                    List<Category> allowedCategories = backCheckRetailAudit.getCategoryList();
-                    allProjectSkus.clear();
-                    if (allowedCategories != null && fetchedSkus != null) {
-                        List<SKU> sampledSkus = backCheckRetailAudit.getBackCheckSKUS();
-                        for (SKU sku : fetchedSkus) {
-                            boolean isSampled = false;
-                            if (sampledSkus != null) {
-                                for (SKU ss : sampledSkus) {
-                                    if (ss.getSkuId() == sku.getSkuId()) {
-                                        isSampled = true;
-                                        break;
-                                    }
-                                }
-                            }
-                            if (isSampled) continue;
-
-                            for (Category cat : allowedCategories) {
-                                if (sku.getCategory() != null && sku.getCategory().equalsIgnoreCase(cat.getName())) {
-                                    allProjectSkus.add(sku);
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                }
-            } catch (Exception e) { e.printStackTrace(); }
+            
+            String cacheKey = "cached_skus_project_" + project.getId();
+            keyValueDB.save(cacheKey, result);
+            processSkuResult(result);
         }
     }
 

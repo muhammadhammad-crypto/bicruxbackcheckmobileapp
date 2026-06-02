@@ -33,6 +33,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.koushikdutta.async.future.FutureCallback;
 import com.koushikdutta.ion.Ion;
+import com.md.bi.Model.BackCheckComparisonSku;
 import com.md.bi.Model.BackCheckRetailAudit;
 import com.md.bi.Model.BackCheckSKUSetting;
 import com.md.bi.Model.BackCheckSkus;
@@ -305,6 +306,8 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
                 sku.setConsumerPrice(getInt(etCP));
                 sku.setMobileTime(Utility.getCurrentDateTime());
                 sku.setUserId(User.ConvertToUserEntityUser(keyValueDB.getValue("token", "")).getId());
+                sku.setShopCode(shop.getShopCode());
+                sku.setDailyRecordId((int) shop.getId());
 
                  if (sku.getSkuStatus().equalsIgnoreCase("BACK_CHECK_SKU")) {
                     backCheckSKUSList.add(sku);
@@ -361,11 +364,13 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
     private void showSummaryDialog() {
         int passCount = 0;
         int failCount = 0;
+        int totalCount = 0;
 
         for (int i = 0; i < categoryLayout.getChildCount(); i++) {
             LinearLayout skuLayout = categoryLayout.getChildAt(i).findViewById(R.id.skuLayout);
             for (int j = 0; j < skuLayout.getChildCount(); j++) {
                 SKU sku = (SKU) skuLayout.getChildAt(j).findViewById(R.id.lblSKU).getTag();
+                totalCount++;
                 if (sku.getFlag()) {
                     passCount++;
                 } else {
@@ -374,9 +379,23 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
             }
         }
 
+        String overallStatus = "Fail";
+        if (totalCount > 0) {
+            double passPercentage = (double) passCount / totalCount * 100;
+            if (passPercentage >= 80) {
+                overallStatus = "Pass";
+            }
+        } else {
+            overallStatus = "Pass";
+        }
+
+        backCheckRetailAudit.setBackCheckStatus(overallStatus);
+
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Validation Summary");
-        builder.setMessage("Passed SKUs: " + passCount + "\nFailed SKUs: " + failCount);
+        builder.setMessage("Passed SKUs: " + passCount + "\n" +
+                "Failed SKUs: " + failCount + "\n\n" +
+                "Current Backcheck Status: " + overallStatus);
         builder.setCancelable(false);
 
         builder.setPositiveButton("Submit", new DialogInterface.OnClickListener() {
@@ -530,19 +549,22 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
                     editTextStockFront.setEnabled(false);
                     editTextStockBack.setEnabled(false);
                     editTextFacing.setEnabled(false);
-                    editTextCP.setEnabled(false);
+                    editTextCP.setEnabled(true);
                     editTextOpenUnits.setEnabled(false);
+                    editTextQty.setEnabled(true);
+                    editTextPP.setEnabled(true);
 
                     editTextStockFront.setText("");
                     editTextStockBack.setText("");
                     editTextFacing.setText("");
-                    editTextCP.setText("");
                     editTextOpenUnits.setText("");
 
                     editTextStockBack.setBackgroundResource(R.drawable.custom_edittext_disabled);
                     editTextStockFront.setBackgroundResource(R.drawable.custom_edittext_disabled);
                     editTextFacing.setBackgroundResource(R.drawable.custom_edittext_disabled);
-                    editTextCP.setBackgroundResource(R.drawable.custom_edittext_disabled);
+                    editTextQty.setBackgroundResource(R.drawable.custom_edittext);
+                    editTextCP.setBackgroundResource(R.drawable.custom_edittext);
+                    editTextPP.setBackgroundResource(R.drawable.custom_edittext);
                     editTextOpenUnits.setBackgroundResource(R.drawable.custom_edittext_disabled);
                 } else {
                     editTextStockFront.setEnabled(true);
@@ -655,6 +677,7 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
 
         // Step 3: Check required fields for Available SKUs and Perform Comparison
         List<SKU> originalSKUs = backCheckRetailAudit.getOriginalShopSKUS();
+        List<BackCheckComparisonSku> comparisonSkuList = new ArrayList<>();
         boolean allPassed = true;
 
         for (int i = 0; i < categoryLayout.getChildCount(); i++) {
@@ -681,15 +704,37 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
                 int pp = getInt(editTextPP);
                 int cp = getInt(editTextCP);
 
-                if (spinnerND.getSelectedItemPosition() == 1) { // Available
+                // Update current SKU object with UI values
+                sku.setND((String) spinnerND.getSelectedItem());
+                sku.setStockFront(stockFront);
+                sku.setStockBack(stockBack);
+                sku.setFacing(stockFacing);
+                sku.setOpenUnits(stockOpen);
+                sku.setQuantity(stockQty);
+                sku.setPurchasePrice(pp);
+                sku.setConsumerPrice(cp);
+                sku.setMobileTime(Utility.getCurrentDateTime());
+                sku.setUserId(User.ConvertToUserEntityUser(keyValueDB.getValue("token", "")).getId());
+                sku.setShopCode(shop.getShopCode());
+                sku.setDailyRecordId((int) shop.getId());
+
+                int pos = spinnerND.getSelectedItemPosition();
+                if (pos == 1 || pos == 2) { // Available or Out of Stock
+                    if (pp == 0) {
+                        Toast.makeText(ActivityBackCheckSKUS.this, "Please fill PP for " + lblSKU.getText().toString(), Toast.LENGTH_SHORT).show();
+                        return false;
+                    }
+                    if (cp == 0) {
+                        Toast.makeText(ActivityBackCheckSKUS.this, "Please fill CP for " + lblSKU.getText().toString(), Toast.LENGTH_SHORT).show();
+                        return false;
+                    }
+                }
+
+                if (pos == 1) { // Available
                     // Existing field validation
                     if (backCheckSKUSetting != null && backCheckSKUSetting.getGridData() != null) {
                         if (backCheckSKUSetting.getGridData().getStockFront() > 0 && stockFront == 0) {
                             Toast.makeText(ActivityBackCheckSKUS.this, "Please fill " + editTextStockFront.getHint().toString() + " for " + lblSKU.getText().toString(), Toast.LENGTH_SHORT).show();
-                            return false;
-                        }
-                        if (backCheckSKUSetting.getGridData().getPurchasePrice() > 0 && pp == 0) {
-                            Toast.makeText(ActivityBackCheckSKUS.this, "Please fill " + editTextPP.getHint().toString() + " for " + lblSKU.getText().toString(), Toast.LENGTH_SHORT).show();
                             return false;
                         }
                         if (backCheckSKUSetting.getGridData().getConsumerPrice() > 0 && cp < pp) {
@@ -729,6 +774,12 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
                             rootView.setBackgroundColor(Color.parseColor("#33FF0000")); // Low opacity Red
                             allPassed = false;
                         }
+
+                        BackCheckComparisonSku comparisonSku = new BackCheckComparisonSku();
+                        comparisonSku.populate(originalSku, sku);
+                        comparisonSku.setSkuStatus(pass ? "Pass" : "Fail");
+                        comparisonSkuList.add(comparisonSku);
+
                     } else {
                         // Mark as passed if no original to compare against
                         sku.setFlag(true);
@@ -738,9 +789,30 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
                     // OOS or NA items are marked as passed
                     sku.setFlag(true);
                     rootView.setBackgroundColor(Color.parseColor("#3300FF00"));
+
+                    // For comparison list, even OOS/NA should be recorded if they were in original?
+                    // Usually we only compare what we found.
+                    SKU originalSku = null;
+                    if (originalSKUs != null) {
+                        for (SKU os : originalSKUs) {
+                            if (os.getSkuId() == sku.getSkuId()) {
+                                originalSku = os;
+                                break;
+                            }
+                        }
+                    }
+                    if(originalSku != null){
+                        BackCheckComparisonSku comparisonSku = new BackCheckComparisonSku();
+                        comparisonSku.populate(originalSku, sku);
+                        comparisonSku.setSkuStatus("Pass");
+                        comparisonSkuList.add(comparisonSku);
+                    }
                 }
             }
         }
+
+        backCheckRetailAudit.setBackCheckComparisonSkus(comparisonSkuList);
+        backCheckRetailAudit.setBackCheckComparisonSkusJSON(new Gson().toJson(comparisonSkuList));
 
         if (!allPassed) {
             // Show the colored status but still return true if user wants to see popup
