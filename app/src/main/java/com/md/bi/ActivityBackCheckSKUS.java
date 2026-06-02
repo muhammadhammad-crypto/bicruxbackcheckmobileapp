@@ -520,52 +520,29 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
                 EditText editTextCP = (EditText) viewGroup.findViewById(R.id.editTextCP);
                 EditText editTextOpenUnits = (EditText) viewGroup.findViewById(R.id.editTextOpenUnits);
 
-                if (position == 3) {
+                if (position == 3 || position == 2) {
                     editTextStockFront.setEnabled(false);
                     editTextStockBack.setEnabled(false);
                     editTextFacing.setEnabled(false);
-                    editTextQty.setEnabled(false);
-                    editTextCP.setEnabled(false);
-                    editTextPP.setEnabled(false);
                     editTextOpenUnits.setEnabled(false);
 
                     editTextStockFront.setText("");
                     editTextStockBack.setText("");
                     editTextFacing.setText("");
-                    editTextQty.setText("");
-                    editTextCP.setText("");
-                    editTextPP.setText("");
                     editTextOpenUnits.setText("");
 
                     editTextStockBack.setBackgroundResource(R.drawable.custom_edittext_disabled);
                     editTextStockFront.setBackgroundResource(R.drawable.custom_edittext_disabled);
                     editTextFacing.setBackgroundResource(R.drawable.custom_edittext_disabled);
-                    editTextQty.setBackgroundResource(R.drawable.custom_edittext_disabled);
-                    editTextCP.setBackgroundResource(R.drawable.custom_edittext_disabled);
-                    editTextPP.setBackgroundResource(R.drawable.custom_edittext_disabled);
                     editTextOpenUnits.setBackgroundResource(R.drawable.custom_edittext_disabled);
 
-                } else if (position == 2) {
-                    editTextStockFront.setEnabled(false);
-                    editTextStockBack.setEnabled(false);
-                    editTextFacing.setEnabled(false);
-                    editTextCP.setEnabled(true);
-                    editTextOpenUnits.setEnabled(false);
                     editTextQty.setEnabled(true);
+                    editTextCP.setEnabled(true);
                     editTextPP.setEnabled(true);
-
-                    editTextStockFront.setText("");
-                    editTextStockBack.setText("");
-                    editTextFacing.setText("");
-                    editTextOpenUnits.setText("");
-
-                    editTextStockBack.setBackgroundResource(R.drawable.custom_edittext_disabled);
-                    editTextStockFront.setBackgroundResource(R.drawable.custom_edittext_disabled);
-                    editTextFacing.setBackgroundResource(R.drawable.custom_edittext_disabled);
                     editTextQty.setBackgroundResource(R.drawable.custom_edittext);
                     editTextCP.setBackgroundResource(R.drawable.custom_edittext);
                     editTextPP.setBackgroundResource(R.drawable.custom_edittext);
-                    editTextOpenUnits.setBackgroundResource(R.drawable.custom_edittext_disabled);
+
                 } else {
                     editTextStockFront.setEnabled(true);
                     editTextStockBack.setEnabled(true);
@@ -719,30 +696,27 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
                 sku.setDailyRecordId((int) shop.getId());
 
                 int pos = spinnerND.getSelectedItemPosition();
-                if (pos == 1 || pos == 2) { // Available or Out of Stock
-                    if (pp == 0) {
-                        Toast.makeText(ActivityBackCheckSKUS.this, "Please fill PP for " + lblSKU.getText().toString(), Toast.LENGTH_SHORT).show();
+                if (pos == 1) { // Available
+                    if (stockFront == 0 || stockBack == 0 || stockFacing == 0 || stockOpen == 0 || stockQty == 0 || pp == 0 || cp == 0) {
+                        Toast.makeText(ActivityBackCheckSKUS.this, "All fields are required for Available SKU: " + lblSKU.getText().toString(), Toast.LENGTH_SHORT).show();
                         return false;
                     }
-                    if (cp == 0) {
-                        Toast.makeText(ActivityBackCheckSKUS.this, "Please fill CP for " + lblSKU.getText().toString(), Toast.LENGTH_SHORT).show();
+                    if (cp < pp) {
+                        Toast.makeText(ActivityBackCheckSKUS.this, "Consumer price cannot be less than Purchase price for " + lblSKU.getText().toString(), Toast.LENGTH_SHORT).show();
+                        return false;
+                    }
+                } else if (pos == 2 || pos == 3) { // Out of Stock or Not Available
+                    if (stockQty == 0 || pp == 0 || cp == 0) {
+                        Toast.makeText(ActivityBackCheckSKUS.this, "Qty, PP and CP are required for " + (pos == 2 ? "Out of Stock" : "Not Available") + " SKU: " + lblSKU.getText().toString(), Toast.LENGTH_SHORT).show();
+                        return false;
+                    }
+                    if (cp < pp) {
+                        Toast.makeText(ActivityBackCheckSKUS.this, "Consumer price cannot be less than Purchase price for " + lblSKU.getText().toString(), Toast.LENGTH_SHORT).show();
                         return false;
                     }
                 }
 
                 if (pos == 1) { // Available
-                    // Existing field validation
-                    if (backCheckSKUSetting != null && backCheckSKUSetting.getGridData() != null) {
-                        if (backCheckSKUSetting.getGridData().getStockFront() > 0 && stockFront == 0) {
-                            Toast.makeText(ActivityBackCheckSKUS.this, "Please fill " + editTextStockFront.getHint().toString() + " for " + lblSKU.getText().toString(), Toast.LENGTH_SHORT).show();
-                            return false;
-                        }
-                        if (backCheckSKUSetting.getGridData().getConsumerPrice() > 0 && cp < pp) {
-                            Toast.makeText(ActivityBackCheckSKUS.this, "Consumer price cannot be less than Purchase price for " + lblSKU.getText().toString(), Toast.LENGTH_SHORT).show();
-                            return false;
-                        }
-                    }
-
                     // Comparison Logic
                     SKU originalSku = null;
                     if (originalSKUs != null) {

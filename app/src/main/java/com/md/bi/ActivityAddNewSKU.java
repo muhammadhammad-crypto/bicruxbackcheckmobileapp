@@ -297,21 +297,22 @@ public class ActivityAddNewSKU extends AppCompatActivity {
 
         boolean isAvailable = (position == 1);
         boolean isOOS = (position == 2);
+        boolean isNA = (position == 3);
 
         etSF.setEnabled(isAvailable);
         etSB.setEnabled(isAvailable);
         etF.setEnabled(isAvailable);
-        etQty.setEnabled(isAvailable || isOOS);
-        etPP.setEnabled(isAvailable || isOOS);
-        etCP.setEnabled(isAvailable || isOOS);
+        etQty.setEnabled(isAvailable || isOOS || isNA);
+        etPP.setEnabled(isAvailable || isOOS || isNA);
+        etCP.setEnabled(isAvailable || isOOS || isNA);
         etOU.setEnabled(isAvailable);
 
         etSF.setBackgroundResource(isAvailable ? R.drawable.custom_edittext : R.drawable.custom_edittext_disabled);
         etSB.setBackgroundResource(isAvailable ? R.drawable.custom_edittext : R.drawable.custom_edittext_disabled);
         etF.setBackgroundResource(isAvailable ? R.drawable.custom_edittext : R.drawable.custom_edittext_disabled);
-        etQty.setBackgroundResource((isAvailable || isOOS) ? R.drawable.custom_edittext : R.drawable.custom_edittext_disabled);
-        etPP.setBackgroundResource((isAvailable || isOOS) ? R.drawable.custom_edittext : R.drawable.custom_edittext_disabled);
-        etCP.setBackgroundResource((isAvailable || isOOS) ? R.drawable.custom_edittext : R.drawable.custom_edittext_disabled);
+        etQty.setBackgroundResource((isAvailable || isOOS || isNA) ? R.drawable.custom_edittext : R.drawable.custom_edittext_disabled);
+        etPP.setBackgroundResource((isAvailable || isOOS || isNA) ? R.drawable.custom_edittext : R.drawable.custom_edittext_disabled);
+        etCP.setBackgroundResource((isAvailable || isOOS || isNA) ? R.drawable.custom_edittext : R.drawable.custom_edittext_disabled);
         etOU.setBackgroundResource(isAvailable ? R.drawable.custom_edittext : R.drawable.custom_edittext_disabled);
     }
 
@@ -363,28 +364,42 @@ public class ActivityAddNewSKU extends AppCompatActivity {
                 }
 
                 sku.setND((String) spinner.getSelectedItem());
+                int stockFront = getInt(row, R.id.editTextStockFront);
+                int stockBack = getInt(row, R.id.editTextStockBack);
+                int facing = getInt(row, R.id.editTextFacing);
+                int quantity = getInt(row, R.id.editTextQty);
                 int pp = getInt(row, R.id.editTextPP);
                 int cp = getInt(row, R.id.editTextCP);
+                int openUnits = getInt(row, R.id.editTextOpenUnits);
 
                 int pos = spinner.getSelectedItemPosition();
-                if (pos == 1 || pos == 2) { // Available or Out of Stock
-                    if (pp == 0) {
-                        Toast.makeText(this, "Please fill PP for " + sku.getSkuDisplayName(), Toast.LENGTH_SHORT).show();
+                if (pos == 1) { // Available - ALL fields required
+                    if (stockFront == 0 || stockBack == 0 || facing == 0 || openUnits == 0 || quantity == 0 || pp == 0 || cp == 0) {
+                        Toast.makeText(this, "All fields are required for Available SKU: " + sku.getSkuDisplayName(), Toast.LENGTH_SHORT).show();
                         return false;
                     }
-                    if (cp == 0) {
-                        Toast.makeText(this, "Please fill CP for " + sku.getSkuDisplayName(), Toast.LENGTH_SHORT).show();
+                    if (cp < pp) {
+                        Toast.makeText(this, "Consumer price cannot be less than Purchase price for " + sku.getSkuDisplayName(), Toast.LENGTH_SHORT).show();
+                        return false;
+                    }
+                } else if (pos == 2 || pos == 3) { // OOS or NA - Qty, PP, CP required
+                    if (quantity == 0 || pp == 0 || cp == 0) {
+                        Toast.makeText(this, "Qty, PP and CP are required for " + (pos == 2 ? "Out of Stock" : "Not Available") + " SKU: " + sku.getSkuDisplayName(), Toast.LENGTH_SHORT).show();
+                        return false;
+                    }
+                    if (cp < pp) {
+                        Toast.makeText(this, "Consumer price cannot be less than Purchase price for " + sku.getSkuDisplayName(), Toast.LENGTH_SHORT).show();
                         return false;
                     }
                 }
 
-                sku.setStockFront(getInt(row, R.id.editTextStockFront));
-                sku.setStockBack(getInt(row, R.id.editTextStockBack));
-                sku.setFacing(getInt(row, R.id.editTextFacing));
-                sku.setQuantity(getInt(row, R.id.editTextQty));
-                sku.setPurchasePrice(getInt(row, R.id.editTextPP));
-                sku.setConsumerPrice(getInt(row, R.id.editTextCP));
-                sku.setOpenUnits(getInt(row, R.id.editTextOpenUnits));
+                sku.setStockFront(stockFront);
+                sku.setStockBack(stockBack);
+                sku.setFacing(facing);
+                sku.setQuantity(quantity);
+                sku.setPurchasePrice(pp);
+                sku.setConsumerPrice(cp);
+                sku.setOpenUnits(openUnits);
                 sku.setSkuStatus("BACK_CHECK_SKU");
                 sku.setMobileTime(Utility.getCurrentDateTime());
                 sku.setUserId(User.ConvertToUserEntityUser(keyValueDB.getValue("token", "")).getId());
