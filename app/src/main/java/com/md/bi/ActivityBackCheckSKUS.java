@@ -235,6 +235,38 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
         }
 
     }
+    private void uploadAudio() {
+        File file = Utility.getFile("Audio", backCheckRetailAudit.getAudioPath());
+        if (file != null && file.exists()) {
+            ProgressDialog pDialog = new ProgressDialog(ActivityBackCheckSKUS.this);
+            pDialog.setIndeterminate(true);
+            pDialog.setMessage("Uploading Audio");
+            pDialog.setCancelable(false);
+            pDialog.show();
+            Ion.with(ActivityBackCheckSKUS.this)
+                    .load(getString(R.string.R3baseURL) + "uploadAudios/uploadBackCheckAudio")
+                    .setMultipartFile("backCheckAudio", "", file)
+                    .asJsonObject()
+                    .setCallback(new FutureCallback<JsonObject>() {
+                        @Override
+                        public void onCompleted(Exception e, JsonObject result) {
+                            if (pDialog.isShowing()) {
+                                pDialog.dismiss();
+                            }
+                            if (result != null && result.get("status").getAsInt() == 200) {
+                                String message = result.get("data").getAsJsonObject().get("message").getAsString();
+                                String url = result.get("data").getAsJsonObject().get("url").getAsString();
+                                backCheckRetailAudit.setAudioPath(url);
+                                navigateToAddNew();
+                            } else {
+                                navigateToAddNew();
+                            }
+                        }
+                    });
+        } else {
+            navigateToAddNew();
+        }
+    }
     private void captureAndNavigate() {
         saveListOnly(); // Capture current layout data into backCheckRetailAudit
         if (ViewController.mAudioRecorder != null) {
@@ -246,7 +278,7 @@ public class ActivityBackCheckSKUS extends AppCompatActivity {
                     application.setRecorder(null);
                     ViewController.mAudioRecorder = null;
                     backCheckRetailAudit.setAudioPath(Utility.getFileName(activeRecordFileName));
-                    navigateToAddNew();
+                    uploadAudio();
                 }
 
                 @Override

@@ -481,7 +481,7 @@ public class ActivityAddNewSKU extends AppCompatActivity {
                     MyApplication application = MyApplication.getApplication(ActivityAddNewSKU.this);
                     application.setRecorder(null);
                     ViewController.mAudioRecorder = null;
-                    backCheckRetailAudit.setAudioPath(Utility.getFileName(activeRecordFileName));
+                    backCheckRetailAudit.setAudioPathAddNewSku(Utility.getFileName(activeRecordFileName));
                     uploadAudio();
                 }
                 @Override
@@ -490,12 +490,12 @@ public class ActivityAddNewSKU extends AppCompatActivity {
                 }
             });
         } else {
-            uploadAudio();
+            syncBackCheckData();
         }
     }
 
     private void uploadAudio() {
-        File file = Utility.getFile("Audio", backCheckRetailAudit.getAudioPath());
+        File file = Utility.getFile("Audio", backCheckRetailAudit.getAudioPathAddNewSku());
         if (file != null && file.exists()) {
             ProgressDialog pDialog = new ProgressDialog(ActivityAddNewSKU.this);
             pDialog.setIndeterminate(true);
@@ -515,7 +515,7 @@ public class ActivityAddNewSKU extends AppCompatActivity {
                             if (result != null && result.get("status").getAsInt() == 200) {
                                 String message = result.get("data").getAsJsonObject().get("message").getAsString();
                                 String url = result.get("data").getAsJsonObject().get("url").getAsString();
-                                backCheckRetailAudit.setAudioPath(url);
+                                backCheckRetailAudit.setAudioPathAddNewSku(url);
                                 syncBackCheckData();
                             } else {
                                 syncBackCheckData();
@@ -563,6 +563,7 @@ public class ActivityAddNewSKU extends AppCompatActivity {
             parameters.put("backCheckStatus", backCheckRetailAudit.getBackCheckStatus());
             parameters.put("visitMonth", backCheckRetailAudit.getVisitMonth());
             parameters.put("audioPath", backCheckRetailAudit.getAudioPath());
+            parameters.put("audioPathAddNewSku", backCheckRetailAudit.getAudioPathAddNewSku());
         } catch (Exception e) {
             e.printStackTrace();
         }

@@ -21,7 +21,6 @@ public class KeyValueDB {
     }
 
     public String getValue(String key, String defaultValue) {
-
         return sharedPref.getString(key, defaultValue);
     }
 

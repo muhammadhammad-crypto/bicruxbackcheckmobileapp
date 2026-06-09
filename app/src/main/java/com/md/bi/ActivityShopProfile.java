@@ -257,13 +257,13 @@ public class ActivityShopProfile extends AppCompatActivity {
 //            if (validate()) {
                 uploadImage();
 
-//            }
+            }
 //            Intent i = new Intent(ActivityShopProfile.this, ActivityCategories.class);
 //            i.putExtra("project", project);
 //            i.putExtra("shop", shop);
 //            i.putExtra("backCheckRetailAudit", backCheckRetailAudit);
 //            startActivity(i);
-        }
+//        }
     };
 
     private View.OnClickListener btnShopFaciaImage_OnClickListener = new View.OnClickListener() {
@@ -533,23 +533,23 @@ public class ActivityShopProfile extends AppCompatActivity {
 
     private boolean validate()
     {
-        if (bitmapShopFacia == null) {
-            Toast.makeText(ActivityShopProfile.this, "Please capture shop front facing image", Toast.LENGTH_SHORT).show();
-            return false;
-        }
-        boolean isLocationAtEnd =   Boolean.parseBoolean(keyValueDB.getValue("pickLocationEnd", "").isEmpty() ?
-                "false" : keyValueDB.getValue("pickLocationEnd", ""));
-        if (!isLocationAtEnd) {
-            if (latitudeBest == 0.0) {
-                Toast.makeText(ActivityShopProfile.this, "Please wait until getting location", Toast.LENGTH_SHORT).show();
-                return false;
-            }
-
+//        if (bitmapShopFacia == null) {
+//            Toast.makeText(ActivityShopProfile.this, "Please capture shop front facing image", Toast.LENGTH_SHORT).show();
+//            return false;
+//        }
+//        boolean isLocationAtEnd =   Boolean.parseBoolean(keyValueDB.getValue("pickLocationEnd", "").isEmpty() ?
+//                "false" : keyValueDB.getValue("pickLocationEnd", ""));
+//        if (!isLocationAtEnd) {
+//            if (latitudeBest == 0.0) {
+//                Toast.makeText(ActivityShopProfile.this, "Please wait until getting location", Toast.LENGTH_SHORT).show();
+//                return false;
+//            }
+//
 //            if (!Utility.checkShopLocation(region, longitudeBest, latitudeBest)) {
 //                Toast.makeText(ActivityShopProfile.this, "You are out of boundary", Toast.LENGTH_SHORT).show();
 //                return false;
 //            }
-        }
+//        }
 //        if (spinnerChannel.getSelectedItemPosition() == 0)
 //        {
 //            Toast.makeText(ActivityShopProfile.this, "Please select channel", Toast.LENGTH_SHORT).show();

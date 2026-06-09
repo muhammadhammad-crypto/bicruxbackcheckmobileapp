@@ -38,6 +38,8 @@ public class BackCheckRetailAudit implements Serializable {
     private String backCheckComparisonSkusJSON;
     private String visitMonth;
     private String audioPath;
+
+    private String audioPathAddNewSku;
     private String backCheckStatus;
     private BackCheckSKUSetting backCheckSkuSettings;
     private List<Category> allDistinctCategories;
@@ -282,10 +284,16 @@ public class BackCheckRetailAudit implements Serializable {
         return audioPath;
     }
 
+
     public void setAudioPath(String audioPath) {
         this.audioPath = audioPath;
     }
-
+    public String getAudioPathAddNewSku() {
+        return audioPathAddNewSku;
+    }
+    public void setAudioPathAddNewSku(String audioPath) {
+        this.audioPathAddNewSku = audioPath;
+    }
     public List<SKU> getManuallyAddedSKUS() {
         return manuallyAddedSKUS;
     }

@@ -38,13 +38,19 @@ import androidx.annotation.NonNull;
 
 import com.github.lassana.recorder.AudioRecorder;
 import com.github.lassana.recorder.AudioRecorderBuilder;
+import com.google.android.gms.maps.model.Polygon;
 import com.google.gson.Gson;
 import com.md.bi.Model.AudioData;
+import com.md.bi.Model.Coordinates;
+import com.md.bi.Model.KML;
+import com.md.bi.Model.Region;
 import com.md.bi.Model.User;
 import com.md.bi.MyApplication;
 import com.md.bi.R;
 import com.md.bi.logger.AppLogger;
 
+
+import org.osmdroid.util.GeoPoint;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -1061,35 +1067,35 @@ public class Utility {
 //			Log.e("Exception", "File write failed: " + e.toString());
 //		}
 //	}
-//	public static boolean checkShopLocation(Region region, double lng, double lat)
-//	{
-//		boolean isLocationCorrect = false;
-//		KML kml =  KML.getKML(region.getSubArea().getCordinates());
-//		Polygon.Builder polygonBuilder = new Polygon.Builder();
-//		List<GeoPoint> geoPoints =  getGeoPoints(kml);
-//		for (int i = 0; i < geoPoints.size(); i++)
-//		{
-//			GeoPoint geoPoint =   geoPoints.get(i);
-//			polygonBuilder.addVertex(new Point(geoPoint.getLongitude(),geoPoint.getLatitude()));
-//		}
-//		Polygon polygon = polygonBuilder.build();
-//
-//		isLocationCorrect =   polygon.contains( new Point(lng,lat));
-//		return isLocationCorrect;
-//	}
-//	private static List<GeoPoint> getGeoPoints(KML kml)
-//	{
-//
-//		List<Coordinates> coordinatesList = kml.getBoundariesSet().get(0).getCoordinates();
-//		List<GeoPoint> pts = new ArrayList<>();
-//		for (int i =0; i< coordinatesList.size(); i++ )
-//		{
-//			Coordinates coordinates = coordinatesList.get(i);
-//			pts.add(new GeoPoint(coordinates.getLat(),coordinates.getLng()));
-//		}
-//		//  endPoint  = new GeoPoint(pts.get(0).getLatitude(), pts.get(0).getLongitude());
-//		return pts;
-//	}
+	public static boolean checkShopLocation(Region region, double lng, double lat)
+	{
+		boolean isLocationCorrect = false;
+		KML kml =  KML.getKML(region.getSubArea().getCordinates());
+		Polygon.Builder polygonBuilder = new Polygon.Builder();
+		List<GeoPoint> geoPoints =  getGeoPoints(kml);
+		for (int i = 0; i < geoPoints.size(); i++)
+		{
+			GeoPoint geoPoint =   geoPoints.get(i);
+			polygonBuilder.addVertex(new Point(geoPoint.getLongitude(),geoPoint.getLatitude()));
+		}
+		Polygon polygon = polygonBuilder.build();
+
+		isLocationCorrect =   polygon.contains( new Point(lng,lat));
+		return isLocationCorrect;
+	}
+	private static List<GeoPoint> getGeoPoints(KML kml)
+	{
+
+		List<Coordinates> coordinatesList = kml.getBoundariesSet().get(0).getCoordinates();
+		List<GeoPoint> pts = new ArrayList<>();
+		for (int i =0; i< coordinatesList.size(); i++ )
+		{
+			Coordinates coordinates = coordinatesList.get(i);
+			pts.add(new GeoPoint(coordinates.getLat(),coordinates.getLng()));
+		}
+		//  endPoint  = new GeoPoint(pts.get(0).getLatitude(), pts.get(0).getLongitude());
+		return pts;
+	}
 
 
 	public  static void getPermissionList(Context context)
