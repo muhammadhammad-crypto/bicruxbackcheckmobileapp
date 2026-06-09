@@ -141,12 +141,57 @@ public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallb
         }
         return inflater.inflate(R.layout.fragment_google_map, container, false);
     }
-
+    private boolean isLocationInsidePolygon(double latitude, double longitude, List<LatLng> polygon) {
+        if (polygon == null || polygon.isEmpty()) {
+            return true;
+        }
+        int intersectCount = 0;
+        for (int i = 0; i < polygon.size() - 1; i++) {
+            LatLng vertex1 = polygon.get(i);
+            LatLng vertex2 = polygon.get(i + 1);
+            if (rayCastIntersect(latitude, longitude, vertex1, vertex2)) {
+                intersectCount++;
+            }
+        }
+        if (polygon.size() > 2) {
+            LatLng vertex1 = polygon.get(polygon.size() - 1);
+            LatLng vertex2 = polygon.get(0);
+            if (rayCastIntersect(latitude, longitude, vertex1, vertex2)) {
+                intersectCount++;
+            }
+        }
+        return (intersectCount % 2) == 1;
+    }
+    private boolean rayCastIntersect(double pointLat, double pointLng, LatLng vertex1, LatLng vertex2) {
+        double lat1 = vertex1.latitude;
+        double lng1 = vertex1.longitude;
+        double lat2 = vertex2.latitude;
+        double lng2 = vertex2.longitude;
+        if ((lng1 > pointLng) == (lng2 > pointLng)) {
+            return false;
+        }
+        double slope = (pointLat - lat1) * (lng2 - lng1) - (lat2 - lat1) * (pointLng - lng1);
+        return (lng2 > lng1) ? (slope > 0) : (slope < 0);
+    }
+    private void showBoundaryAlert() {
+        androidx.appcompat.app.AlertDialog.Builder builder = new androidx.appcompat.app.AlertDialog.Builder(requireContext());
+        builder.setTitle("Out of Boundary")
+                .setMessage("Sorry, you are out of boundary. You must be inside the designated area to proceed.")
+                .setPositiveButton("Back", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        dialog.dismiss();
+                    }
+                })
+                .setCancelable(false);
+        androidx.appcompat.app.AlertDialog dialog = builder.create();
+        dialog.show();
+    }
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(getContext());
+        fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(requireContext());
 
         SupportMapFragment mapFragment = (SupportMapFragment) getChildFragmentManager().findFragmentById(R.id.google_map_fragment);
         if (mapFragment != null) {
@@ -213,42 +258,62 @@ public class SurveyGoogleMapFragment extends Fragment implements OnMapReadyCallb
         googleMap.setOnMarkerClickListener(new GoogleMap.OnMarkerClickListener() {
             @Override
             public boolean onMarkerClick(@NonNull Marker marker) {
-                Object tag = marker.getTag();
-                if (tag instanceof Survey) {
-                    Survey survey1 = (Survey) tag;
-                    List<DisplayMeta> displayMetaList = survey1.getDisplayMeta();
-                    String alertMessage = "Survey Code:" + survey1.getResponseCode() + "\n" +
-                            "Visit Date:" + Utility.DateFormatter(survey1.getStartDateTime()) + "\n" +
-                            "Sub Area:" + survey1.getSubAreaName() + "\n" +
-                            "Record status:" + survey1.getRecordStatus();
-                    if (displayMetaList != null) {
-                        String dpMessage = "";
-                        for (int i = 0; i < displayMetaList.size(); i++) {
-                            String message = "\n" + displayMetaList.get(i).getDisplayLabel() + ":" + displayMetaList.get(i).getDispalyValue();
-                            dpMessage = dpMessage + message;
-                        }
-                        showAlert("Survey", alertMessage + dpMessage, survey1);
-                    } else {
-                        showAlert("Survey", alertMessage, survey1);
-                    }
-                } else if (tag instanceof Shop) {
-                    Shop shop1 = (Shop) tag;
-                    List<DisplayMeta> displayMetaList = shop1.getDisplayMeta();
-                    String alertMessage = "Shop Code:" + shop1.getShopCode() + "\n" +
-                            "Visit Date:" + Utility.DateFormatter(shop1.getStartDateTime()) + "\n" +
-                            "Sub Area:" + shop1.getSubAreaName() + "\n" +
-                            "Record status:" + shop1.getRecordStatus();
-                    if (displayMetaList != null) {
-                        String dpMessage = "";
-                        for (int i = 0; i < displayMetaList.size(); i++) {
-                            String message = "\n" + displayMetaList.get(i).getDisplayLabel() + ":" + displayMetaList.get(i).getDispalyValue();
-                            dpMessage = dpMessage + message;
-                        }
-                        showAlert("Shop Audit", alertMessage + dpMessage, shop1);
-                    } else {
-                        showAlert("Shop Audit", alertMessage, shop1);
-                    }
+                if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                    UIHelper.showError("Permission", "Location permission is required to verify boundary.", requireContext());
+                    return false;
                 }
+                fusedLocationProviderClient.getLastLocation().addOnSuccessListener(location -> {
+                    if (location != null) {
+                        double currentLat = location.getLatitude();
+                        double currentLng = location.getLongitude();
+                        if (!isLocationInsidePolygon(currentLat, currentLng, polygonBoundary)) {
+                            showBoundaryAlert();
+                        } else {
+                            Object tag = marker.getTag();
+                            if (tag instanceof Survey) {
+                                Survey survey1 = (Survey) tag;
+                                List<DisplayMeta> displayMetaList = survey1.getDisplayMeta();
+                                String alertMessage = "Survey Code:" + survey1.getResponseCode() + "\n" +
+                                        "Visit Date:" + Utility.DateFormatter(survey1.getStartDateTime()) + "\n" +
+                                        "Sub Area:" + survey1.getSubAreaName() + "\n" +
+                                        "Record status:" + survey1.getRecordStatus();
+                                if (displayMetaList != null) {
+                                    String dpMessage = "";
+                                    for (int i = 0; i < displayMetaList.size(); i++) {
+                                        String message = "\n" + displayMetaList.get(i).getDisplayLabel() + ":" + displayMetaList.get(i).getDispalyValue();
+                                        dpMessage = dpMessage + message;
+                                    }
+                                    showAlert("Survey", alertMessage + dpMessage, survey1);
+                                } else {
+                                    showAlert("Survey", alertMessage, survey1);
+                                }
+                            } else if (tag instanceof Shop) {
+                                Shop shop1 = (Shop) tag;
+                                List<DisplayMeta> displayMetaList = shop1.getDisplayMeta();
+                                String alertMessage = "Shop Code:" + shop1.getShopCode() + "\n" +
+                                        "Visit Date:" + Utility.DateFormatter(shop1.getStartDateTime()) + "\n" +
+                                        "Sub Area:" + shop1.getSubAreaName() + "\n" +
+                                        "Record status:" + shop1.getRecordStatus();
+                                if (displayMetaList != null) {
+                                    String dpMessage = "";
+                                    for (int i = 0; i < displayMetaList.size(); i++) {
+                                        String message = "\n" + displayMetaList.get(i).getDisplayLabel() + ":" + displayMetaList.get(i).getDispalyValue();
+                                        dpMessage = dpMessage + message;
+                                    }
+                                    showAlert("Shop Audit", alertMessage + dpMessage, shop1);
+                                } else {
+                                    showAlert("Shop Audit", alertMessage, shop1);
+                                }
+                            }
+                        }
+                    } else {
+                        Toast.makeText(requireContext(), "Unable to get current location. Please ensure GPS is enabled.", Toast.LENGTH_LONG).show();
+
+                    }
+                }).addOnFailureListener(e -> {
+                    Toast.makeText(requireContext(), "Location Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
+
                 return true;
             }
         });

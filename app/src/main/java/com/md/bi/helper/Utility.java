@@ -38,7 +38,6 @@ import androidx.annotation.NonNull;
 
 import com.github.lassana.recorder.AudioRecorder;
 import com.github.lassana.recorder.AudioRecorderBuilder;
-import com.google.android.gms.maps.model.Polygon;
 import com.google.gson.Gson;
 import com.md.bi.Model.AudioData;
 import com.md.bi.Model.Coordinates;
@@ -48,6 +47,8 @@ import com.md.bi.Model.User;
 import com.md.bi.MyApplication;
 import com.md.bi.R;
 import com.md.bi.logger.AppLogger;
+import com.snatik.polygon.Point;
+import com.snatik.polygon.Polygon;
 
 
 import org.osmdroid.util.GeoPoint;
