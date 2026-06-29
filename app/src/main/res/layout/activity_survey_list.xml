@@ -6,14 +6,19 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     tools:context=".ActivityShopProfile"
-    android:background="@drawable/projct_list_bg">
+    android:background="#FAFAFA">
 
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         android:background="@color/purple_700" />
-
+    <LinearLayout
+        android:id="@+id/headerTop"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_alignParentTop="true">
     <TextView
         android:id="@+id/lblWave"
         android:layout_width="wrap_content"
@@ -59,12 +64,12 @@
             android:gravity="center"
             android:spinnerMode="dropdown" />
     </RelativeLayout>
-
+    </LinearLayout>
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/pullToRefresh"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/layoutWave">
+        android:layout_below="@+id/headerTop">
 
         <ListView
             android:id="@+id/listviewSurveys"

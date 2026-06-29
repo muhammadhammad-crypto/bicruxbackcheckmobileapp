@@ -1,43 +1,54 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/projct_list_bg">
+    android:background="#FAFAFA">
 
-    <EditText
-        android:id="@+id/editTextSearch"
+    <LinearLayout
+        android:id="@+id/topHeaderView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentTop="true"
-        android:layout_marginStart="20dp"
-        android:layout_marginTop="25dp"
-        android:layout_marginEnd="20dp"
-        android:layout_marginBottom="10dp"
-        android:background="@drawable/custom_edittext"
-        android:drawableRight="@drawable/ic_sreach_icon"
-        android:hint="Enter project name"
-        android:padding="10dp" />
+        android:orientation="vertical"
+        android:background="?attr/colorPrimary"
+        android:paddingBottom="15dp">
 
-    <TextView
-        android:id="@+id/lblTotalProjects"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@+id/editTextSearch"
-        android:layout_alignParentRight="true"
-        android:fontFamily="@font/roboto_condensed_bold"
-        android:padding="5dp"
-        android:text="Total Projects : 2000"
-        android:textColor="@color/white" />
+        <EditText
+            android:id="@+id/editTextSearch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="25dp"
+            android:layout_marginEnd="20dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/custom_edittext"
+            android:drawableRight="@drawable/ic_sreach_icon"
+            android:hint="Enter project name"
+            android:padding="10dp" />
+
+        <TextView
+            android:id="@+id/lblTotalProjects"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/editTextSearch"
+            android:layout_alignParentRight="true"
+            android:fontFamily="@font/roboto_condensed_bold"
+            android:padding="5dp"
+            android:text="Total Projects : 2000"
+            android:textColor="@color/white" />
+    </LinearLayout>
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/pullToRefresh"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/lblTotalProjects">
+        android:layout_below="@+id/topHeaderView">
 
         <ListView
             android:id="@+id/listViewProjects"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="15dp" />
+            android:layout_margin="15dp"
+            android:background="#FAFAFA"/>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 </RelativeLayout>

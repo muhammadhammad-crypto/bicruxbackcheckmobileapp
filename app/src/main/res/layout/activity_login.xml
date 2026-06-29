@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg"
+    android:background="?attr/colorPrimary"
     android:foregroundTint="#F8F5F5"
     android:orientation="vertical"
     android:weightSum="1">
@@ -143,10 +143,10 @@
             android:layout_below="@+id/password_text_input"
             android:layout_centerHorizontal="true"
             android:layout_marginTop="5dp"
-            android:background="@drawable/ic_log_in_button"
+            android:backgroundTint="?attr/colorOnPrimary"
             android:text="Login"
             android:padding="3dp"
-            android:textColor="#FFFFFF" />
+            android:textColor="#090909" />
 
         <TextView
             android:id="@+id/tvVersion"

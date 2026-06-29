@@ -5,27 +5,38 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@drawable/projct_list_bg">
+    android:background="#FAFAFA">
 
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         android:background="@color/purple_700" />
-
-
+    <LinearLayout
+        android:id="@+id/header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_below="@id/toolbar"
+        android:background="?attr/colorPrimary"
+        android:gravity="top">
+<LinearLayout
+    android:id="@+id/waveDiv"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingTop="20dp"
+    android:orientation="horizontal"
+    android:gravity="start"
+>
     <RelativeLayout
         android:id="@+id/layoutWave"
         android:layout_width="300dp"
         android:layout_height="40dp"
         android:layout_marginStart="5dp"
-        android:layout_marginTop="2dp"
-        android:layout_marginEnd="20dp"
         android:layout_marginBottom="5dp"
         android:background="@drawable/custom_edittext"
         android:orientation="horizontal"
-        android:padding="7dp"
-        android:layout_below="@+id/toolbar">
+        android:padding="7dp">
 
         <ImageView
             android:id="@+id/imagewave"
@@ -52,20 +63,17 @@
         android:id="@+id/btnadd"
         android:layout_width="70dp"
         android:layout_height="40dp"
-        android:layout_alignParentRight="true"
-        android:layout_marginTop="60dp"
         android:src="@drawable/ic_baseline_add_24" />
+
+</LinearLayout>
 
     <TextView
         android:id="@+id/txtSurveyCount"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/layoutWave"
-        android:layout_alignParentRight="true"
-        android:layout_alignParentEnd="true"
-        android:layout_marginRight="15dp"
-        android:layout_marginEnd="15dp"
-        android:gravity="end"
+        android:layout_below="@+id/waveDiv"
+        android:layout_marginRight="12dp"
+        android:gravity="right"
         android:text="Total Surveys: 0"
         android:textColor="@color/white"
         android:textSize="14sp"
@@ -202,11 +210,11 @@
                 android:layout_marginRight="0dp"/>
         </RelativeLayout>
     </HorizontalScrollView>
-
+    </LinearLayout>
     <FrameLayout
         android:id="@+id/simpleFrameLayout"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_below="@id/views" />
+        android:layout_below="@id/header" />
 
 </RelativeLayout>
