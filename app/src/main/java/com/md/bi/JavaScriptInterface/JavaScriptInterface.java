@@ -408,6 +408,7 @@ public class JavaScriptInterface {
             JSONObject parameters = new JSONObject();
             try{
                 parameters.put("userId", backCheckSurvey.getUserId());
+                parameters.put("surveyId", survey1.getId());
                 parameters.put("projectId", backCheckSurvey.getProjectId());
                 parameters.put("sectionId", -1);
                 parameters.put("questionnaireId", 0);

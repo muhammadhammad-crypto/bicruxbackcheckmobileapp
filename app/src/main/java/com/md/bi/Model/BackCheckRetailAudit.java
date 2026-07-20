@@ -5,6 +5,7 @@ import java.util.List;
 
 public class BackCheckRetailAudit implements Serializable {
 
+    private int id;
     private int userId;
     private int projectId;
     private double lat;
@@ -62,6 +63,13 @@ public class BackCheckRetailAudit implements Serializable {
 
     public void setUserId(int userId) {
         this.userId = userId;
+    }
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public int getProjectId() {

@@ -14,7 +14,6 @@ public class KeyValueDB {
     }
 
     public void save(String key, String value) {
-
         SharedPreferences.Editor editor = sharedPref.edit();
         editor.putString(key, value);
         editor.commit();
@@ -26,8 +25,6 @@ public class KeyValueDB {
 
     public void  clear() {
         sharedPref.edit().clear().commit();
-
-
     }
     public void clearValue(String key) {
         AppLogger.i("e.key Remove",key);

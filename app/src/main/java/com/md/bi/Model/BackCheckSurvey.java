@@ -4,6 +4,7 @@ import java.io.Serializable;
 
 public class BackCheckSurvey implements Serializable {
 
+    private int id;
     private int userId;
     private int projectId;
     private int questionnaireId;
@@ -29,6 +30,15 @@ public class BackCheckSurvey implements Serializable {
     private String fieldStartDate;
     private String fieldEndDate;
     private String GUID;
+
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
     public int getUserId() {
         return userId;
     }
